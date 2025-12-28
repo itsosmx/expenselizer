@@ -1,301 +1,280 @@
 "use client";
-
+import PageHeader from "@/components/blocks/page-header";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { useExpenseOverview } from "@/queries/expense.query";
+import { endOfWeek, format, startOfWeek } from "date-fns";
+import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, TrendingDownIcon, TrendingUpIcon, WalletIcon, ReceiptIcon, TargetIcon } from "lucide-react";
 import { useState } from "react";
-import { useExpenseCharts } from "@/queries/use-expense-charts";
 import { DateRange } from "react-day-picker";
-import { subMonths } from "date-fns";
-import { ArrowDown, ArrowUp, TrendingUp, DollarSign, Receipt, Calendar, PieChart as PieChartIcon } from "lucide-react";
-import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Area,
-  AreaChart,
-} from "recharts";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { cn } from "@/lib/utils";
-import Onboarding from "@/components/blocks/onboarding";
 import { useSession } from "@/lib/auth-client";
 import { getCurrencySymbol } from "@/lib/currencies";
 
-const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 export default function DashboardPage() {
   const { data: session } = useSession();
-  const currency = session?.user?.currency || "USD";
-  const currencySymbol = getCurrencySymbol(currency);
-  const [dateRange, setDateRange] = useState<DateRange | undefined>({
-    from: subMonths(new Date(), 6),
-    to: new Date(),
+  const currencySymbol = getCurrencySymbol(session?.user?.currency);
+
+  const [range, setRange] = useState<DateRange | undefined>({
+    from: startOfWeek(new Date()),
+    to: endOfWeek(new Date()),
   });
 
-  const { data, isLoading, error } = useExpenseCharts({
-    startDate: dateRange?.from,
-    endDate: dateRange?.to,
+  const { data, isLoading, error } = useExpenseOverview({
+    from: range?.from,
+    to: range?.to,
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh] p-4">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-muted-foreground">Loading your expense data...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !data?.success || !data.data) {
-    return (
-      <div className="p-4">
-        <Onboarding />
-      </div>
-    );
-  }
-
-  const { overview, categoryDistribution, dailySpending, weeklySpending, monthlySpending, topCategories } = data.data;
+  const overview = data?.data?.overview;
+  const categoryDistribution = data?.data?.categoryDistribution || [];
+  const dailySpending = data?.data?.dailySpending || [];
+  const topCategories = data?.data?.topCategories || [];
+  const recentTransactions = data?.data?.recentTransactions || [];
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 space-y-6">
-      {/* Header with Date Range Picker */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">Track and analyze your spending patterns</p>
-        </div>
-        <DateRangePicker dateRange={dateRange} onDateRangeChange={setDateRange} className="md:w-auto" />
-      </div>
+    <div className="p-4 space-y-6">
+      <PageHeader title="Overview" description="Summary of your recent activity and statistics">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline">
+              <CalendarIcon />
+              {range?.from && range?.to ? `${format(range.from, "MMM d")} - ${format(range.to, "MMM d, yyyy")}` : "Select date range"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto overflow-hidden p-0" align="end">
+            <Calendar className="w-full" mode="range" defaultMonth={range?.from} selected={range} onSelect={setRange} startMonth={range?.from} />
+          </PopoverContent>
+        </Popover>
+      </PageHeader>
 
-      {/* Overview Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Spending"
-          value={`${currencySymbol}${overview.totalSpending.toLocaleString()}`}
-          icon={<DollarSign className="w-5 h-5" />}
-          trend={overview.monthOverMonthChange}
-          description="vs last month"
-        />
-        <StatCard
-          title="Transactions"
-          value={overview.totalTransactions.toLocaleString()}
-          icon={<Receipt className="w-5 h-5" />}
-          description="total expenses"
-        />
-        <StatCard
-          title="This Month"
-          value={`${currencySymbol}${overview.currentMonthTotal.toLocaleString()}`}
-          icon={<Calendar className="w-5 h-5" />}
-          description={`Last month: ${currencySymbol}${overview.lastMonthTotal.toLocaleString()}`}
-        />
-        <StatCard
-          title="Daily Average"
-          value={`${currencySymbol}${overview.averageDaily.toLocaleString()}`}
-          icon={<TrendingUp className="w-5 h-5" />}
-          description={`Avg per transaction: ${currencySymbol}${overview.averageTransaction.toLocaleString()}`}
-        />
-      </div>
-
-      {/* Main Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Spending Trends */}
-        <div className="bg-card rounded-xl border p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Spending Trends</h2>
-            <TrendingUp className="w-5 h-5 text-muted-foreground" />
+      {isLoading ? (
+        <div className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[...Array(4)].map((_, i) => (
+              <Skeleton key={i} className="h-32" />
+            ))}
           </div>
-
-          <Tabs defaultValue="daily" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="daily">Daily</TabsTrigger>
-              <TabsTrigger value="weekly">Weekly</TabsTrigger>
-              <TabsTrigger value="monthly">Monthly</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="daily" className="mt-4">
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={dailySpending}>
-                  <defs>
-                    <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={CHART_COLORS[0]} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={CHART_COLORS[0]} stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
-                  <YAxis className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--popover))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "0.5rem",
-                    }}
-                    labelStyle={{ color: "hsl(var(--popover-foreground))" }}
-                  />
-                  <Area type="monotone" dataKey="amount" stroke={CHART_COLORS[0]} fillOpacity={1} fill="url(#colorAmount)" strokeWidth={2} />
-                </AreaChart>
-              </ResponsiveContainer>
-            </TabsContent>
-
-            <TabsContent value="weekly" className="mt-4">
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={weeklySpending}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="week" className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
-                  <YAxis className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--popover))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "0.5rem",
-                    }}
-                  />
-                  <Bar dataKey="amount" fill={CHART_COLORS[1]} radius={[8, 8, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </TabsContent>
-
-            <TabsContent value="monthly" className="mt-4">
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={monthlySpending}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="month" className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
-                  <YAxis className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--popover))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "0.5rem",
-                    }}
-                  />
-                  <Line type="monotone" dataKey="amount" stroke={CHART_COLORS[2]} strokeWidth={3} dot={{ fill: CHART_COLORS[2], r: 4 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        {/* Category Distribution */}
-        <div className="bg-card rounded-xl border p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Category Distribution</h2>
-            <PieChartIcon className="w-5 h-5 text-muted-foreground" />
+          <div className="grid gap-4 lg:grid-cols-7">
+            <Skeleton className="h-80 lg:col-span-4" />
+            <Skeleton className="h-80 lg:col-span-3" />
           </div>
-
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={categoryDistribution}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                label={({ name, percentage }) => `${name}: ${percentage}%`}
-                outerRadius={100}
-                fill="#8884d8"
-                dataKey="value">
-                {categoryDistribution.map((entry: any, index: number) => (
-                  <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(var(--popover))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: "0.5rem",
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
         </div>
-      </div>
-
-      {/* Top Categories */}
-      <div className="bg-card rounded-xl border p-6 space-y-4">
-        <h2 className="text-lg font-semibold">Top Spending Categories</h2>
-        <div className="space-y-3">
-          {topCategories.map((category: any, index: number) => (
-            <div key={category.name} className="flex items-center gap-4">
-              <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center text-lg font-bold text-white"
-                style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}>
-                {index + 1}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="font-medium truncate">{category.name}</span>
-                  <span className="text-sm font-semibold whitespace-nowrap">{currencySymbol}{category.value.toLocaleString()}</span>
+      ) : error || !data?.success ? (
+        <div className="flex flex-col items-center justify-center p-12 text-center">
+          <p className="text-muted-foreground">Failed to load overview data</p>
+          <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
+            Retry
+          </Button>
+        </div>
+      ) : (
+        <>
+          {/* Stats Cards */}
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-lg border bg-card p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Total Spending</p>
+                  <h3 className="mt-2 text-2xl font-bold">{currencySymbol}{overview?.totalSpending.toFixed(2)}</h3>
                 </div>
-                <div className="relative h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="absolute inset-y-0 left-0 rounded-full transition-all"
-                    style={{
-                      width: `${category.percentage}%`,
-                      backgroundColor: CHART_COLORS[index % CHART_COLORS.length],
-                    }}
-                  />
+                <div className="rounded-full bg-primary/10 p-3">
+                  <WalletIcon className="h-5 w-5 text-primary" />
                 </div>
               </div>
-              <span className="text-sm text-muted-foreground whitespace-nowrap">{category.percentage}%</span>
+              <div className="mt-4 flex items-center text-sm">
+                {overview && overview.monthOverMonthChange !== 0 ? (
+                  <>
+                    {overview.monthOverMonthChange > 0 ? (
+                      <ArrowUpIcon className="mr-1 h-4 w-4 text-destructive" />
+                    ) : (
+                      <ArrowDownIcon className="mr-1 h-4 w-4 text-green-500" />
+                    )}
+                    <span className={overview.monthOverMonthChange > 0 ? "text-destructive" : "text-green-500"}>
+                      {Math.abs(overview.monthOverMonthChange).toFixed(1)}%
+                    </span>
+                    <span className="ml-1 text-muted-foreground">vs previous period</span>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">No previous data</span>
+                )}
+              </div>
             </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function StatCard({
-  title,
-  value,
-  icon,
-  trend,
-  description,
-}: {
-  title: string;
-  value: string;
-  icon: React.ReactNode;
-  trend?: number;
-  description?: string;
-}) {
-  const isPositive = trend !== undefined && trend > 0;
-  const isNegative = trend !== undefined && trend < 0;
+            <div className="rounded-lg border bg-card p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Transactions</p>
+                  <h3 className="mt-2 text-2xl font-bold">{overview?.totalTransactions}</h3>
+                </div>
+                <div className="rounded-full bg-blue-500/10 p-3">
+                  <ReceiptIcon className="h-5 w-5 text-blue-500" />
+                </div>
+              </div>
+              <div className="mt-4 flex items-center text-sm text-muted-foreground">
+                <span>Total expense entries</span>
+              </div>
+            </div>
 
-  return (
-    <div className="bg-card rounded-xl border p-5 space-y-3 hover:shadow-lg transition-shadow">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-muted-foreground">{title}</span>
-        <div className="p-2 rounded-lg bg-primary/10 text-primary">{icon}</div>
-      </div>
-      <div className="space-y-1">
-        <div className="text-2xl md:text-3xl font-bold tracking-tight">{value}</div>
-        {(trend !== undefined || description) && (
-          <div className="flex items-center gap-2 text-xs">
-            {trend !== undefined && (
-              <span
-                className={cn(
-                  "flex items-center gap-1 font-medium",
-                  isPositive && "text-red-500",
-                  isNegative && "text-green-500",
-                  !isPositive && !isNegative && "text-muted-foreground"
-                )}>
-                {isPositive && <ArrowUp className="w-3 h-3" />}
-                {isNegative && <ArrowDown className="w-3 h-3" />}
-                {Math.abs(trend)}%
-              </span>
-            )}
-            {description && <span className="text-muted-foreground">{description}</span>}
+            <div className="rounded-lg border bg-card p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Daily Average</p>
+                  <h3 className="mt-2 text-2xl font-bold">{currencySymbol}{overview?.averageDaily.toFixed(2)}</h3>
+                </div>
+                <div className="rounded-full bg-purple-500/10 p-3">
+                  <TrendingUpIcon className="h-5 w-5 text-purple-500" />
+                </div>
+              </div>
+              <div className="mt-4 flex items-center text-sm text-muted-foreground">
+                <span>Average per day</span>
+              </div>
+            </div>
+
+            <div className="rounded-lg border bg-card p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Avg Transaction</p>
+                  <h3 className="mt-2 text-2xl font-bold">{currencySymbol}{overview?.averageTransaction.toFixed(2)}</h3>
+                </div>
+                <div className="rounded-full bg-orange-500/10 p-3">
+                  <TargetIcon className="h-5 w-5 text-orange-500" />
+                </div>
+              </div>
+              <div className="mt-4 flex items-center text-sm text-muted-foreground">
+                <span>Per transaction</span>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+
+          {/* Charts */}
+          <div className="grid gap-4 lg:grid-cols-7">
+            {/* Daily Spending Chart */}
+            <div className="rounded-lg border bg-card p-6 shadow-sm lg:col-span-4">
+              <div className="mb-4">
+                <h3 className="text-lg font-semibold">Daily Spending Trend</h3>
+                <p className="text-sm text-muted-foreground">Your spending pattern over the selected period</p>
+              </div>
+              {dailySpending.length > 0 ? (
+                <ChartContainer
+                  config={{
+                    amount: {
+                      label: "Amount",
+                      color: "var(--chart-1)",
+                    },
+                  }}
+                  className="h-64">
+                  <AreaChart data={dailySpending}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" tickFormatter={(value) => format(new Date(value), "MMM d")} className="text-xs" />
+                    <YAxis className="text-xs" />
+                    <ChartTooltip content={<ChartTooltipContent formatter={(value) => `${currencySymbol}${Number(value).toFixed(2)}`} />} />
+                    <Area type="monotone" dataKey="amount" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.2} />
+                  </AreaChart>
+                </ChartContainer>
+              ) : (
+                <div className="flex h-64 items-center justify-center text-muted-foreground">No spending data available</div>
+              )}
+            </div>
+
+            {/* Category Distribution */}
+            <div className="rounded-lg border bg-card p-6 shadow-sm lg:col-span-3">
+              <div className="mb-4">
+                <h3 className="text-lg font-semibold">Top Categories</h3>
+                <p className="text-sm text-muted-foreground">Spending by category</p>
+              </div>
+              {topCategories.length > 0 ? (
+                <ChartContainer
+                  config={{
+                    value: {
+                      label: "Amount",
+                    },
+                  }}
+                  className="h-64">
+                  <PieChart>
+                    <Pie
+                      data={topCategories}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                      label={(entry) => `${entry.name}: ${currencySymbol}${entry.value.toFixed(0)}`}>
+                      {topCategories.map((_, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <ChartTooltip content={<ChartTooltipContent formatter={(value, name) => [`${currencySymbol}${Number(value).toFixed(2)}`, name]} />} />
+                  </PieChart>
+                </ChartContainer>
+              ) : (
+                <div className="flex h-64 items-center justify-center text-muted-foreground">No category data available</div>
+              )}
+            </div>
+          </div>
+
+          {/* Recent Transactions */}
+          <div className="rounded-lg border bg-card shadow-sm">
+            <div className="border-b p-6">
+              <h3 className="text-lg font-semibold">Recent Transactions</h3>
+              <p className="text-sm text-muted-foreground">Your latest expense entries</p>
+            </div>
+            <div className="p-6">
+              {recentTransactions.length > 0 ? (
+                <div className="space-y-4">
+                  {recentTransactions.map((transaction) => (
+                    <div key={transaction.id} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium">{transaction.description || "No description"}</p>
+                          <Badge variant="outline" className="text-xs">
+                            {transaction.category}
+                          </Badge>
+                          {transaction.type && (
+                            <Badge 
+                              variant={transaction.type === 'income' ? 'default' : 'secondary'} 
+                              className="text-xs capitalize"
+                            >
+                              {transaction.type}
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                          <span>{format(new Date(transaction.createdAt), "MMM d, yyyy • h:mm a")}</span>
+                          {transaction.source && (
+                            <>
+                              <span>•</span>
+                              <span className="capitalize">{transaction.source}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className={cn(
+                          "text-lg font-semibold",
+                          transaction.type === 'income' ? "text-green-500" : "text-destructive"
+                        )}>
+                          {transaction.type === 'income' ? '+' : '-'}{currencySymbol}{transaction.amount.toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <p className="text-muted-foreground">No transactions found</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Start tracking your expenses to see them here</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

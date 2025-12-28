@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { Elysia } from 'elysia';
-import { startOfMonth, endOfMonth, subMonths, format, startOfWeek, endOfWeek, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, subDays } from 'date-fns';
+import { Elysia, t } from 'elysia';
+import { startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths, eachDayOfInterval, format } from 'date-fns';
 
 export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
   .macro({
@@ -18,159 +18,249 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
     }
   })
 
-  .get("/charts", async (context) => {
+  .get("/overview", async ({ query, userId, status }) => {
     try {
-      const userId = context.userId;
-      
-      // Get date range from query params
-      const url = new URL(context.request.url);
-      const startDateParam = url.searchParams.get('startDate');
-      const endDateParam = url.searchParams.get('endDate');
-      
-      // Default to last 6 months if no dates provided
-      const endDate = endDateParam ? new Date(endDateParam) : new Date();
-      const startDate = startDateParam ? new Date(startDateParam) : subMonths(endDate, 6);
-      
+      const from = query.from ? new Date(query.from) : startOfMonth(new Date());
+      const to = query.to ? new Date(query.to) : endOfMonth(new Date());
+
+      // Get expenses for the selected period
       const expenses = await prisma.expense.findMany({
         where: {
           userId,
+          type: 'expense',
           createdAt: {
-            gte: startDate,
-            lte: endDate
-          }
+            gte: startOfDay(from),
+            lte: endOfDay(to),
+          },
         },
         include: {
-          category: true
+          category: true,
         },
         orderBy: {
-          createdAt: 'asc'
-        }
+          createdAt: 'desc',
+        },
       });
 
-      // Calculate total spending
-      const totalSpending = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+      // Get previous period expenses for comparison
+      const previousPeriodStart = subMonths(from, 1);
+      const previousPeriodEnd = subMonths(to, 1);
 
-      // Group by category for pie chart
-      const categoryData = expenses.reduce((acc: Record<string, number>, expense) => {
+      const previousExpenses = await prisma.expense.findMany({
+        where: {
+          userId,
+          createdAt: {
+            gte: startOfDay(previousPeriodStart),
+            lte: endOfDay(previousPeriodEnd),
+          },
+        },
+      });
+
+      // Calculate overview stats
+      const totalSpending = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+      const totalTransactions = expenses.length;
+      const previousTotal = previousExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+      const monthOverMonthChange = previousTotal > 0
+        ? ((totalSpending - previousTotal) / previousTotal) * 100
+        : 0;
+
+      const daysDiff = Math.max(1, Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)));
+      const averageDaily = totalSpending / daysDiff;
+      const averageTransaction = totalTransactions > 0 ? totalSpending / totalTransactions : 0;
+
+      // Category distribution
+      const categoryMap = new Map<string, { name: string; value: number }>();
+      expenses.forEach((expense) => {
         const categoryName = expense.category?.name || 'Uncategorized';
-        acc[categoryName] = (acc[categoryName] || 0) + expense.amount;
-        return acc;
-      }, {});
-
-      const categoryChartData = Object.entries(categoryData).map(([name, value]) => ({
-        name,
-        value: Number(value.toFixed(2)),
-        percentage: Number(((value / totalSpending) * 100).toFixed(1))
-      })).sort((a, b) => b.value - a.value);
-
-      // Daily spending within selected range (limit to 90 days for performance)
-      const daysDiff = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-      const dailyStartDate = daysDiff > 90 ? subDays(endDate, 90) : startDate;
-      const dailyIntervals = eachDayOfInterval({ start: dailyStartDate, end: endDate });
-      
-      const dailyExpenses = expenses.filter(e => e.createdAt >= dailyStartDate);
-      const dailyData = dailyIntervals.map(day => {
-        const dayStr = format(day, 'MMM dd');
-        const dayExpenses = dailyExpenses.filter(e => 
-          format(e.createdAt, 'yyyy-MM-dd') === format(day, 'yyyy-MM-dd')
-        );
-        const total = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
-        return {
-          date: dayStr,
-          amount: Number(total.toFixed(2)),
-          count: dayExpenses.length
-        };
+        const existing = categoryMap.get(categoryName) || { name: categoryName, value: 0 };
+        categoryMap.set(categoryName, {
+          name: categoryName,
+          value: existing.value + expense.amount,
+        });
       });
 
-      // Monthly spending within selected range
-      const monthlyIntervals = eachMonthOfInterval({ start: startDate, end: endDate });
-      const monthlyData = monthlyIntervals.map(month => {
-        const monthStart = startOfMonth(month);
-        const monthEnd = endOfMonth(month);
-        const monthExpenses = expenses.filter(e => 
-          e.createdAt >= monthStart && e.createdAt <= monthEnd
-        );
-        const total = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
-        return {
-          month: format(month, 'MMM yyyy'),
-          amount: Number(total.toFixed(2)),
-          count: monthExpenses.length
-        };
+      const categoryDistribution = Array.from(categoryMap.values())
+        .map((cat) => ({
+          ...cat,
+          percentage: totalSpending > 0 ? (cat.value / totalSpending) * 100 : 0,
+        }))
+        .sort((a, b) => b.value - a.value);
+
+      // Daily spending
+      const dailyMap = new Map<string, { amount: number; count: number }>();
+      const allDays = eachDayOfInterval({ start: from, end: to });
+
+      allDays.forEach((day) => {
+        dailyMap.set(format(day, 'yyyy-MM-dd'), { amount: 0, count: 0 });
       });
 
-      // Weekly spending within selected range (limit to 26 weeks for performance)
-      const weeksDiff = Math.ceil(daysDiff / 7);
-      const weeklyStartDate = weeksDiff > 26 ? subDays(endDate, 26 * 7) : startDate;
-      const weeklyIntervals = eachWeekOfInterval(
-        { start: weeklyStartDate, end: endDate },
-        { weekStartsOn: 1 }
-      );
-      const weeklyData = weeklyIntervals.map(week => {
-        const weekStart = startOfWeek(week, { weekStartsOn: 1 });
-        const weekEnd = endOfWeek(week, { weekStartsOn: 1 });
-        const weekExpenses = expenses.filter(e => 
-          e.createdAt >= weekStart && e.createdAt <= weekEnd
-        );
-        const total = weekExpenses.reduce((sum, e) => sum + e.amount, 0);
-        return {
-          week: format(weekStart, 'MMM dd'),
-          amount: Number(total.toFixed(2)),
-          count: weekExpenses.length
-        };
+      expenses.forEach((expense) => {
+        const dateKey = format(expense.createdAt, 'yyyy-MM-dd');
+        const existing = dailyMap.get(dateKey) || { amount: 0, count: 0 };
+        dailyMap.set(dateKey, {
+          amount: existing.amount + expense.amount,
+          count: existing.count + 1,
+        });
       });
 
-      // Top spending categories
-      const topCategories = categoryChartData.slice(0, 5);
+      const dailySpending = Array.from(dailyMap.entries())
+        .map(([date, data]) => ({
+          date,
+          amount: data.amount,
+          count: data.count,
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date));
 
-      // Calculate statistics based on selected range
-      const currentMonth = new Date();
-      const lastMonth = subMonths(currentMonth, 1);
-      
-      const currentMonthExpenses = expenses.filter(e => 
-        e.createdAt >= startOfMonth(currentMonth) && e.createdAt <= endDate
-      );
-      const lastMonthExpenses = expenses.filter(e => 
-        e.createdAt >= startOfMonth(lastMonth) && e.createdAt < startOfMonth(currentMonth)
-      );
+      const transactions = await prisma.expense.findMany({
+        where: {
+          userId,
+          createdAt: {
+            gte: startOfDay(from),
+            lte: endOfDay(to),
+          },
+        },
+        include: {
+          category: true,
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        take: 10,
+      });
 
-      const currentMonthTotal = currentMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
-      const lastMonthTotal = lastMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
-      
-      const monthOverMonthChange = lastMonthTotal > 0 
-        ? Number((((currentMonthTotal - lastMonthTotal) / lastMonthTotal) * 100).toFixed(1))
-        : 0;
+      // Recent transactions (last 10)
+      const recentTransactions = transactions.map((expense) => ({
+        id: expense.id,
+        amount: expense.amount,
+        description: expense.description,
+        category: expense.category?.name || 'Uncategorized',
+        createdAt: expense.createdAt.toISOString(),
+        source: expense.source,
+        type: expense.type,
+      }));
 
-      const averageDaily = daysDiff > 0
-        ? Number((totalSpending / daysDiff).toFixed(2))
-        : 0;
+      // Top categories (top 5)
+      const topCategories = categoryDistribution.slice(0, 5);
 
       return {
         success: true,
         data: {
           overview: {
-            totalSpending: Number(totalSpending.toFixed(2)),
-            totalTransactions: expenses.length,
-            currentMonthTotal: Number(currentMonthTotal.toFixed(2)),
-            lastMonthTotal: Number(lastMonthTotal.toFixed(2)),
+            totalSpending,
+            totalTransactions,
+            currentMonthTotal: totalSpending,
+            lastMonthTotal: previousTotal,
             monthOverMonthChange,
             averageDaily,
-            averageTransaction: expenses.length > 0 
-              ? Number((totalSpending / expenses.length).toFixed(2))
-              : 0
+            averageTransaction,
           },
-          categoryDistribution: categoryChartData,
-          dailySpending: dailyData,
-          weeklySpending: weeklyData,
-          monthlySpending: monthlyData,
-          topCategories
-        }
+          categoryDistribution,
+          dailySpending,
+          topCategories,
+          recentTransactions,
+        },
+      };
+    } catch (error) {
+      console.error("Error fetching expense overview data:", error);
+      return status(500, {
+        success: false,
+        error: 'Failed to fetch expense overview',
+      });
+    }
+  }, {
+    auth: true,
+    query: t.Object({
+      from: t.Optional(t.String()),
+      to: t.Optional(t.String()),
+    }),
+  })
+
+  .get("/transactions", async ({ query, userId, status }) => {
+    try {
+      const limit = query.limit || 20;
+      const offset = query.offset || 0;
+      const search = query.search;
+      const from = query.from ? new Date(query.from) : undefined;
+      const to = query.to ? new Date(query.to) : undefined;
+
+      const whereClause: any = {
+        userId,
+        ...(search && {
+          OR: [
+            {
+              description: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+            {
+              category: {
+                name: {
+                  contains: search,
+                  mode: 'insensitive',
+                },
+              },
+            },
+          ],
+        }),
+        ...(from && to && {
+          createdAt: {
+            gte: startOfDay(from),
+            lte: endOfDay(to),
+          },
+        }),
       };
 
-    } catch (error) {
-      console.error("Error processing expenses request:", error);
+      const [expenses, total] = await Promise.all([
+        prisma.expense.findMany({
+          where: whereClause,
+          include: {
+            category: true,
+          },
+          orderBy: {
+            createdAt: 'desc',
+          },
+          skip: offset,
+          take: limit,
+        }),
+        prisma.expense.count({
+          where: whereClause,
+        }),
+      ]);
+
+      const hasMore = offset + expenses.length < total;
+
+      const transactions = expenses.map((expense) => ({
+        id: expense.id,
+        amount: expense.amount,
+        description: expense.description,
+        category: expense.category?.name || 'Uncategorized',
+        createdAt: expense.createdAt.toISOString(),
+        source: expense.source,
+        type: expense.type,
+      }));
+
       return {
-        success: false,
-        error: "Failed to fetch chart data"
+        success: true,
+        data: {
+          transactions,
+          hasMore,
+          total,
+        },
       };
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      return status(500, {
+        success: false,
+        error: 'Failed to fetch transactions',
+      });
     }
-  }, { auth: true })
+  }, {
+    auth: true,
+    query: t.Object({
+      offset: t.Optional(t.Number()),
+      limit: t.Optional(t.Number()),
+      search: t.Optional(t.String()),
+      from: t.Optional(t.String()),
+      to: t.Optional(t.String()),
+    }),
+  })

@@ -11,6 +11,7 @@ export const authClient = createAuthClient({
         telegramChatId: { type: "string", required: false },
         telegramFirstName: { type: "string", required: false },
         telegramLastName: { type: "string", required: false },
+        telegramUsername: { type: "string", required: false },
         token: {
           type: "string", required: false
         },

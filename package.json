@@ -8,7 +8,8 @@
     "db": "prisma generate",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:expenses": "tsx src/seed/expense.seed.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",
@@ -53,6 +54,7 @@
     "nodemon": "^3.1.11",
     "prisma": "^6.19.1",
     "tailwindcss": "^4",
+    "tsx": "^4.21.0",
     "typescript": "^5"
   }
 }

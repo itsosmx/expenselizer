@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { useUserProfile, useUpdateProfile, useDeleteAccount } from "@/queries/use-user-settings";
+import { Controller, useForm } from "react-hook-form";
+import * as z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,37 +21,53 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { CURRENCIES } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
-import { authClient } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
+import { useDeleteAccount } from "@/queries/user.query";
+
+const profileSchema = z.object({
+  name: z.string().min(1, { message: "Name is required" }).max(100, { message: "Name is too long" }),
+  currency: z.string().min(3, { message: "Please select a currency" }),
+});
+
+type ProfileValues = z.infer<typeof profileSchema>;
 
 export default function SettingsPage() {
-  const { data: user, isLoading } = useUserProfile();
-  const updateProfile = useUpdateProfile();
   const deleteAccount = useDeleteAccount();
-
-  const [name, setName] = useState("");
-  const [currency, setCurrency] = useState("");
   const [tokenCopied, setTokenCopied] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
+  const { data: session, isPending: isPendingSession, refetch } = useSession();
+
+  const form = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    values: {
+      name: session?.user?.name || "",
+      currency: session?.user?.currency || "USD",
+    },
+  });
 
   React.useEffect(() => {
-    if (user) {
-      setName(user.name);
-      setCurrency(user.currency || "USD");
+    if (session?.user) {
+      form.reset({
+        name: session.user.name || "",
+        currency: session.user.currency || "USD",
+      });
     }
-  }, [user]);
+  }, [session, form]);
 
-  const handleSaveProfile = () => {
+  async function onSubmit(data: ProfileValues) {
     const updates: { name?: string; currency?: string } = {};
 
-    if (name !== user?.name && name.trim()) {
-      updates.name = name;
+    if (data.name !== session?.user?.name) {
+      updates.name = data.name;
     }
 
-    if (currency !== user?.currency) {
-      updates.currency = currency;
+    if (data.currency !== session?.user?.currency) {
+      updates.currency = data.currency;
     }
 
     if (Object.keys(updates).length === 0) {
@@ -57,16 +75,26 @@ export default function SettingsPage() {
       return;
     }
 
-    toast.promise(authClient.updateUser(updates), {
-      loading: "Updating profile...",
-      success: "Profile updated successfully!",
-      error: "Failed to update profile",
-    });
-  };
+    setIsUpdating(true);
+    toast.promise(
+      authClient.updateUser(updates).then(() => {
+        refetch();
+        setIsUpdating(false);
+      }),
+      {
+        loading: "Updating profile...",
+        success: "Profile updated successfully!",
+        error: () => {
+          setIsUpdating(false);
+          return "Failed to update profile";
+        },
+      }
+    );
+  }
 
   const handleCopyToken = async () => {
-    if (user?.token) {
-      await navigator.clipboard.writeText(user.token);
+    if (session?.user?.token) {
+      await navigator.clipboard.writeText(session.user.token);
       setTokenCopied(true);
       toast.success("Token copied to clipboard!");
       setTimeout(() => setTokenCopied(false), 2000);
@@ -81,12 +109,15 @@ export default function SettingsPage() {
 
     toast.promise(deleteAccount.mutateAsync(), {
       loading: "Deleting account...",
-      success: "Account deleted successfully",
+      success: () => {
+        globalThis.location.href = "/";
+        return "Account deleted successfully";
+      },
       error: "Failed to delete account",
     });
   };
 
-  if (isLoading) {
+  if (isPendingSession) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
@@ -114,55 +145,71 @@ export default function SettingsPage() {
 
         <Separator />
 
-        <div className="space-y-6">
-          {/* Email (Read-only) */}
-          <div className="space-y-2">
-            <Label htmlFor="email" className="flex items-center gap-2">
-              <Mail className="w-4 h-4" />
-              Email
-            </Label>
-            <Input id="email" type="email" value={user?.email || ""} disabled className="bg-muted" />
-            <p className="text-xs text-muted-foreground">Email cannot be changed</p>
-          </div>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <FieldGroup>
+            {/* Email (Read-only) */}
+            <Field>
+              <FieldLabel htmlFor="email" className="flex items-center gap-2">
+                <Mail className="w-4 h-4" />
+                Email
+              </FieldLabel>
+              <Input id="email" type="email" value={session?.user?.email || ""} disabled className="bg-muted" />
+              <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+            </Field>
 
-          {/* Name */}
-          <div className="space-y-2">
-            <Label htmlFor="name" className="flex items-center gap-2">
-              <User className="w-4 h-4" />
-              Name
-            </Label>
-            <Input id="name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" />
-          </div>
+            {/* Name */}
+            <Controller
+              name="name"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="form-name" className="flex items-center gap-2">
+                    <User className="w-4 h-4" />
+                    Name
+                  </FieldLabel>
+                  <Input {...field} id="form-name" aria-invalid={fieldState.invalid} placeholder="Enter your name" autoComplete="name" />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
 
-          {/* Currency */}
-          <div className="space-y-2">
-            <Label htmlFor="currency" className="flex items-center gap-2">
-              <DollarSign className="w-4 h-4" />
-              Currency
-            </Label>
-            <Select value={currency} onValueChange={setCurrency}>
-              <SelectTrigger id="currency" className="w-full">
-                <SelectValue placeholder="Select currency" />
-              </SelectTrigger>
-              <SelectContent>
-                {CURRENCIES.map((curr) => (
-                  <SelectItem key={curr.value} value={curr.value}>
-                    {curr.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">This will be used for displaying your expenses</p>
-          </div>
+            {/* Currency */}
+            <Controller
+              name="currency"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="form-currency" className="flex items-center gap-2">
+                    <DollarSign className="w-4 h-4" />
+                    Currency
+                  </FieldLabel>
+                  <Select key={field.value} value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="form-currency" className="w-full" aria-invalid={fieldState.invalid}>
+                      <SelectValue placeholder="Select currency" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CURRENCIES.map((curr) => (
+                        <SelectItem key={curr.value} value={curr.value}>
+                          {curr.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">This will be used for displaying your expenses</p>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
 
-          {/* Save Button */}
-          <div className="flex justify-end">
-            <Button onClick={handleSaveProfile} disabled={updateProfile.isPending} className="gap-2">
-              {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              Save Changes
-            </Button>
-          </div>
-        </div>
+            {/* Save Button */}
+            <div className="flex justify-end">
+              <Button type="submit" disabled={isUpdating || !form.formState.isDirty} className="gap-2">
+                {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                Save Changes
+              </Button>
+            </div>
+          </FieldGroup>
+        </form>
       </section>
 
       {/* API Token Section */}
@@ -181,23 +228,23 @@ export default function SettingsPage() {
           <div className="space-y-2">
             <Label htmlFor="token">Your API Token</Label>
             <div className="flex gap-2">
-              <Input id="token" type="text" value={user?.token || "No token available"} readOnly className="font-mono bg-muted" />
-              <Button variant="outline" size="icon" onClick={handleCopyToken} disabled={!user?.token} className="shrink-0">
+              <Input id="token" type="text" value={session?.user?.token || "No token available"} readOnly className="font-mono bg-muted" />
+              <Button variant="outline" size="icon" onClick={handleCopyToken} disabled={!session?.user?.token} className="shrink-0">
                 {tokenCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">Keep this token private. It allows access to your account.</p>
           </div>
 
-          {user?.telegramChatId && (
+          {session?.user?.telegramChatId && (
             <div className="p-4 rounded-lg bg-muted/50 border space-y-2">
               <p className="text-sm font-medium">Telegram Connection</p>
               <div className="text-xs text-muted-foreground space-y-1">
                 <p>
-                  <span className="font-medium">Username:</span> {user.telegramUsername || "N/A"}
+                  <span className="font-medium">Username:</span> {session?.user?.telegramUsername || "N/A"}
                 </p>
                 <p>
-                  <span className="font-medium">Name:</span> {user.telegramFirstName} {user.telegramLastName || ""}
+                  <span className="font-medium">Name:</span> {session?.user?.telegramFirstName} {session?.user?.telegramLastName || ""}
                 </p>
               </div>
             </div>

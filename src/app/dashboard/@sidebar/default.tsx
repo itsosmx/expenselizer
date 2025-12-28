@@ -92,7 +92,10 @@ const itemGroups: {
 }[] = [
   {
     label: "main",
-    items: [{ name: "Dashboard", path: "/dashboard", icon: <LayoutGridIcon /> }],
+    items: [
+      { name: "Dashboard", path: "/dashboard", icon: <LayoutGridIcon /> },
+      { name: "Transactions", path: "/dashboard/transactions", icon: <LayoutGridIcon /> },
+    ],
   },
   {
     label: "account",

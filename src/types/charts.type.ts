@@ -34,13 +34,22 @@ export const ZOverview = z.object({
   averageTransaction: z.number()
 });
 
+export const ZRecentTransaction = z.object({
+  id: z.string(),
+  amount: z.number(),
+  description: z.string().nullable(),
+  category: z.string(),
+  createdAt: z.string(),
+  source: z.string().nullable(),
+  type: z.string(),
+});
+
 export const ZChartData = z.object({
   overview: ZOverview,
   categoryDistribution: z.array(ZCategoryDistribution),
   dailySpending: z.array(ZDailySpending),
-  weeklySpending: z.array(ZWeeklySpending),
-  monthlySpending: z.array(ZMonthlySpending),
-  topCategories: z.array(ZCategoryDistribution)
+  topCategories: z.array(ZCategoryDistribution),
+  recentTransactions: z.array(ZRecentTransaction),
 });
 
 export const ZChartsResponse = z.object({
@@ -48,6 +57,7 @@ export const ZChartsResponse = z.object({
   data: ZChartData.optional(),
   error: z.string().optional()
 });
+
 
 export type ICategoryDistribution = z.infer<typeof ZCategoryDistribution>;
 export type IDailySpending = z.infer<typeof ZDailySpending>;

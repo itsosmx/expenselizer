@@ -1,3 +1,4 @@
+import { addExpenseEntry } from '@/controllers/expenses.controller';
 import { sendTelegramMessage } from '@/controllers/telegram.controller';
 import { getUserByTelegramId, linkUserTelegramAccount } from '@/controllers/user.controller';
 import { prisma } from '@/lib/prisma';
@@ -59,53 +60,67 @@ Feel free to send multiple expenses in one message, each on a new line.
           queue.set(`${payload.message.chat.id}`, 'awaiting_expense_details');
           break;
         case '/addincome':
+          await sendTelegramMessage(`${payload.message.chat.id}`, `
+Sure! To add an income, please provide the details in the following format:
+Amount, (optional) Description
+For example:
+1000, Salary for August
+200, Freelance project payment
+Feel free to send multiple incomes in one message, each on a new line.
+            `);
+          queue.set(`${payload.message.chat.id}`, 'awaiting_income_details');
           break;
         case '/viewexpenses':
           break;
         default: {
-          if (queue.get(`${payload.message.chat.id}`) !== 'awaiting_expense_details') { return; }
+          if (queue.get(`${payload.message.chat.id}`) === 'awaiting_expense_details') {
+            const expenseLines = payload.message.text.split('\n');
 
-          const expenseLines = payload.message.text.split('\n');
-          const expenseRegex = /^(\d+(\.\d{1,2})?),\s*([a-zA-Z\s]+)(,\s*(.+))?$/;
-          let addedExpensesCount = 0;
-          for (const line of expenseLines) {
-            const match = line.match(expenseRegex);
-            if (match) {
-              const amount = Number.parseFloat(match[1]);
-              const category = match[3].trim();
-              const description = match[5] ? match[5].trim() : '';
-              // Here you would typically save the expense to your database
-              // console.log(`Adding expense for user ${user.id}: Amount=${amount}, Category=${category}, Description=${description}`);
-              let categoryData = await prisma.category.findFirst({
-                where: { userId: user.id, AND: [{ name: { contains: category, mode: "insensitive" } }] }
-              });
-              if (!categoryData) {
-                categoryData = await prisma.category.create({
-                  data: {
-                    name: category,
-                    userId: user.id,
-                  }
-                });
+            let addedExpensesCount = 0;
+            for (const line of expenseLines) {
+              try {
+
+                await addExpenseEntry(user.id, line, 'expense', 'telegram');
+              } catch {
+                await sendTelegramMessage(`${payload.message.chat.id}`, `
+⚠️ Could not add expense for line: "${line.trim()}".
+Please ensure it follows the correct format: Amount, Category, (optional) Description
+`);
+                break;
               }
-              await prisma.expense.create({
-                data: {
-                  amount,
-                  description,
-                  userId: user.id,
-                  categoryId: categoryData.id
-                }
-              });
-
               addedExpensesCount++;
             }
-          }
-          if (addedExpensesCount > 0) {
-            await sendTelegramMessage(`${payload.message.chat.id}`, `
+            if (addedExpensesCount > 0) {
+              await sendTelegramMessage(`${payload.message.chat.id}`, `
 ✅ Successfully added ${addedExpensesCount} expense(s)!
-You can view your expenses in your dashboard or add more using the /addexpense command.
+You can view your expenses in your dashboard or continue adding more.
               `);
+            }
+          } else if (queue.get(`${payload.message.chat.id}`) === 'awaiting_income_details') {
+            const incomeLines = payload.message.text.split('\n');
+
+            let addedIncomesCount = 0;
+            for (const line of incomeLines) {
+              try {
+                await addExpenseEntry(user.id, line, 'income', 'telegram');
+              }
+              catch {
+                await sendTelegramMessage(`${payload.message.chat.id}`, `
+⚠️ Could not add income for line: "${line.trim()}".
+Please ensure it follows the correct format: Amount, (optional) Description
+`);
+                break;
+              }
+              addedIncomesCount++;
+            }
+            if (addedIncomesCount > 0) {
+              await sendTelegramMessage(`${payload.message.chat.id}`, `
+✅ Successfully added ${addedIncomesCount} income(s)!
+You can view your incomes in your dashboard or continue adding more.
+              `);
+            }
           }
-          break;
+
         }
       }
 

@@ -54,6 +54,7 @@ export const auth = betterAuth({
       telegramChatId: { type: "string", required: false },
       telegramFirstName: { type: "string", required: false },
       telegramLastName: { type: "string", required: false },
+      telegramUsername: { type: "string", required: false },
       token: { type: "string", required: false },
       currency: { type: "string", required: false }
     }
