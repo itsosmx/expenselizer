@@ -1,0 +1,104 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cloneElement, useEffect } from "react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { LayoutGridIcon } from "lucide-react";
+
+export default function DashboardSidebar() {
+  const pathname = usePathname();
+  const currentPath = pathname.slice(3);
+  const { isMobile, toggleSidebar, setOpenMobile, setOpen, state: sidebarState } = useSidebar();
+
+  useEffect(() => {
+    if (isMobile) {
+      setOpen(true);
+    }
+  }, [isMobile, setOpenMobile, setOpen]);
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarContent>
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <div className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground flex items-center">
+                <Link href="/" className="text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+                  {/* <Image alt="Expenselizer" height={50} width={50} src="/logo-transparent.png" priority quality={90} /> */}
+                  <span className="font-bold text-lg">E</span>
+                </Link>
+                <div className="grid flex-1 text-left text-xs leading-tight">
+                  <span className="truncate font-medium">Expenselizer</span>
+                </div>
+                <SidebarTrigger />
+              </div>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+        {itemGroups.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel className="uppercase">{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.name}>
+                    <SidebarMenuButton isActive={currentPath === item.path}>
+                      <Link
+                        href={item.path}
+                        className="flex items-center gap-2"
+                        target={item.target || "_self"}
+                        rel={item.target === "_blank" ? "noopener noreferrer" : undefined}>
+                        {cloneElement(item.icon)}
+                        <span className="truncate">{item.name}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>{/* <UserButton extended={sidebarState !== "collapsed"} /> */}</SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
+
+const itemGroups: {
+  label: string;
+  items: {
+    name: string;
+    path: string;
+    icon: React.ReactElement;
+    target?: string;
+  }[];
+}[] = [
+  {
+    label: "main",
+    items: [{ name: "Dashboard", path: "/dashboard", icon: <LayoutGridIcon /> }],
+  },
+  {
+    label: "account",
+    items: [
+      { name: "Settings", path: "/dashboard/settings", icon: <LayoutGridIcon /> },
+      // { name: "Profile", path: "/dashboard/profile", icon: <LayoutGridIcon /> },
+    ],
+  },
+];

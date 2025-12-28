@@ -2,19 +2,21 @@
 applyTo: "**/*.ts, **/*.tsx"
 ---
 
-# Widget Ease Project Overview
+# Expenselizer Project Overview
 
-Widget Ease is a AI-powered customer support that integrates seamlessly with websites to provide instant, accurate, and context-aware responses to customer inquiries. Leveraging advanced natural language processing and machine learning algorithms, Widget Ease enhances user experience by delivering real-time assistance, reducing response times, and improving overall customer satisfaction.
+Expenselizer is an expense management web application designed to help users track, manage, and analyze their expenses efficiently. the application allow you to connect your telegram account and use a telegram bot to chat with the bot to log expenses, view reports, and manage your finances directly from Telegram. with a user-friendly dashboard to visualize expenses, and generate reports, expenselizer aims to simplify personal finance management.
 
 # Pricing
-- For pricing details refer to `src/shared/constants/pricing-plans.ts`
-- We are not offering any free plan, only a 7-day free trial.
-- Credit card is required for starting the free trial.
+- We have 2 pricing plans: Free and Premium.
+- We offer a free tier plan.
+- 7-day free trial for premium features.
+- Premium have monthly and yearly subscription plans.
 
 # Rules
 
 - use shadcn/ui components where applicable, check the MCP for reference
 - don't use Card component on every design think for creative ways to display information if applicable.
+- use icons from `lucide-react` only
 - ensure responsiveness and accessibility best practices
 - maintain existing functionality and design consistency
 - optimize imports and remove unused code

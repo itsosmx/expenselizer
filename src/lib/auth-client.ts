@@ -1,0 +1,24 @@
+import { createAuthClient } from "better-auth/react"
+import { inferAdditionalFields } from "better-auth/client/plugins";
+import { nextCookies } from "better-auth/next-js"
+import { dodopaymentsClient } from "@dodopayments/better-auth";
+
+export const authClient = createAuthClient({
+  plugins: [
+    dodopaymentsClient(),
+    inferAdditionalFields({
+      user: {
+        telegramChatId: { type: "string", required: false },
+        telegramFirstName: { type: "string", required: false },
+        telegramLastName: { type: "string", required: false },
+        token: {
+          type: "string", required: false
+        },
+        currency: { type: "string", required: false }
+      }
+    }),
+    nextCookies()
+  ]
+})
+
+export const { signIn, signUp, useSession, signOut } = authClient

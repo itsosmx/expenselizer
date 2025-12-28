@@ -1,0 +1,43 @@
+import { prisma } from "@/lib/prisma";
+
+export async function getUserByTelegramId(telegramId: string) {
+  try {
+    const user = await prisma.user.findFirst({
+      where: {
+        telegramChatId: telegramId
+      }
+    });
+    return user;
+
+  } catch (error) {
+    console.error("Error fetching user by Telegram ID:", error);
+    return null;
+  }
+}
+
+export async function linkUserTelegramAccount(token: string, {
+  telegramChatId,
+  firstName,
+  lastName,
+  username
+}: {
+  telegramChatId: string; firstName: string; lastName: string; username: string
+}): Promise<boolean> {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { token }
+    });
+
+    if (!user) {
+      return false;
+    }
+    await prisma.user.update({
+      where: { token },
+      data: { telegramChatId, telegramFirstName: firstName, telegramLastName: lastName, telegramUsername: username }
+    });
+    return true;
+  } catch (error) {
+    console.error("Error linking Telegram account to user:", error);
+    return false;
+  }
+}
