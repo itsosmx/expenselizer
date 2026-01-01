@@ -9,19 +9,37 @@
       "type": "node",
       "request": "launch",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["npm", "live"],
+      "runtimeArgs": ["run", "live"],
+      "restart": true,
+      "console": "integratedTerminal",
+      "env": {
+        "NODE_ENV": "development"
+      },
+      "cwd": "${workspaceFolder}/"
+    },
+    {
+      "name": "Web",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
       "restart": true,
       "console": "integratedTerminal",
       "env": {
         "NODE_ENV": "development"
       },
       "cwd": "${workspaceFolder}/",
-    },
+      "serverReadyAction": {
+        "pattern": "Ready",
+        "uriFormat": "http://127.0.0.1:3000",
+        "action": "openExternally"
+      }
+    }
   ],
   "compounds": [
     {
       "name": "App",
-      "configurations": ["Negrok"]
+      "configurations": ["Web", "Negrok"]
     }
   ]
 }

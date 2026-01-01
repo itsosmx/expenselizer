@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useInfiniteTransactions } from "@/queries/expense.query";
 import { format } from "date-fns";
-import { ArrowDownRight, ArrowUpRight, Loader2, Search, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Loader2, Search, X, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +12,7 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/blocks/page-header";
 import { DateRange } from "react-day-picker";
+import Link from "next/link";
 
 export default function TransactionsPage() {
   const [search, setSearch] = useState("");
@@ -113,7 +114,14 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-4 p-4">
-      <PageHeader title="Transactions" description="View and manage your expense transactions." />
+      <PageHeader title="Transactions" description="View and manage your expense transactions.">
+        <Link href="/dashboard/expenses/new">
+          <Button>
+            <Plus />
+            New Transaction
+          </Button>
+        </Link>
+      </PageHeader>
       
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">

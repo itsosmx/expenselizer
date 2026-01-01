@@ -16,7 +16,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { LayoutGridIcon } from "lucide-react";
+import { LayoutDashboardIcon, PieChartIcon, PlusIcon, ReceiptIcon, SettingsIcon } from "lucide-react";
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
@@ -55,7 +55,7 @@ export default function DashboardSidebar() {
               <SidebarMenu>
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.name}>
-                    <SidebarMenuButton isActive={currentPath === item.path}>
+                    <SidebarMenuButton isActive={currentPath === item.path} asChild>
                       <Link
                         href={item.path}
                         className="flex items-center gap-2"
@@ -93,15 +93,14 @@ const itemGroups: {
   {
     label: "main",
     items: [
-      { name: "Dashboard", path: "/dashboard", icon: <LayoutGridIcon /> },
-      { name: "Transactions", path: "/dashboard/transactions", icon: <LayoutGridIcon /> },
+      { name: "Add Expense", path: "/dashboard/expenses/new", icon: <PlusIcon /> },
+      { name: "Dashboard", path: "/dashboard", icon: <LayoutDashboardIcon /> },
+      { name: "Analytics", path: "/dashboard/analytics", icon: <PieChartIcon /> },
+      { name: "Transactions", path: "/dashboard/transactions", icon: <ReceiptIcon /> },
     ],
   },
   {
     label: "account",
-    items: [
-      { name: "Settings", path: "/dashboard/settings", icon: <LayoutGridIcon /> },
-      // { name: "Profile", path: "/dashboard/profile", icon: <LayoutGridIcon /> },
-    ],
+    items: [{ name: "Settings", path: "/dashboard/settings", icon: <SettingsIcon /> }],
   },
 ];

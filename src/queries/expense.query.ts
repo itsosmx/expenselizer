@@ -24,6 +24,87 @@ export function useExpenseOverview({ from, to }: UseExpenseOverviewParams) {
   });
 }
 
+interface AnalyticsSummary {
+  totalSpending: number;
+  totalIncome: number;
+  netBalance: number;
+  totalTransactions: number;
+  expenseTransactions: number;
+  incomeTransactions: number;
+  currentMonthTotal: number;
+  lastMonthTotal: number;
+  currentMonthIncomeTotal: number;
+  lastMonthIncomeTotal: number;
+  monthOverMonthChange: number;
+  incomeMonthOverMonthChange: number;
+  averageDaily: number;
+  averageTransaction: number;
+  dateRange: {
+    from: string;
+    to: string;
+  };
+}
+
+interface CategoryTrend {
+  name: string;
+  current: number;
+  previous: number;
+  change: number;
+  percentage: number;
+}
+
+interface CategoryDistribution {
+  name: string;
+  value: number;
+  percentage: number;
+}
+
+interface DailySpending {
+  date: string;
+  amount: number;
+  count: number;
+}
+
+interface DailyData {
+  date: string;
+  expense: number;
+  income: number;
+  net: number;
+  expenseCount: number;
+  incomeCount: number;
+}
+
+interface AnalyticsResponse {
+  success: boolean;
+  data?: {
+    summary: AnalyticsSummary;
+    categoryDistribution: CategoryDistribution[];
+    dailySpending: DailySpending[];
+    dailyData: DailyData[];
+    topCategories: CategoryDistribution[];
+    categoryTrends: CategoryTrend[];
+  };
+  error?: string;
+}
+
+export function useExpenseAnalytics({ from, to }: UseExpenseOverviewParams) {
+  return useQuery<AnalyticsResponse>({
+    queryKey: ['expense-analytics', from?.toISOString(), to?.toISOString()],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (from) params.append('from', from.toISOString());
+      if (to) params.append('to', to.toISOString());
+
+      const response = await fetch(`/api/expenses/analytics?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch expense analytics');
+      }
+      return response.json();
+    },
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+}
+
 interface Transaction {
   id: string;
   amount: number;

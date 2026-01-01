@@ -7,8 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useExpenseOverview } from "@/queries/expense.query";
-import { endOfWeek, format, startOfWeek } from "date-fns";
-import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, TrendingDownIcon, TrendingUpIcon, WalletIcon, ReceiptIcon, TargetIcon } from "lucide-react";
+import { differenceInDays, format, subDays } from "date-fns";
+import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, TrendingUpIcon, WalletIcon, ReceiptIcon, TargetIcon } from "lucide-react";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
@@ -23,8 +23,8 @@ export default function DashboardPage() {
   const currencySymbol = getCurrencySymbol(session?.user?.currency);
 
   const [range, setRange] = useState<DateRange | undefined>({
-    from: startOfWeek(new Date()),
-    to: endOfWeek(new Date()),
+    from: subDays(new Date(), 7),
+    to: new Date(),
   });
 
   const { data, isLoading, error } = useExpenseOverview({
@@ -37,6 +37,7 @@ export default function DashboardPage() {
   const dailySpending = data?.data?.dailySpending || [];
   const topCategories = data?.data?.topCategories || [];
   const recentTransactions = data?.data?.recentTransactions || [];
+  const selectedPeriodDays = range?.from && range?.to ? differenceInDays(range.to, range.from) : null;
 
   return (
     <div className="p-4 space-y-6">
@@ -49,7 +50,15 @@ export default function DashboardPage() {
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto overflow-hidden p-0" align="end">
-            <Calendar className="w-full" mode="range" defaultMonth={range?.from} selected={range} onSelect={setRange} startMonth={range?.from} />
+            <Calendar
+              className="w-full"
+              mode="range"
+              defaultMonth={range?.from}
+              selected={range}
+              onSelect={setRange}
+              startMonth={range?.from}
+              disableNavigation
+            />
           </PopoverContent>
         </Popover>
       </PageHeader>
@@ -81,7 +90,10 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Total Spending</p>
-                  <h3 className="mt-2 text-2xl font-bold">{currencySymbol}{overview?.totalSpending.toFixed(2)}</h3>
+                  <h3 className="mt-2 text-2xl font-bold">
+                    {currencySymbol}
+                    {overview?.totalSpending.toFixed(2)}
+                  </h3>
                 </div>
                 <div className="rounded-full bg-primary/10 p-3">
                   <WalletIcon className="h-5 w-5 text-primary" />
@@ -98,7 +110,7 @@ export default function DashboardPage() {
                     <span className={overview.monthOverMonthChange > 0 ? "text-destructive" : "text-green-500"}>
                       {Math.abs(overview.monthOverMonthChange).toFixed(1)}%
                     </span>
-                    <span className="ml-1 text-muted-foreground">vs previous period</span>
+                    <span className="ml-1 text-muted-foreground">vs last {selectedPeriodDays ?? "N/A"} days</span>
                   </>
                 ) : (
                   <span className="text-muted-foreground">No previous data</span>
@@ -125,7 +137,10 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Daily Average</p>
-                  <h3 className="mt-2 text-2xl font-bold">{currencySymbol}{overview?.averageDaily.toFixed(2)}</h3>
+                  <h3 className="mt-2 text-2xl font-bold">
+                    {currencySymbol}
+                    {overview?.averageDaily.toFixed(2)}
+                  </h3>
                 </div>
                 <div className="rounded-full bg-purple-500/10 p-3">
                   <TrendingUpIcon className="h-5 w-5 text-purple-500" />
@@ -140,7 +155,10 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Avg Transaction</p>
-                  <h3 className="mt-2 text-2xl font-bold">{currencySymbol}{overview?.averageTransaction.toFixed(2)}</h3>
+                  <h3 className="mt-2 text-2xl font-bold">
+                    {currencySymbol}
+                    {overview?.averageTransaction.toFixed(2)}
+                  </h3>
                 </div>
                 <div className="rounded-full bg-orange-500/10 p-3">
                   <TargetIcon className="h-5 w-5 text-orange-500" />
@@ -158,7 +176,7 @@ export default function DashboardPage() {
             <div className="rounded-lg border bg-card p-6 shadow-sm lg:col-span-4">
               <div className="mb-4">
                 <h3 className="text-lg font-semibold">Daily Spending Trend</h3>
-                <p className="text-sm text-muted-foreground">Your spending pattern over the selected period</p>
+                <p className="text-sm text-muted-foreground">Your spending pattern over the {selectedPeriodDays ?? "N/A"} days</p>
               </div>
               {dailySpending.length > 0 ? (
                 <ChartContainer
@@ -168,7 +186,7 @@ export default function DashboardPage() {
                       color: "var(--chart-1)",
                     },
                   }}
-                  className="h-64">
+                  className="h-64 w-full">
                   <AreaChart data={dailySpending}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="date" tickFormatter={(value) => format(new Date(value), "MMM d")} className="text-xs" />
@@ -195,7 +213,7 @@ export default function DashboardPage() {
                       label: "Amount",
                     },
                   }}
-                  className="h-64">
+                  className="h-64 w-full">
                   <PieChart>
                     <Pie
                       data={topCategories}
@@ -209,7 +227,9 @@ export default function DashboardPage() {
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <ChartTooltip content={<ChartTooltipContent formatter={(value, name) => [`${currencySymbol}${Number(value).toFixed(2)}`, name]} />} />
+                    <ChartTooltip
+                      content={<ChartTooltipContent formatter={(value, name) => [`${currencySymbol}${Number(value).toFixed(2)}`, name]} />}
+                    />
                   </PieChart>
                 </ChartContainer>
               ) : (
@@ -236,10 +256,7 @@ export default function DashboardPage() {
                             {transaction.category}
                           </Badge>
                           {transaction.type && (
-                            <Badge 
-                              variant={transaction.type === 'income' ? 'default' : 'secondary'} 
-                              className="text-xs capitalize"
-                            >
+                            <Badge variant={transaction.type === "income" ? "default" : "secondary"} className="text-xs capitalize">
                               {transaction.type}
                             </Badge>
                           )}
@@ -255,11 +272,10 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className={cn(
-                          "text-lg font-semibold",
-                          transaction.type === 'income' ? "text-green-500" : "text-destructive"
-                        )}>
-                          {transaction.type === 'income' ? '+' : '-'}{currencySymbol}{transaction.amount.toFixed(2)}
+                        <p className={cn("text-lg font-semibold", transaction.type === "income" ? "text-green-500" : "text-destructive")}>
+                          {transaction.type === "income" ? "+" : "-"}
+                          {currencySymbol}
+                          {transaction.amount.toFixed(2)}
                         </p>
                       </div>
                     </div>

@@ -89,9 +89,9 @@ export default function UserButton() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/dashboard/profile" className="cursor-pointer">
+          <Link href="/dashboard" className="cursor-pointer">
             <User className="mr-2 h-4 w-4" />
-            Profile
+            Account
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
