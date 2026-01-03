@@ -26,7 +26,7 @@ export interface IUpdateProfilePayload {
 export const useDeleteAccount = () => {
   return useMutation({
     mutationFn: async () => {
-      const response = await fetch('/api/user/account', {
+      const response = await fetch('/api/v1/user/account', {
         method: 'DELETE',
         credentials: 'include',
       });

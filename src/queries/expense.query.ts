@@ -14,7 +14,7 @@ export function useExpenseOverview({ from, to }: UseExpenseOverviewParams) {
       if (from) params.append('from', from.toISOString());
       if (to) params.append('to', to.toISOString());
 
-      const response = await fetch(`/api/expenses/overview?${params.toString()}`);
+      const response = await fetch(`/api/v1/expenses/overview?${params.toString()}`);
       if (!response.ok) {
         throw new Error('Failed to fetch expense overview');
       }
@@ -95,7 +95,7 @@ export function useExpenseAnalytics({ from, to }: UseExpenseOverviewParams) {
       if (from) params.append('from', from.toISOString());
       if (to) params.append('to', to.toISOString());
 
-      const response = await fetch(`/api/expenses/analytics?${params.toString()}`);
+      const response = await fetch(`/api/v1/expenses/analytics?${params.toString()}`);
       if (!response.ok) {
         throw new Error('Failed to fetch expense analytics');
       }
@@ -142,7 +142,7 @@ export function useInfiniteTransactions(params?: UseInfiniteTransactionsParams) 
       if (params?.from) searchParams.append('from', params.from.toISOString());
       if (params?.to) searchParams.append('to', params.to.toISOString());
 
-      const response = await fetch(`/api/expenses/transactions?${searchParams.toString()}`);
+      const response = await fetch(`/api/v1/expenses/transactions?${searchParams.toString()}`);
       if (!response.ok) {
         throw new Error('Failed to fetch transactions');
       }

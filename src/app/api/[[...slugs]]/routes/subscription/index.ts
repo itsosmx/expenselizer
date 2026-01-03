@@ -1,0 +1,141 @@
+import { Elysia, t } from 'elysia';
+import { auth } from '@/lib/auth';
+import { dodoPaymentsClient } from '@/lib/dodopayments';
+import { prisma } from '@/lib/prisma';
+import { SubscriptionStatus } from '@/types/billing.type';
+
+export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
+  .macro({
+    auth: {
+      async resolve({ status, request: { headers } }) {
+        const session = await auth.api.getSession({ headers });
+        if (!session?.user) return status(401);
+        return {
+          user: session.user,
+          session: session.session,
+          userId: session.user.id
+        }
+      }
+    }
+  })
+  .get("/", async ({ user }) => {
+    try {
+      if (!user.paymentCustomerId || !user.paymentSubscriptionId) {
+        return { data: null }
+      };
+      const subscriptions = await dodoPaymentsClient.subscriptions.retrieve(user.paymentSubscriptionId)
+
+      return { data: subscriptions };
+    } catch (error) {
+      console.error("Error fetching subscription info:", error);
+      return { message: "Error fetching subscription info" };
+    }
+  }, { auth: true })
+
+  .post("/checkout/session", async ({ body, user }) => {
+    try {
+      const { productId } = body;
+      let customer_id = user.paymentCustomerId;
+
+      if (!customer_id) {
+        let customer;
+        const customers = await dodoPaymentsClient.customers.list({
+          email: user.email
+        });
+
+        if (customers.items.length) {
+          customer = customers.items[0];
+        } else {
+          customer = await dodoPaymentsClient.customers.create({
+            email: user.email,
+            name: user.name,
+          });
+        };
+        customer_id = customer.customer_id;
+        await prisma.user.update({ where: { id: user.id }, data: { paymentCustomerId: customer_id } });
+      }
+
+      const checkoutSession = await dodoPaymentsClient.checkoutSessions.create({
+        product_cart: [{ product_id: productId, quantity: 1 }],
+        customer: { customer_id },
+        return_url: `${process.env.BASE_URL}/dashboard/billing/return`,
+      });
+
+      return { url: checkoutSession.checkout_url };
+
+    } catch (error) {
+      console.error("Error creating checkout session:", error);
+      return { url: null };
+    }
+  }, {
+    auth: true,
+    body: t.Object({
+      productId: t.String()
+    })
+  })
+  .post("/cancel", async ({ user, status }) => {
+    try {
+      const subscriptionId = user.paymentSubscriptionId;
+      if (!subscriptionId) {
+        return status(400, "No active subscription to cancel.");
+      }
+
+      if ([SubscriptionStatus.Cancelled, SubscriptionStatus.Expired, SubscriptionStatus.Failed].includes(user.paymentStatus as SubscriptionStatus)) {
+        return status(400, "Cannot cancel a non-active subscription.");
+      }
+
+      await dodoPaymentsClient.subscriptions.update(subscriptionId, {
+        cancel_at_next_billing_date: true,
+
+      })
+
+      return { message: "Subscription cancellation initiated. Your subscription will remain active until the end of the current billing period." };
+    } catch (error) {
+      console.error("Error cancelling subscription:", error);
+      return status(500, "Error cancelling subscription.");
+    }
+  }, { auth: true })
+  .post("/reactivate", async ({ user, status }) => {
+    try {
+      const subscriptionId = user.paymentSubscriptionId;
+      if (!subscriptionId) {
+        return status(400, "No subscription to reactivate.");
+      }
+
+      if ([SubscriptionStatus.Pending, SubscriptionStatus.OnHold, SubscriptionStatus.Expired, SubscriptionStatus.Cancelled].includes(user.paymentStatus as SubscriptionStatus)) {
+        return status(400, "Subscription is already active.");
+      }
+
+      await dodoPaymentsClient.subscriptions.update(subscriptionId, {
+        cancel_at_next_billing_date: false,
+      })
+
+      return { message: "Subscription reactivation initiated. Your subscription will remain active until the end of the current billing period." };
+    } catch (error) {
+      console.error("Error reactivating subscription:", error);
+      return status(500, "Error reactivating subscription.");
+    }
+  }, { auth: true })
+  .post("/change-plan", async ({ user, status, body }) => {
+    try {
+      const subscriptionId = user.paymentSubscriptionId;
+      if (!subscriptionId) {
+        return status(400, "No subscription to change plan.");
+      }
+
+      if ([SubscriptionStatus.Pending, SubscriptionStatus.OnHold, SubscriptionStatus.Expired, SubscriptionStatus.Cancelled].includes(user.paymentStatus as SubscriptionStatus)) {
+        return status(400, "Cannot change plan for a non-active subscription.");
+      }
+
+      await dodoPaymentsClient.subscriptions.changePlan(subscriptionId, {
+        product_id: body.productId,
+        proration_billing_mode: "difference_immediately",
+        quantity: 1,
+      })
+
+      return { message: "Subscription plan change initiated." };
+    } catch (error) {
+      console.error("Error reactivating subscription:", error);
+      return status(500, "Error changing subscription plan.");
+    }
+  }, { auth: true, body: t.Object({ productId: t.String() }) });

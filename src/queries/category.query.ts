@@ -15,7 +15,7 @@ export function useCategories() {
   return useQuery<CategoriesResponse>({
     queryKey: ["categories"],
     queryFn: async () => {
-      const response = await fetch("/api/expenses/categories");
+      const response = await fetch("/api/v1/expenses/categories");
       if (!response.ok) {
         throw new Error("Failed to fetch categories");
       }

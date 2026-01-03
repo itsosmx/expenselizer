@@ -15,23 +15,29 @@ datasource db {
 }
 
 model User {
-  id                String     @id @default(auto()) @map("_id") @db.ObjectId
-  name              String
-  email             String
-  emailVerified     Boolean    @default(false)
-  image             String?
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
-  sessions          Session[]
-  accounts          Account[]
-  currency          String?    @default("USD")
-  expenses          Expense[]
-  telegramChatId    String?
-  telegramUsername  String?
-  telegramFirstName String?
-  telegramLastName  String?
-  categories        Category[]
-  token             String?    @unique
+  id                    String     @id @default(auto()) @map("_id") @db.ObjectId
+  name                  String
+  email                 String
+  emailVerified         Boolean    @default(false)
+  image                 String?
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+  sessions              Session[]
+  accounts              Account[]
+  currency              String?    @default("USD")
+  expenses              Expense[]
+  telegramChatId        String?
+  telegramUsername      String?
+  telegramFirstName     String?
+  telegramLastName      String?
+  categories            Category[]
+  token                 String?    @unique
+  // payment-related fields
+  paymentCustomerId     String?
+  paymentSubscriptionId String?
+  paymentStatus         String?
+  paymentId             String?
+  
 
   @@unique([email])
   @@index([telegramChatId])

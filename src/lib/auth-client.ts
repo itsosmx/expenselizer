@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js"
 import { dodopaymentsClient } from "@dodopayments/better-auth";
 
 export const authClient = createAuthClient({
+  basePath: "/api/v1/auth",
   plugins: [
     dodopaymentsClient(),
     inferAdditionalFields({
@@ -12,6 +13,10 @@ export const authClient = createAuthClient({
         telegramFirstName: { type: "string", required: false },
         telegramLastName: { type: "string", required: false },
         telegramUsername: { type: "string", required: false },
+        paymentSubscriptionId: { type: "string", required: false },
+        paymentStatus: { type: "string", required: false },
+        paymentId: { type: "string", required: false },
+        paymentCustomerId: { type: "string", required: false },
         token: {
           type: "string", required: false
         },

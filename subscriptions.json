@@ -1,0 +1,172 @@
+{
+  "options": {
+    "method": "get",
+    "path": "/subscriptions",
+    "query": {
+      "customer_id": "cus_0NV4gCa7rGfGO3SHAlS5W"
+    }
+  },
+  "response": {},
+  "body": {
+    "items": [
+      {
+        "subscription_id": "sub_0NVQUzeUrDj7GWW7gjtKH",
+        "recurring_pre_tax_amount": 499,
+        "tax_inclusive": false,
+        "currency": "USD",
+        "status": "active",
+        "created_at": "2026-01-02T16:20:19.757911Z",
+        "product_id": "pdt_0NV0NCxPjxDiMvmJ4LbeX",
+        "quantity": 1,
+        "trial_period_days": 7,
+        "subscription_period_interval": "Year",
+        "payment_frequency_interval": "Month",
+        "subscription_period_count": 10,
+        "payment_frequency_count": 1,
+        "next_billing_date": "2026-01-09T16:20:31.605505Z",
+        "previous_billing_date": "2026-01-02T16:20:19.757911Z",
+        "customer": {
+          "customer_id": "cus_0NV4gCa7rGfGO3SHAlS5W",
+          "name": "Meghan Harris",
+          "email": "vany@mailinator.com",
+          "phone_number": null,
+          "metadata": {}
+        },
+        "tax_id": null,
+        "metadata": {},
+        "discount_id": null,
+        "discount_cycles_remaining": null,
+        "cancelled_at": null,
+        "cancel_at_next_billing_date": false,
+        "billing": {
+          "country": "EG",
+          "state": "القاهرة - Cairo Governorate",
+          "city": "test",
+          "street": "test",
+          "zipcode": "00000"
+        },
+        "on_demand": false,
+        "payment_method_id": "pm_dKAuqIpGgvEbU2R047C3"
+      },
+      {
+        "subscription_id": "sub_0NVQQviPFanf8BOpJEwzY",
+        "recurring_pre_tax_amount": 99,
+        "tax_inclusive": false,
+        "currency": "USD",
+        "status": "active",
+        "created_at": "2026-01-02T15:58:57.844597Z",
+        "product_id": "pdt_0NVPn1r2OB0IG49L8SJl7",
+        "quantity": 1,
+        "trial_period_days": 7,
+        "subscription_period_interval": "Year",
+        "payment_frequency_interval": "Month",
+        "subscription_period_count": 10,
+        "payment_frequency_count": 1,
+        "next_billing_date": "2026-01-09T15:59:18.870753Z",
+        "previous_billing_date": "2026-01-02T15:58:57.844597Z",
+        "customer": {
+          "customer_id": "cus_0NV4gCa7rGfGO3SHAlS5W",
+          "name": "Meghan Harris",
+          "email": "vany@mailinator.com",
+          "phone_number": null,
+          "metadata": {}
+        },
+        "tax_id": null,
+        "metadata": {},
+        "discount_id": null,
+        "discount_cycles_remaining": null,
+        "cancelled_at": null,
+        "cancel_at_next_billing_date": false,
+        "billing": {
+          "country": "EG",
+          "state": "القاهرة - Cairo Governorate",
+          "city": "test",
+          "street": "test",
+          "zipcode": "00000"
+        },
+        "on_demand": false,
+        "payment_method_id": "pm_wP9aokrssNz0v5IPzFw0"
+      }
+    ]
+  },
+  "items": [
+    {
+      "subscription_id": "sub_0NVQUzeUrDj7GWW7gjtKH",
+      "recurring_pre_tax_amount": 499,
+      "tax_inclusive": false,
+      "currency": "USD",
+      "status": "active",
+      "created_at": "2026-01-02T16:20:19.757911Z",
+      "product_id": "pdt_0NV0NCxPjxDiMvmJ4LbeX",
+      "quantity": 1,
+      "trial_period_days": 7,
+      "subscription_period_interval": "Year",
+      "payment_frequency_interval": "Month",
+      "subscription_period_count": 10,
+      "payment_frequency_count": 1,
+      "next_billing_date": "2026-01-09T16:20:31.605505Z",
+      "previous_billing_date": "2026-01-02T16:20:19.757911Z",
+      "customer": {
+        "customer_id": "cus_0NV4gCa7rGfGO3SHAlS5W",
+        "name": "Meghan Harris",
+        "email": "vany@mailinator.com",
+        "phone_number": null,
+        "metadata": {}
+      },
+      "tax_id": null,
+      "metadata": {},
+      "discount_id": null,
+      "discount_cycles_remaining": null,
+      "cancelled_at": null,
+      "cancel_at_next_billing_date": false,
+      "billing": {
+        "country": "EG",
+        "state": "القاهرة - Cairo Governorate",
+        "city": "test",
+        "street": "test",
+        "zipcode": "00000"
+      },
+      "on_demand": false,
+      "payment_method_id": "pm_dKAuqIpGgvEbU2R047C3"
+    },
+    {
+      "subscription_id": "sub_0NVQQviPFanf8BOpJEwzY",
+      "recurring_pre_tax_amount": 99,
+      "tax_inclusive": false,
+      "currency": "USD",
+      "status": "active",
+      "created_at": "2026-01-02T15:58:57.844597Z",
+      "product_id": "pdt_0NVPn1r2OB0IG49L8SJl7",
+      "quantity": 1,
+      "trial_period_days": 7,
+      "subscription_period_interval": "Year",
+      "payment_frequency_interval": "Month",
+      "subscription_period_count": 10,
+      "payment_frequency_count": 1,
+      "next_billing_date": "2026-01-09T15:59:18.870753Z",
+      "previous_billing_date": "2026-01-02T15:58:57.844597Z",
+      "customer": {
+        "customer_id": "cus_0NV4gCa7rGfGO3SHAlS5W",
+        "name": "Meghan Harris",
+        "email": "vany@mailinator.com",
+        "phone_number": null,
+        "metadata": {}
+      },
+      "tax_id": null,
+      "metadata": {},
+      "discount_id": null,
+      "discount_cycles_remaining": null,
+      "cancelled_at": null,
+      "cancel_at_next_billing_date": false,
+      "billing": {
+        "country": "EG",
+        "state": "القاهرة - Cairo Governorate",
+        "city": "test",
+        "street": "test",
+        "zipcode": "00000"
+      },
+      "on_demand": false,
+      "payment_method_id": "pm_wP9aokrssNz0v5IPzFw0"
+    }
+  ]
+}

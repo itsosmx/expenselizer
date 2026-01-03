@@ -15,8 +15,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
-export default function UserButton() {
+export default function UserButton({ extended }: { extended?: boolean }) {
   const { data: session, isPending } = useSession();
 
   const getInitials = (name?: string | null) => {
@@ -66,15 +67,15 @@ export default function UserButton() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-10 gap-2 px-2">
-          <Avatar className="h-8 w-8">
+        <div className={cn("relative gap-2 flex items-center justify-start bg-accent text-accent-foreground rounded-md cursor-pointer border", { "p-1": extended })}>
+          <Avatar className="size-8">
             <AvatarImage src={user.image || undefined} alt={user.name || "User"} />
             <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
           </Avatar>
-          <span className="text-sm font-medium hidden md:inline-block">{user.name || "User"}</span>
-        </Button>
+          {extended && <span className="text-sm font-medium hidden md:inline-block">{user.name || "User"}</span>}
+        </div>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-56" side="right">
         <DropdownMenuLabel>
           <div className="flex items-center gap-2">
             <Avatar className="h-8 w-8">

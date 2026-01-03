@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import {
   dodopayments,
   portal,
+  webhooks
 } from "@dodopayments/better-auth";
 import { dodoPaymentsClient } from "./dodopayments";
 import { nextCookies } from "better-auth/next-js";
@@ -16,6 +17,7 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET!,
   trustedOrigins: [process.env.BASE_URL!],
   baseURL: process.env.BASE_URL!,
+  basePath: "/api/v1/auth",
   emailAndPassword: {
     enabled: true,
   },
@@ -56,14 +58,47 @@ export const auth = betterAuth({
       telegramLastName: { type: "string", required: false },
       telegramUsername: { type: "string", required: false },
       token: { type: "string", required: false },
-      currency: { type: "string", required: false }
+      paymentSubscriptionId: { type: "string", required: false },
+      paymentStatus: { type: "string", required: false },
+      paymentId: { type: "string", required: false },
+      paymentCustomerId: { type: "string", required: false }
     }
   },
   plugins: [
     dodopayments({
       createCustomerOnSignUp: true,
       client: dodoPaymentsClient,
-      use: [portal()]
+      use: [portal(), webhooks({
+        webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_SECRET!,
+        async onPayload(payload) {
+          switch (payload.type) {
+            case "payment.succeeded": {
+              const payment = payload.data;
+              const user = await prisma.user.update({
+                where: { email: payment.customer.email },
+                data: {
+                  paymentSubscriptionId: payment.subscription_id,
+                  paymentId: payment.payment_id,
+                  paymentStatus: payment.status,
+                }
+              });
+              break;
+            }
+            case "subscription.updated": {
+              const subscription = payload.data;
+              await prisma.user.updateMany({
+                where: { paymentCustomerId: subscription.customer.customer_id },
+                data: {
+                  paymentStatus: subscription.status,
+                }
+              });
+              break;
+            }
+            default:
+              break;
+          }
+        },
+      })]
     }),
     nextCookies()
   ]
