@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-import { User, Mail, DollarSign, Key, Trash2, Save, Copy, Check, Loader2, AlertTriangle } from "lucide-react";
+import { User, Mail, DollarSign, Key, Trash2, Save, Copy, Check, Loader2, AlertTriangle, Plug, Unplug } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   AlertDialog,
@@ -25,7 +25,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { CURRENCIES } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
 import { authClient, useSession } from "@/lib/auth-client";
-import { useDeleteAccount } from "@/queries/user.query";
+import { useDeleteAccount, useDeleteConnection, useUserConnections } from "@/queries/user.query";
 
 const profileSchema = z.object({
   name: z.string().min(1, { message: "Name is required" }).max(100, { message: "Name is too long" }),
@@ -36,11 +36,15 @@ type ProfileValues = z.infer<typeof profileSchema>;
 
 export default function SettingsPage() {
   const deleteAccount = useDeleteAccount();
+  const deleteConnection = useDeleteConnection();
   const [tokenCopied, setTokenCopied] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
+  const [removingConnectionId, setRemovingConnectionId] = useState<string | null>(null);
   const { data: session, isPending: isPendingSession, refetch } = useSession();
+  const { data: connections, isPending: connectionsPending } = useUserConnections();
+  const hasConnections = !!connections?.length;
 
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
@@ -101,6 +105,19 @@ export default function SettingsPage() {
     }
   };
 
+  const handleDeleteConnection = (connectionId: string) => {
+    setRemovingConnectionId(connectionId);
+    const mutation = deleteConnection.mutateAsync(connectionId);
+
+    toast.promise(mutation, {
+      loading: "Disconnecting account...",
+      success: "Connection removed",
+      error: "Failed to remove connection",
+    });
+
+    mutation.finally(() => setRemovingConnectionId(null));
+  };
+
   const handleDeleteAccount = () => {
     if (deleteConfirmation !== "DELETE") {
       toast.error('Please type "DELETE" to confirm');
@@ -126,7 +143,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="container max-w-4xl mx-auto p-4 md:p-8 space-y-8">
+    <div className="container  mx-auto p-4 md:p-8 space-y-8">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
@@ -212,21 +229,21 @@ export default function SettingsPage() {
         </form>
       </section>
 
-      {/* API Token Section */}
+      {/* Connection Token Section */}
       <section className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Key className="w-5 h-5" />
-            API Token
+            Connection Token
           </h2>
-          <p className="text-sm text-muted-foreground mt-1">Use this token to connect your Telegram account</p>
+          <p className="text-sm text-muted-foreground mt-1">Use this connection token to link your Telegram account</p>
         </div>
 
         <Separator />
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="token">Your API Token</Label>
+            <Label htmlFor="token">Your Connection Token</Label>
             <div className="flex gap-2">
               <Input id="token" type="text" value={session?.user?.token || "No token available"} readOnly className="font-mono bg-muted" />
               <Button variant="outline" size="icon" onClick={handleCopyToken} disabled={!session?.user?.token} className="shrink-0">
@@ -235,20 +252,47 @@ export default function SettingsPage() {
             </div>
             <p className="text-xs text-muted-foreground">Keep this token private. It allows access to your account.</p>
           </div>
-
-          {session?.user?.telegramChatId && (
-            <div className="p-4 rounded-lg bg-muted/50 border space-y-2">
-              <p className="text-sm font-medium">Telegram Connection</p>
-              <div className="text-xs text-muted-foreground space-y-1">
-                <p>
-                  <span className="font-medium">Username:</span> {session?.user?.telegramUsername || "N/A"}
-                </p>
-                <p>
-                  <span className="font-medium">Name:</span> {session?.user?.telegramFirstName} {session?.user?.telegramLastName || ""}
-                </p>
-              </div>
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Plug className="w-4 h-4 text-primary" />
+              <p className="text-sm font-medium">Connections</p>
+              {connectionsPending && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
             </div>
-          )}
+
+            {connectionsPending ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground rounded-lg border border-dashed p-3">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Loading connections...</span>
+              </div>
+            ) : !hasConnections ? (
+              <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground bg-muted/30">
+                No connections yet. Use the token above with the Telegram bot to link your account.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {connections?.map((connection) => (
+                  <div key={connection.id} className="flex items-center justify-between rounded-lg border bg-muted/50 p-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold capitalize">{connection.provider}</span>
+                        <span className="text-xs text-muted-foreground">ID: {connection.providerId}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">Username: {connection.providerUsername || "N/A"}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteConnection(connection.id)}
+                      disabled={removingConnectionId === connection.id || deleteConnection.isPending}
+                      className="gap-2 text-destructive hover:text-destructive">
+                      {removingConnectionId === connection.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unplug className="w-4 h-4" />}
+                      Disconnect
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

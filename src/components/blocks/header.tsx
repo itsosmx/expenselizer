@@ -31,19 +31,8 @@ export default function Header() {
   const { data: session } = useSession();
   const user = session?.user;
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/");
-
-  const getInitials = (name?: string | null) => {
-    if (!name) return "U";
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -72,7 +61,7 @@ export default function Header() {
         {/* Right side - Auth buttons or User menu */}
         <div className="flex items-center gap-2">
           {user ? (
-            <UserButton />
+            <UserButton side="bottom" extended />
           ) : (
             <>
               {/* Unauthenticated state */}

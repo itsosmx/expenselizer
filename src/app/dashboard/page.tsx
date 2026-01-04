@@ -15,6 +15,7 @@ import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } fro
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import { getCurrencySymbol } from "@/lib/currencies";
+import Onboarding from "@/components/blocks/onboarding";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -40,7 +41,8 @@ export default function DashboardPage() {
   const selectedPeriodDays = range?.from && range?.to ? differenceInDays(range.to, range.from) : null;
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="p-4 space-y-6 relative">
+      <Onboarding />
       <PageHeader title="Overview" description="Summary of your recent activity and statistics">
         <Popover>
           <PopoverTrigger asChild>
@@ -62,7 +64,6 @@ export default function DashboardPage() {
           </PopoverContent>
         </Popover>
       </PageHeader>
-
       {isLoading ? (
         <div className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

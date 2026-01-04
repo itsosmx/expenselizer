@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useSession, signOut } from "@/lib/auth-client";
-import { LogOut, Settings, CreditCard, User } from "lucide-react";
+import { LogOut, Settings, CreditCard, User, LayoutDashboardIcon, ChartPieIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,7 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-export default function UserButton({ extended }: { extended?: boolean }) {
+export default function UserButton({ extended, side }: { extended?: boolean; side?: "left" | "right" | "top" | "bottom" }) {
   const { data: session, isPending } = useSession();
 
   const getInitials = (name?: string | null) => {
@@ -67,7 +67,10 @@ export default function UserButton({ extended }: { extended?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <div className={cn("relative gap-2 flex items-center justify-start bg-accent text-accent-foreground rounded-md cursor-pointer border", { "p-1": extended })}>
+        <div
+          className={cn("relative gap-2 flex items-center justify-start bg-accent/40 hover:bg-accent text-accent-foreground rounded-md cursor-pointer", {
+            "p-1 px-4": extended,
+          })}>
           <Avatar className="size-8">
             <AvatarImage src={user.image || undefined} alt={user.name || "User"} />
             <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
@@ -75,7 +78,7 @@ export default function UserButton({ extended }: { extended?: boolean }) {
           {extended && <span className="text-sm font-medium hidden md:inline-block">{user.name || "User"}</span>}
         </div>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56" side="right">
+      <DropdownMenuContent align="end" className="w-56" side={side || "right"}>
         <DropdownMenuLabel>
           <div className="flex items-center gap-2">
             <Avatar className="h-8 w-8">
@@ -91,8 +94,8 @@ export default function UserButton({ extended }: { extended?: boolean }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/dashboard" className="cursor-pointer">
-            <User className="mr-2 h-4 w-4" />
-            Account
+            <ChartPieIcon className="mr-2 h-4 w-4" />
+            Dashboard
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
@@ -102,9 +105,9 @@ export default function UserButton({ extended }: { extended?: boolean }) {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/dashboard/subscription" className="cursor-pointer">
+          <Link href="/dashboard/billing" className="cursor-pointer">
             <CreditCard className="mr-2 h-4 w-4" />
-            Subscription
+            Billing
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

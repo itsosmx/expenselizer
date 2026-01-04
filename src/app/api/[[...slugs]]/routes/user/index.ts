@@ -16,11 +16,48 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
       }
     }
   })
+  .get("/connections", async (context) => {
+    try {
+      const userId = context.userId;
+      const connections = await prisma.connection.findMany({
+        where: { userId },
+      });
+      return connections || [];
+    } catch (error) {
+      console.error("Error fetching user connections:", error);
+      return context.status(500);
+    }
+  }, {
+    auth: true
+  })
+  .delete("/connections/:connectionId", async (context) => {
+    try {
+      const userId = context.userId;
+      const { connectionId } = context.params;
 
+      const deleted = await prisma.connection.deleteMany({
+        where: { id: connectionId, userId },
+      });
+
+      if (!deleted.count) {
+        return context.status(404);
+      }
+
+      return { success: true };
+    } catch (error) {
+      console.error("Error deleting user connection:", error);
+      return context.status(500);
+    }
+  }, {
+    auth: true,
+    params: t.Object({
+      connectionId: t.String(),
+    })
+  })
   .get("/profile", async (context) => {
     try {
       const userId = context.userId;
-      
+
       const user = await prisma.user.findUnique({
         where: { id: userId },
         select: {

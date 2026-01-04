@@ -27,3 +27,26 @@ export interface Chat {
   username: string
   type: string
 }
+
+
+export interface ITelegramCallbackProps {
+  update_id: number
+  callback_query: CallbackQuery
+}
+
+export interface CallbackQuery {
+  id: string
+  from: From
+  message: Message
+  chat_instance: string
+  data: string
+}
+
+export interface ReplyMarkup {
+  inline_keyboard: InlineKeyboard[][]
+}
+
+export interface InlineKeyboard {
+  text: string
+  callback_data: string
+}

@@ -9,6 +9,7 @@ import {
 import { dodoPaymentsClient } from "./dodopayments";
 import { nextCookies } from "better-auth/next-js";
 import crypto from "node:crypto";
+import { initBaseCategoriesForUser } from "@/controllers/expenses.controller";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -38,7 +39,6 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-
         before: async (user, context) => {
           const token = crypto.randomBytes(16).toString("hex");
           return {
@@ -47,6 +47,9 @@ export const auth = betterAuth({
               token: token
             }
           }
+        },
+        after: async (user, context) => {
+          await initBaseCategoriesForUser(user.id);
         }
       }
     }

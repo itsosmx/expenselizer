@@ -1,34 +1,31 @@
 import { prisma } from "@/lib/prisma";
 
-const expenseRegex = /^(\d+(\.\d{1,2})?),\s*([a-zA-Z\s]+)(,\s*(.+))?$/;
-const incomeRegex = /^(\d+(\.\d{1,2})?),\s*([a-zA-Z\s]+)(,\s*(.+))?$/;
+const REGEX = /^\s*(\d+)\s*,\s*(.+)$/
 
-export async function addExpenseEntry(userId: string, text: string, type: "expense" | "income" = 'expense', source: string = 'telegram') {
+export function extractExpenseEntries(text: string): { amount: number; description?: string }[] {
+  const lines = text.split('\n');
+  const entries: { amount: number; description?: string }[] = [];
+  for (const line of lines) {
+    const match = line.match(REGEX);
+    if (match) {
+      const amount = Number.parseFloat(match[1]);
+      const description = match[2].trim();
+      entries.push({ amount, description });
+    }
+  }
+  return entries;
+}
+
+type IExpenseEntryProps = {
+  amount: number;
+  description?: string;
+  userId: string;
+  categoryId: string;
+  type: "expense" | "income";
+  source?: string;
+}
+export async function addExpenseEntry({ amount, description, userId, categoryId, type, source }: IExpenseEntryProps) {
   try {
-    let match = text.match(expenseRegex);
-    if (type === 'income') {
-      match = text.match(incomeRegex);
-    }
-
-    if (!match) {
-      throw new Error('Invalid expense format');
-    }
-    const amount = Number.parseFloat(match[1]);
-    const category = match[3].trim();
-    const description = match[5] ? match[5].trim() : '';
-
-    let categoryData = await prisma.category.findFirst({
-      where: { userId, AND: [{ name: { contains: category, mode: "insensitive" } }] }
-    });
-
-    if (!categoryData) {
-      categoryData = await prisma.category.create({
-        data: {
-          name: category,
-          userId,
-        }
-      });
-    }
 
     await prisma.expense.create({
       data: {
@@ -37,12 +34,26 @@ export async function addExpenseEntry(userId: string, text: string, type: "expen
         userId,
         type,
         source,
-        categoryId: categoryData.id
+        categoryId
       }
     });
 
 
   } catch (error) {
     console.error("Error adding expense entry:", error);
+  }
+}
+
+
+export async function initBaseCategoriesForUser(userId: string) {
+  try {
+    const BASE_CATEGORIES = ["Food", "Transport", "Utilities", "Entertainment", "Health", "Education", "Shopping", "Travel", "Miscellaneous"];
+
+    await prisma.category.createMany({
+      data: BASE_CATEGORIES.map((name) => ({ name, userId })),
+    })
+
+  } catch (error) {
+    console.error("Error initializing base categories for user:", error);
   }
 }

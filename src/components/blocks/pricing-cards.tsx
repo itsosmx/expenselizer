@@ -101,7 +101,7 @@ export default function PricingCards() {
       </div>
 
       {/* Pricing Cards */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2" id="pricing">
         {PricingPlans.map((plan) => (
           <Card
             key={plan.id}

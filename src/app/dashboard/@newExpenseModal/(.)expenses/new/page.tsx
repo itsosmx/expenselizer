@@ -79,7 +79,7 @@ export default function NewExpensePage() {
 
   return (
     <Modal>
-      <div className="flex flex-col">
+      <div className="flex flex-col bg-background rounded-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4">
           <div className="flex items-center gap-3">

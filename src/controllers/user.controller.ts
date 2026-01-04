@@ -4,9 +4,16 @@ export async function getUserByTelegramId(telegramId: string) {
   try {
     const user = await prisma.user.findFirst({
       where: {
-        telegramChatId: telegramId
+        connections: {
+          some: {
+            provider: 'telegram',
+            providerId: telegramId
+          }
+        }
       }
     });
+
+
     return user;
 
   } catch (error) {
@@ -31,10 +38,20 @@ export async function linkUserTelegramAccount(token: string, {
     if (!user) {
       return false;
     }
-    await prisma.user.update({
-      where: { token },
-      data: { telegramChatId, telegramFirstName: firstName, telegramLastName: lastName, telegramUsername: username }
-    });
+
+    await prisma.connection.create({
+      data: {
+        userId: user.id,
+        provider: 'telegram',
+        providerId: telegramChatId,
+        providerUsername: username
+      }
+    })
+    // await prisma.user.update({
+    //   where: { token },
+    //   data: { telegramChatId, telegramFirstName: firstName, telegramLastName: lastName, telegramUsername: username }
+    // });
+
     return true;
   } catch (error) {
     console.error("Error linking Telegram account to user:", error);

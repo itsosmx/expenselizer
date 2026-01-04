@@ -1,5 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authClient } from '@/lib/auth-client';
+import { fetcher } from '.';
+import { IConnectionProps } from '@/types/connection.type';
 
 export interface IUserProfile {
   id: string;
@@ -45,3 +47,31 @@ export const useDeleteAccount = () => {
     },
   });
 };
+
+
+export function useUserConnections() {
+  return useQuery({
+    queryKey: ['user-connections'],
+    queryFn: async (): Promise<{ id: string; provider: string; providerId: string; providerUsername: string | null; createdAt: string; updatedAt: string }[]> => {
+      const response = await fetcher('/api/v1/user/connections', {
+        method: 'GET',
+      });
+      return response as IConnectionProps[]
+    }
+  })
+}
+
+export function useDeleteConnection() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (connectionId: string) => {
+      return fetcher(`/api/v1/user/connections/${connectionId}`, {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-connections'] });
+    },
+  });
+}

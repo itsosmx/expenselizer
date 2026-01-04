@@ -15,29 +15,29 @@ datasource db {
 }
 
 model User {
-  id                    String     @id @default(auto()) @map("_id") @db.ObjectId
+  id                    String       @id @default(auto()) @map("_id") @db.ObjectId
   name                  String
   email                 String
-  emailVerified         Boolean    @default(false)
+  emailVerified         Boolean      @default(false)
   image                 String?
-  createdAt             DateTime   @default(now())
-  updatedAt             DateTime   @updatedAt
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
   sessions              Session[]
   accounts              Account[]
-  currency              String?    @default("USD")
+  currency              String?      @default("USD")
   expenses              Expense[]
   telegramChatId        String?
   telegramUsername      String?
   telegramFirstName     String?
   telegramLastName      String?
   categories            Category[]
-  token                 String?    @unique
+  token                 String?      @unique
   // payment-related fields
   paymentCustomerId     String?
   paymentSubscriptionId String?
   paymentStatus         String?
   paymentId             String?
-  
+  connections           Connection[]
 
   @@unique([email])
   @@index([telegramChatId])
@@ -45,6 +45,21 @@ model User {
   @@index([telegramFirstName])
   @@index([telegramLastName])
   @@map("user")
+}
+
+model Connection {
+  id               String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId           String  @db.ObjectId
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider         String
+  providerId       String
+  providerUsername String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("connection")
 }
 
 model Session {
