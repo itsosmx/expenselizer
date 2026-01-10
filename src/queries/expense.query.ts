@@ -1,5 +1,6 @@
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { IChartsResponse } from '@/types/charts.type';
+import { IUpdateExpenseProps } from '@/types/expense.type';
 
 interface UseExpenseOverviewParams {
   from?: Date;
@@ -110,6 +111,7 @@ interface Transaction {
   amount: number;
   description: string | null;
   category: string;
+  categoryId?: string | null;
   categoryColor: string | null;
   createdAt: string;
   source: string;
@@ -123,6 +125,10 @@ interface TransactionsResponse {
     hasMore: boolean;
     total: number;
   };
+}
+
+interface DeleteTransactionResponse {
+  success: boolean;
 }
 
 interface UseInfiniteTransactionsParams {
@@ -154,5 +160,62 @@ export function useInfiniteTransactions(params?: UseInfiniteTransactionsParams) 
       return allPages.reduce((acc, page) => acc + page.data.transactions.length, 0);
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+}
+
+export function useDeleteTransaction() {
+  const queryClient = useQueryClient();
+
+  return useMutation<DeleteTransactionResponse, Error, string>({
+    mutationFn: async (expenseId) => {
+      const response = await fetch(`/api/v1/expenses/${expenseId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.error || 'Failed to delete transaction');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    },
+  });
+}
+
+interface UpdateTransactionResponse {
+  success: boolean;
+}
+
+export function useUpdateTransaction() {
+  const queryClient = useQueryClient();
+
+  return useMutation<UpdateTransactionResponse, Error, { id: string; data: IUpdateExpenseProps }>({
+    mutationFn: async ({ id, data }) => {
+      const payload = {
+        ...data,
+        createdAt: data.createdAt ? data.createdAt.toISOString() : undefined,
+      };
+
+      const response = await fetch(`/api/v1/expenses/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.error || 'Failed to update transaction');
+      }
+
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    },
   });
 }

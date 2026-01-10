@@ -1,24 +1,66 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useInfiniteTransactions } from "@/queries/expense.query";
+import { useInfiniteTransactions, useDeleteTransaction, useUpdateTransaction } from "@/queries/expense.query";
 import { format } from "date-fns";
-import { ArrowDownRight, ArrowUpRight, Loader2, Search, X, Plus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Loader2, Search, X, Plus, Trash2, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import PageHeader from "@/components/blocks/page-header";
 import { DateRange } from "react-day-picker";
 import Link from "next/link";
+import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { ZUpdateExpenseSchema } from "@/types/expense.type";
+import { useCategories } from "@/queries/category.query";
 
 export default function TransactionsPage() {
   const [search, setSearch] = useState("");
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingTransaction, setEditingTransaction] = useState<{
+    id: string;
+    amount: number;
+    description: string | null;
+    categoryId?: string | null;
+    type: string;
+  } | null>(null);
+  const editSchema = z.object({
+    amount: z.number().positive({ message: "Amount must be greater than 0" }),
+    description: ZUpdateExpenseSchema.shape.description,
+    categoryId: z.string().optional(),
+    type: z.enum(["expense", "income"]),
+  });
 
+  const editForm = useForm<z.infer<typeof editSchema>>({
+    resolver: zodResolver(editSchema),
+    defaultValues: {
+      amount: 0,
+      description: "",
+      categoryId: "none",
+      type: "expense",
+    },
+  });
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -31,6 +73,10 @@ export default function TransactionsPage() {
     from: dateRange?.from,
     to: dateRange?.to,
   });
+  const { data: categoriesData } = useCategories();
+  const categories = categoriesData?.data || [];
+  const deleteTransaction = useDeleteTransaction();
+  const updateTransaction = useUpdateTransaction();
 
   const observerTarget = useRef<HTMLDivElement>(null);
 
@@ -112,6 +158,55 @@ export default function TransactionsPage() {
     setDateRange(undefined);
   };
 
+  const handleDeleteTransaction = (transactionId: string) => {
+    setDeletingId(transactionId);
+    const promise = deleteTransaction.mutateAsync(transactionId);
+
+    toast.promise(promise, {
+      loading: "Deleting transaction...",
+      success: "Transaction deleted",
+      error: (error) => error.message || "Failed to delete transaction",
+    });
+
+    promise.finally(() => setDeletingId(null));
+  };
+
+  const openEdit = (transaction: { id: string; amount: number; description: string | null; categoryId?: string | null; type: string }) => {
+    setEditingTransaction(transaction);
+    editForm.reset({
+      amount: transaction.amount,
+      description: transaction.description || "",
+      categoryId: transaction.categoryId ?? "none",
+      type: transaction.type as "expense" | "income",
+    });
+  };
+
+  const closeEdit = () => {
+    setEditingTransaction(null);
+    editForm.reset({ amount: 0, description: "" });
+  };
+
+  const onEditSubmit = (values: z.infer<typeof editSchema>) => {
+    if (!editingTransaction) return;
+
+    const payload = {
+      amount: values.amount,
+      description: values.description?.trim() ?? "",
+      categoryId: values.categoryId === "none" ? null : values.categoryId,
+      type: values.type,
+    };
+
+    const promise = updateTransaction.mutateAsync({ id: editingTransaction.id, data: payload });
+
+    toast.promise(promise, {
+      loading: "Updating transaction...",
+      success: "Transaction updated",
+      error: (error) => error.message || "Failed to update transaction",
+    });
+
+    promise.then(() => closeEdit());
+  };
+
   return (
     <div className="space-y-4 p-4">
       <PageHeader title="Transactions" description="View and manage your expense transactions.">
@@ -122,7 +217,7 @@ export default function TransactionsPage() {
           </Button>
         </Link>
       </PageHeader>
-      
+
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -133,22 +228,13 @@ export default function TransactionsPage() {
             className="pl-9 pr-9"
           />
           {search && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0"
-              onClick={() => setSearch("")}
-            >
+            <Button variant="ghost" size="sm" className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0" onClick={() => setSearch("")}>
               <X className="h-4 w-4" />
             </Button>
           )}
         </div>
         <div className="flex gap-2">
-          <DateRangePicker
-            dateRange={dateRange}
-            onDateRangeChange={setDateRange}
-            className="w-full sm:w-auto"
-          />
+          <DateRangePicker dateRange={dateRange} onDateRangeChange={setDateRange} className="w-full sm:w-auto" />
           {hasActiveFilters && (
             <Button variant="outline" onClick={clearFilters}>
               Clear
@@ -204,10 +290,134 @@ export default function TransactionsPage() {
                     </div>
                   </div>
                 </div>
-                <div className="text-right shrink-0 ml-4">
-                  <p className={cn("font-semibold text-lg", isExpense ? "text-destructive" : "text-green-500")}>
-                    {isExpense ? "-" : "+"}${transaction.amount.toFixed(2)}
-                  </p>
+                <div className="flex items-center gap-2 shrink-0 ml-4">
+                  <div className="text-right">
+                    <p className={cn("font-semibold text-lg", isExpense ? "text-destructive" : "text-green-500")}>
+                      {isExpense ? "-" : "+"}${transaction.amount.toFixed(2)}
+                    </p>
+                  </div>
+                  <Dialog open={editingTransaction?.id === transaction.id} onOpenChange={(open) => (!open ? closeEdit() : openEdit(transaction))}>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 text-muted-foreground hover:text-primary"
+                        aria-label="Edit transaction"
+                        disabled={updateTransaction.isPending && editingTransaction?.id === transaction.id}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Edit transaction</DialogTitle>
+                        <DialogDescription>Update the amount or description and save your changes.</DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-2">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-foreground" htmlFor="amount">
+                            Amount
+                          </label>
+                          <Input id="amount" type="number" step="0.01" {...editForm.register("amount", { valueAsNumber: true })} />
+                          {editForm.formState.errors.amount && <p className="text-sm text-destructive">{editForm.formState.errors.amount.message}</p>}
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-foreground" htmlFor="description">
+                            Description
+                          </label>
+                          <Input id="description" placeholder="Optional" {...editForm.register("description")} />
+                          {editForm.formState.errors.description && (
+                            <p className="text-sm text-destructive">{editForm.formState.errors.description.message}</p>
+                          )}
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-foreground" htmlFor="category">
+                            Category
+                          </label>
+                          <Select value={editForm.watch("categoryId") ?? "none"} onValueChange={(value) => editForm.setValue("categoryId", value)}>
+                            <SelectTrigger id="category" className="w-full">
+                              <SelectValue placeholder="Select category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">None</SelectItem>
+                              {categories.map((category) => (
+                                <SelectItem key={category.id} value={category.id}>
+                                  {category.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {editForm.formState.errors.categoryId && (
+                            <p className="text-sm text-destructive">{editForm.formState.errors.categoryId.message}</p>
+                          )}
+                        </div>
+                        <div className="space-y-2">
+                          <p className="text-sm font-medium text-foreground">Type</p>
+                          <div className="grid grid-cols-2 gap-2">
+                            {(
+                              [
+                                { value: "expense", label: "Expense" },
+                                { value: "income", label: "Income" },
+                              ] as const
+                            ).map((option) => (
+                              <Button
+                                key={option.value}
+                                type="button"
+                                variant={editForm.watch("type") === option.value ? "default" : "outline"}
+                                className="w-full"
+                                onClick={() => editForm.setValue("type", option.value)}>
+                                {option.label}
+                              </Button>
+                            ))}
+                          </div>
+                          {editForm.formState.errors.type && <p className="text-sm text-destructive">{editForm.formState.errors.type.message}</p>}
+                        </div>
+                      </div>
+                      <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                        <Button variant="outline" type="button" onClick={closeEdit} disabled={updateTransaction.isPending}>
+                          Cancel
+                        </Button>
+                        <Button type="button" onClick={editForm.handleSubmit(onEditSubmit)} disabled={updateTransaction.isPending}>
+                          {updateTransaction.isPending && editingTransaction?.id === transaction.id ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : null}
+                          Save changes
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                        aria-label="Delete transaction"
+                        disabled={deletingId === transaction.id && deleteTransaction.isPending}>
+                        {deletingId === transaction.id && deleteTransaction.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. The transaction for {transaction.description || "this entry"} will be permanently removed.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel disabled={deleteTransaction.isPending}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          disabled={deleteTransaction.isPending}
+                          onClick={() => handleDeleteTransaction(transaction.id)}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </div>
             </React.Fragment>

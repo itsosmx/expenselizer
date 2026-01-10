@@ -16,7 +16,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BanknoteIcon, LayoutDashboardIcon, PieChartIcon, PlusIcon, ReceiptIcon, SettingsIcon } from "lucide-react";
+import { BanknoteIcon, BoxesIcon, LayoutDashboardIcon, PieChartIcon, PlusIcon, ReceiptIcon, SettingsIcon } from "lucide-react";
 import UserButton from "@/components/blocks/user-button";
 import { cn } from "@/lib/utils";
 
@@ -106,6 +106,7 @@ const itemGroups: {
       { name: "Dashboard", path: "/dashboard", icon: <LayoutDashboardIcon /> },
       { name: "Analytics", path: "/dashboard/analytics", icon: <PieChartIcon /> },
       { name: "Transactions", path: "/dashboard/transactions", icon: <ReceiptIcon /> },
+      { name: "Categories", path: "/dashboard/category", icon: <BoxesIcon /> },
     ],
   },
   {

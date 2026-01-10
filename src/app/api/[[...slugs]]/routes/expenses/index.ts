@@ -466,6 +466,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
         amount: expense.amount,
         description: expense.description,
         category: expense.category?.name || 'Uncategorized',
+        categoryId: expense.categoryId,
         createdAt: expense.createdAt.toISOString(),
         source: expense.source,
         type: expense.type,
@@ -578,4 +579,269 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
     }
   }, {
     auth: true,
+  })
+
+  .post("/categories", async ({ body, userId, status }) => {
+    try {
+      const name = body.name.trim();
+
+      if (!name) {
+        return status(400, {
+          success: false,
+          error: 'Category name is required',
+        });
+      }
+
+      const existing = await prisma.category.findFirst({
+        where: {
+          userId,
+          name: {
+            equals: name,
+            mode: 'insensitive',
+          },
+        },
+      });
+
+      if (existing) {
+        return status(409, {
+          success: false,
+          error: 'Category with this name already exists',
+        });
+      }
+
+      const category = await prisma.category.create({
+        data: {
+          name,
+          userId,
+        },
+      });
+
+      return {
+        success: true,
+        data: {
+          id: category.id,
+          name: category.name,
+        },
+      };
+    } catch (error) {
+      console.error("Error creating category:", error);
+      return status(500, {
+        success: false,
+        error: 'Failed to create category',
+      });
+    }
+  }, {
+    auth: true,
+    body: t.Object({
+      name: t.String({ minLength: 1, maxLength: 50 }),
+    }),
+  })
+
+  .delete("/categories/:categoryId", async ({ params, userId, status }) => {
+    try {
+      const deleted = await prisma.category.deleteMany({
+        where: {
+          id: params.categoryId,
+          userId,
+        },
+      });
+
+      if (!deleted.count) {
+        return status(404, {
+          success: false,
+          error: 'Category not found',
+        });
+      }
+
+      return {
+        success: true,
+      };
+    } catch (error) {
+      console.error("Error deleting category:", error);
+      return status(500, {
+        success: false,
+        error: 'Failed to delete category',
+      });
+    }
+  }, {
+    auth: true,
+    params: t.Object({
+      categoryId: t.String(),
+    }),
+  })
+
+  .patch("/categories/:categoryId", async ({ params, body, userId, status }) => {
+    try {
+      const name = body.name.trim();
+
+      if (!name) {
+        return status(400, {
+          success: false,
+          error: 'Category name is required',
+        });
+      }
+
+      const category = await prisma.category.findFirst({
+        where: { id: params.categoryId, userId },
+      });
+
+      if (!category) {
+        return status(404, {
+          success: false,
+          error: 'Category not found',
+        });
+      }
+
+      const existing = await prisma.category.findFirst({
+        where: {
+          userId,
+          name: {
+            equals: name,
+            mode: 'insensitive',
+          },
+          NOT: { id: params.categoryId },
+        },
+      });
+
+      if (existing) {
+        return status(409, {
+          success: false,
+          error: 'Another category with this name already exists',
+        });
+      }
+
+      const updated = await prisma.category.update({
+        where: { id: params.categoryId },
+        data: { name },
+      });
+
+      return {
+        success: true,
+        data: {
+          id: updated.id,
+          name: updated.name,
+        },
+      };
+    } catch (error) {
+      console.error("Error updating category:", error);
+      return status(500, {
+        success: false,
+        error: 'Failed to update category',
+      });
+    }
+  }, {
+    auth: true,
+    params: t.Object({
+      categoryId: t.String(),
+    }),
+    body: t.Object({
+      name: t.String({ minLength: 1, maxLength: 50 }),
+    }),
+  })
+
+  .delete("/:expenseId", async ({ params, userId, status }) => {
+    try {
+      const deleted = await prisma.expense.deleteMany({
+        where: {
+          id: params.expenseId,
+          userId,
+        },
+      });
+
+      if (!deleted.count) {
+        return status(404, {
+          success: false,
+          error: 'Transaction not found',
+        });
+      }
+
+      return {
+        success: true,
+      };
+    } catch (error) {
+      console.error("Error deleting transaction:", error);
+      return status(500, {
+        success: false,
+        error: 'Failed to delete transaction',
+      });
+    }
+  }, {
+    auth: true,
+    params: t.Object({
+      expenseId: t.String(),
+    }),
+  })
+
+  .patch("/:expenseId", async ({ params, body, userId, status }) => {
+    try {
+      const { amount, description, categoryId, type, createdAt } = body;
+
+      if (
+        amount === undefined &&
+        description === undefined &&
+        categoryId === undefined &&
+        type === undefined &&
+        createdAt === undefined
+      ) {
+        return status(400, {
+          success: false,
+          error: 'No fields to update',
+        });
+      }
+
+      const existing = await prisma.expense.findFirst({
+        where: {
+          id: params.expenseId,
+          userId,
+        },
+      });
+
+      if (!existing) {
+        return status(404, {
+          success: false,
+          error: 'Transaction not found',
+        });
+      }
+
+      const updated = await prisma.expense.update({
+        where: { id: params.expenseId },
+        data: {
+          ...(amount !== undefined ? { amount } : {}),
+          ...(description !== undefined ? { description } : {}),
+          ...(categoryId !== undefined ? { categoryId: categoryId || null } : {}),
+          ...(type !== undefined ? { type } : {}),
+          ...(createdAt !== undefined ? { createdAt: new Date(createdAt) } : {}),
+        },
+      });
+
+      return {
+        success: true,
+        data: {
+          id: updated.id,
+          amount: updated.amount,
+          description: updated.description,
+          categoryId: updated.categoryId,
+          type: updated.type,
+          createdAt: updated.createdAt,
+        },
+      };
+    } catch (error) {
+      console.error("Error updating transaction:", error);
+      return status(500, {
+        success: false,
+        error: 'Failed to update transaction',
+      });
+    }
+  }, {
+    auth: true,
+    params: t.Object({
+      expenseId: t.String(),
+    }),
+    body: t.Object({
+      amount: t.Optional(t.Number({ minimum: 0.01 })),
+      description: t.Optional(t.String()),
+      categoryId: t.Optional(t.Nullable(t.String())),
+      type: t.Optional(t.String()),
+      createdAt: t.Optional(t.String()),
+    }),
   })

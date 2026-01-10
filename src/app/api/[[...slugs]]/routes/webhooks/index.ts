@@ -1,12 +1,12 @@
 import { addExpenseEntry, extractExpenseEntries } from '@/controllers/expenses.controller';
-import { sendTelegramCallback, sendTelegramMessage } from '@/controllers/telegram.controller';
+import { editTelegramMessage, resetTelegramCallbackMessage, sendTelegramCallback, sendTelegramMessage } from '@/controllers/telegram.controller';
 import { getUserByTelegramId, linkUserTelegramAccount } from '@/controllers/user.controller';
 import { prisma } from '@/lib/prisma';
 import { ITelegramCallbackProps, ITelegramMessageProps } from '@/types/telegram.type';
 import { Context, Elysia, t } from 'elysia'
 import { writeFileSync } from 'node:fs';
 
-type IStatus = "none" | "awaiting_expense_details" | "awaiting_expense_category" | "awaiting_income_details"
+type IStatus = "none" | "awaiting_expense_details" | "awaiting_expense_category" | "awaiting_income_details" | "awaiting_income_category";
 const queue = new Map<string, IStatus>();
 const entriesQueue = new Map<string, { amount: number; description?: string }[]>();
 
@@ -95,99 +95,59 @@ Feel free to reach out if you need any assistance!
               const entries = extractExpenseEntries(messageText);
               if (entries.length === 0) return;
               entriesQueue.set(chatId, entries);
+
               const categories = await prisma.category.findMany({ where: { userId: user.id } });
+              const links = categories?.map(cat => ([{ text: cat.name, callback_data: cat.id }]));
+              links.push([{ text: "Uncategorized", callback_data: "uncategorized" }]);
+
+              const combinedLinks = [];
+              const chunkSize = 2;
+              for (let i = 0; i < links.length; i += chunkSize) {
+                combinedLinks.push(links.slice(i, i + chunkSize).flat());
+              }
+
 
               await sendTelegramMessage(chatId, `
                 Please select a category for the following entries
                   ${entries.map(e => `\n- ${e.amount} ${e.description ? `(${e.description})` : ''}`).join('')}
-                `, categories?.map(cat => ([{ text: cat.name, callback_data: cat.id }])));
+                `, combinedLinks);
 
-              queue.set(chatId, 'awaiting_expense_category');
+              queue.set(chatId, currentStatus === "awaiting_expense_details" ? "awaiting_expense_category" : "awaiting_income_category");
               break;
             }
+            case "awaiting_income_category":
             case "awaiting_expense_category": {
               const pendingEntries = entriesQueue.get(chatId);
               if (!pendingEntries) return;
               const categoryId = messageText;
               // @ts-ignore
               const callbackId = payload.callback_query?.id;
+              // @ts-ignore
+              const messageId = payload.callback_query?.message?.message_id;
               for (const entry of pendingEntries) {
                 await addExpenseEntry({
                   amount: entry.amount,
                   description: entry.description,
                   userId: user.id,
-                  categoryId,
-                  type: "expense",
+                  categoryId: categoryId === "uncategorized" ? null : categoryId,
+                  type: currentStatus === "awaiting_expense_category" ? "expense" : "income",
                   source: "telegram"
                 })
               }
-              await sendTelegramCallback(callbackId, `
-✅ Successfully added ${pendingEntries.length} expense(s)!
-You can view your expenses in your dashboard or continue adding more.
-              `);
+              await sendTelegramCallback(callbackId, "Entries added successfully!");
+              await editTelegramMessage(chatId, `${messageId}`, `✅ Successfully added ${pendingEntries.length} expense(s) under the selected category!
+You can view your expenses in your dashboard or continue adding more.`);
               queue.delete(chatId);
               entriesQueue.delete(chatId);
-              // Handle expense category if needed
               break;
             }
             default:
               break;
           }
-          //           if (queue.get(chatId) === 'awaiting_expense_details') {
-          //             const expenseLines = messageText.split('\n');
-
-          //             let addedExpensesCount = 0;
-          //             for (const line of expenseLines) {
-          //               try {
-
-          //                 await addExpenseEntry(user.id, line, 'expense', 'telegram');
-          //               } catch {
-          //                 await sendTelegramMessage(chatId, `
-          // ⚠️ Could not add expense for line: "${line.trim()}".
-          // Please ensure it follows the correct format: Amount, Category, (optional) Description
-          // `);
-          //                 break;
-          //               }
-          //               addedExpensesCount++;
-          //             }
-          //             if (addedExpensesCount > 0) {
-          //               await sendTelegramMessage(chatId, `
-          // ✅ Successfully added ${addedExpensesCount} expense(s)!
-          // You can view your expenses in your dashboard or continue adding more.
-          //               `);
-          //             }
-          //           } else if (queue.get(chatId) === 'awaiting_income_details') {
-          //             const incomeLines = messageText.split('\n');
-
-          //             let addedIncomesCount = 0;
-          //             for (const line of incomeLines) {
-          //               try {
-          //                 await addExpenseEntry(user.id, line, 'income', 'telegram');
-          //               }
-          //               catch {
-          //                 await sendTelegramMessage(chatId, `
-          // ⚠️ Could not add income for line: "${line.trim()}".
-          // Please ensure it follows the correct format: Amount, (optional) Description
-          // `);
-          //                 break;
-          //               }
-          //               addedIncomesCount++;
-          //             }
-          //             if (addedIncomesCount > 0) {
-          //               await sendTelegramMessage(chatId, `
-          // ✅ Successfully added ${addedIncomesCount} income(s)!
-          // You can view your incomes in your dashboard or continue adding more.
-          //               `);
-          //             }
-          //           }
-
         }
       }
 
-      console.log("Received Telegram webhook payload:", JSON.stringify(payload, null, 2));
-      // if (!user || user.token !== messageText || !user.telegramChatId) {
-      // }
-
+      // console.log("Received Telegram webhook payload:", JSON.stringify(payload, null, 2));
 
     } catch (error) {
       console.error("Error processing Telegram webhook:", error);

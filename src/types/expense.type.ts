@@ -26,3 +26,13 @@ export const ZExpenseResponse = z.object({
 });
 
 export type IExpenseResponse = z.infer<typeof ZExpenseResponse>;
+
+export const ZUpdateExpenseSchema = z.object({
+  amount: z.number().positive({ message: "Amount must be greater than 0" }).optional(),
+  description: z.string().optional(),
+  categoryId: z.string().nullable().optional(),
+  type: z.enum(["expense", "income"]).optional(),
+  createdAt: z.date().optional(),
+});
+
+export type IUpdateExpenseProps = z.infer<typeof ZUpdateExpenseSchema>;
