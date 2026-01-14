@@ -6,7 +6,7 @@ export interface IPricingPlanProps {
     year: { amount: number; productId: string };
   }
   features: {
-    id: string;
+    id: "telegram_logging" | "expense_limit" | "advanced_analytics" | "history";
     name: string;
     description: string;
     value: boolean | number
@@ -55,4 +55,27 @@ export const PricingPlans: IPricingPlanProps[] = [
       },
     ]
   }
-]
+] as const;
+
+
+export function getFeatureUsageLimit(planId: string, featureId: string): number | boolean {
+  const plan = PricingPlans.find((p) => p.id === planId);
+  if (!plan) return false;
+  const feature = plan.features.find((f) => f.id === featureId);
+  if (!feature) return false;
+  return feature.value;
+}
+
+export function isFeatureUsageExceeded(productId: string, featureId: IPricingPlanProps["features"][number]["id"], currentUsage?: number | boolean): boolean {
+  const plan = PricingPlans.find((p) => p.prices.month.productId === productId || p.prices.year.productId === productId);
+  if (!plan) return false;
+
+  const limit = getFeatureUsageLimit(plan.id, featureId);
+  if (typeof limit === "number" && typeof currentUsage === "number") {
+    return currentUsage > limit;
+  }
+  if (typeof limit === "boolean") {
+    return !limit;
+  }
+  return true;
+}

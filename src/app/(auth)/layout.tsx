@@ -1,7 +1,19 @@
+import { auth } from "@/lib/auth";
 import { ChartPieIcon, MessageCircleIcon, Wallet2Icon } from "lucide-react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import React from "react";
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (session?.user) {
+    return redirect("/");
+  }
+
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-2 container mx-auto max-w-7xl">
       <div className="hidden lg:flex flex-col justify-between p-10">

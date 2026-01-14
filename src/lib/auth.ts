@@ -44,7 +44,7 @@ export const auth = betterAuth({
           return {
             data: {
               ...user,
-              token: token
+              token: `conn-verification:${token}`
             }
           }
         },

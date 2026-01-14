@@ -1,8 +1,9 @@
 import { addExpenseEntry, extractExpenseEntries } from '@/controllers/expenses.controller';
-import { editTelegramMessage, resetTelegramCallbackMessage, sendTelegramCallback, sendTelegramMessage } from '@/controllers/telegram.controller';
+import { editTelegramMessage, sendTelegramCallback, sendTelegramMessage } from '@/controllers/telegram.controller';
 import { getUserByTelegramId, linkUserTelegramAccount } from '@/controllers/user.controller';
+import { getTelegramMessageTemplate } from '@/lib/messages/telegram.messages';
 import { prisma } from '@/lib/prisma';
-import { ITelegramCallbackProps, ITelegramMessageProps } from '@/types/telegram.type';
+import { ITelegramMessageProps } from '@/types/telegram.type';
 import { Context, Elysia, t } from 'elysia'
 import { writeFileSync } from 'node:fs';
 
@@ -22,70 +23,39 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
 
       writeFileSync('./telegram-webhook-log.json', JSON.stringify(payload, null, 2));
 
-      if (!user) {
+      if (messageText?.startsWith('conn-verification:')) {
         const linkedUser = await linkUserTelegramAccount(messageText, {
           telegramChatId: chatId,
           firstName: payload.message.from.first_name,
           lastName: payload.message.from.last_name,
           username: payload.message.from.username
         });
+
         if (linkedUser) {
-          await sendTelegramMessage(chatId, `
-🎉 Hi ${payload.message.from.first_name}!
-Your Telegram account has been successfully linked to your Expenselizer account.
-
-You can now start tracking your expenses directly through Telegram. Use the commands below to get started:
-- /addexpense - Add a new expense
-- /addincome - Add a new income
-- /help
-Happy budgeting! 💰
-          `);
-          return;
-        } else {
-          await sendTelegramMessage(chatId, `
-Hello ${payload.message.from.first_name} 👋
-To get started with Expenselizer, please sign in or sign up to get your unique link and connect your Telegram account.
-
-Happy budgeting! 🎉
-            `,
-            [[{ text: "Sign In", url: `${process.env.BASE_URL}/signin` }, { text: "Sign Up", url: `${process.env.BASE_URL}/signup` }, { text: "Dashboard", url: `${process.env.BASE_URL}/dashboard` }]]
-          );
+          await sendTelegramMessage(chatId, getTelegramMessageTemplate('CONNECTION_SUCCESSFUL', { name: payload.message.from.first_name || 'there' }));
           return;
         }
+      }
+
+      if (!user) {
+        await sendTelegramMessage(chatId, getTelegramMessageTemplate('NO_USER_CONNECTION_FOUND', { name: payload.message.from.first_name || 'there' }),
+          [[{ text: "Sign In", url: `${process.env.BASE_URL}/signin` }, { text: "Sign Up", url: `${process.env.BASE_URL}/signup` }, { text: "Dashboard", url: `${process.env.BASE_URL}/dashboard` }]]
+        );
+        return;
       }
 
 
       switch (messageText) {
         case '/addexpense':
-          await sendTelegramMessage(chatId, `
-Sure! To add an expense, please provide the details in the following format:
-Amount, (optional) Description
-For example:
-50, Lunch at cafe
-20, Taxi fare
-Feel free to send multiple expenses in one message, each on a new line.
-            `);
+          await sendTelegramMessage(chatId, getTelegramMessageTemplate('ADD_EXPENSE_PROMPT'));
           queue.set(chatId, 'awaiting_expense_details');
           break;
         case '/addincome':
-          await sendTelegramMessage(chatId, `
-Sure! To add an income, please provide the details in the following format:
-Amount, (optional) Description
-For example:
-1000, Salary for August
-200, Freelance project payment
-Feel free to send multiple incomes in one message, each on a new line.
-            `);
+          await sendTelegramMessage(chatId, getTelegramMessageTemplate('ADD_INCOME_PROMPT'));
           queue.set(chatId, 'awaiting_income_details');
           break;
         case '/help':
-          await sendTelegramMessage(chatId, `
-Here are some commands you can use to manage your expenses and incomes:
-- /addexpense - Add a new expense
-- /addincome - Add a new income
-- /help - Show this help message
-Feel free to reach out if you need any assistance!
-            `);
+          await sendTelegramMessage(chatId, getTelegramMessageTemplate('HELP_MESSAGE'));
           break;
         default: {
           const currentStatus = queue.get(chatId) as IStatus;
@@ -146,8 +116,6 @@ You can view your expenses in your dashboard or continue adding more.`);
           }
         }
       }
-
-      // console.log("Received Telegram webhook payload:", JSON.stringify(payload, null, 2));
 
     } catch (error) {
       console.error("Error processing Telegram webhook:", error);
