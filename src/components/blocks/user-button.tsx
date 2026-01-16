@@ -68,7 +68,7 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <div
-          className={cn("relative gap-2 flex items-center justify-start bg-accent/40 hover:bg-accent text-accent-foreground rounded-md cursor-pointer", {
+          className={cn("relative gap-2 flex items-center justify-start hover:bg-accent text-accent-foreground rounded-md cursor-pointer", {
             "p-1 px-4": extended,
           })}>
           <Avatar className="size-8">
