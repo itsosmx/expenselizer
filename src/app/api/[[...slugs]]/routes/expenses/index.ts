@@ -514,12 +514,13 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
 
       const expenses = await prisma.expense.count({ where: { userId } });
 
-      if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", expenses)) {
-        return status(403, {
-          success: false,
-          error: 'Expense limit exceeded for your current plan. Please upgrade to log more expenses.',
-        })
-      }
+      // if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", expenses)) {
+      //   console.log("Expense limit exceeded for user:", userId);
+      //   return status(403, {
+      //     success: false,
+      //     error: 'Expense limit exceeded for your current plan. Please upgrade to log more expenses.',
+      //   })
+      // }
 
 
       // Create the expense
@@ -531,20 +532,13 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
           categoryId: categoryId && categoryId !== 'none' ? categoryId : null,
           type: type || 'expense',
           createdAt: createdAt ? new Date(createdAt) : new Date(),
-          source: 'web',
+          source: 'dashboard',
         },
       });
 
       return {
         success: true,
-        data: {
-          id: expense.id,
-          amount: expense.amount,
-          description: expense.description,
-          categoryId: expense.categoryId,
-          type: expense.type,
-          createdAt: expense.createdAt.toISOString(),
-        },
+        data: expense,
       };
     } catch (error) {
       console.error("Error creating expense:", error);

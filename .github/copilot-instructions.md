@@ -7,10 +7,11 @@ applyTo: "**/*.ts, **/*.tsx"
 Expenselizer is an expense management web application designed to help users track, manage, and analyze their expenses efficiently. the application allow you to connect your telegram account and use a telegram bot to chat with the bot to log expenses, view reports, and manage your finances directly from Telegram. with a user-friendly dashboard to visualize expenses, and generate reports, expenselizer aims to simplify personal finance management.
 
 # Pricing
-- We have 2 pricing plans: Free and Premium.
-- We offer a free tier plan.
-- 7-day free trial for premium features.
-- Premium have monthly and yearly subscription plans.
+- We have 2 pricing plans: Basic and Premium.
+- 7-day free trial for both features.
+- Basic plan is only 1$/month and Premium is 5$/month.
+- Users can cancel anytime.
+- credit card required.
 
 # Rules
 

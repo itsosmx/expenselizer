@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, CheckCircle2, Send, Wallet, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import Footer from "@/components/blocks/footer";
 
 export default function LandingPage() {
   return (
@@ -196,6 +198,46 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* FAQ - "Addressing Doubts" */}
+        <section id="faq" className="py-24 px-6 relative z-10 w-full">
+          <div className="container mx-auto max-w-3xl">
+            <div className="text-center mb-16 space-y-4">
+              <h2 className="text-3xl md:text-5xl font-bold">Frequently Asked Questions</h2>
+              <p className="text-xl text-muted-foreground">Everything you need to know about Expenselizer.</p>
+            </div>
+
+            <Accordion type="single" collapsible className="w-full">
+              {[
+                {
+                  question: "Is Expenselizer free to use?",
+                  answer:
+                    "We offer a 7-day free trial on all plans. After the trial, you can choose between our Basic plan ($1/month) or Premium plan ($5/month). You can cancel anytime without any hidden fees.",
+                },
+                {
+                  question: "How does the Telegram integration work?",
+                  answer:
+                    "Once you connect your Telegram account from the dashboard, you can chat with our bot to log expenses. Just send a message like '12.50 Lunch' and it will be securely logged and categorized instantly.",
+                },
+                {
+                  question: "Is my financial data secure?",
+                  answer:
+                    "Yes, absolutely. We use industry-standard encryption to protect your data both in transit and at rest. We never sell your personal financial information to third parties.",
+                },
+                {
+                  question: "Can I cancel my subscription anytime?",
+                  answer:
+                    "Yes! There are no long-term contracts. You can manage or cancel your subscription at any time directly from your dashboard billing settings.",
+                },
+              ].map((faq, i) => (
+                <AccordionItem key={i} value={`item-${i}`}>
+                  <AccordionTrigger className="text-left text-lg">{faq.question}</AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground text-base">{faq.answer}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
         {/* CTA - "Action" */}
         <section className="py-32 px-6 relative text-center">
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background to-transparent z-0" />
@@ -219,32 +261,6 @@ export default function LandingPage() {
           </div>
         </section>
       </main>
-
-      {/* Footer */}
-      <footer className="py-12 border-t border-white/10 relative z-10">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-2 font-semibold">
-            <div className="bg-gradient-to-tr from-primary to-secondary h-8 w-8 rounded-lg flex items-center justify-center">
-              <span className="text-white text-lg font-bold">E</span>
-            </div>
-            <span>Expenselizer</span>
-          </div>
-
-          <div className="flex gap-8 text-sm text-muted-foreground">
-            <Link href="#" className="hover:text-foreground transition-colors">
-              Privacy
-            </Link>
-            <Link href="#" className="hover:text-foreground transition-colors">
-              Terms
-            </Link>
-            <Link href="/contact" className="hover:text-foreground transition-colors">
-              Contact
-            </Link>
-          </div>
-
-          <div className="text-xs text-muted-foreground">© {new Date().getFullYear()} Expenselizer. All rights reserved.</div>
-        </div>
-      </footer>
     </div>
   );
 }

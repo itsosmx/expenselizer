@@ -1,3 +1,4 @@
+import Onboarding from "@/components/blocks/onboarding";
 import SubscriptionProvider from "@/components/providers/subscription.provider";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
@@ -30,7 +31,7 @@ export default async function DashboardLayout({
         {sidebar}
         <main className="flex-1 min-h-screen h-screen">
           {/* {header} */}
-          {children}
+          <Onboarding>{children}</Onboarding>
         </main>
       </SidebarProvider>
     </SubscriptionProvider>

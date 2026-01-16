@@ -44,7 +44,6 @@ export default function DashboardPage() {
 
   return (
     <div className="p-4 space-y-6 relative">
-      <Onboarding />
       <PageHeader title="Overview" description="Summary of your recent activity and statistics">
         <Popover>
           <PopoverTrigger asChild>

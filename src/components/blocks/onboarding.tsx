@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 import { useUserConnections } from "@/queries/user.query";
 
-export default function Onboarding() {
+export default function Onboarding({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = useSession();
   const [copied, setCopied] = React.useState(false);
   const { data: connections, isPending: connectionsPending } = useUserConnections();
@@ -22,11 +22,11 @@ export default function Onboarding() {
     }
   };
 
-  if (isPending || connectionsPending) return null;
-  if (connections && connections.length) return null;
+  if (isPending || connectionsPending) return children;
+  if (connections && connections.length) return children;
 
   return (
-    <div className="mx-auto p-4 sm:p-6 lg:p-8 absolute inset-0 bg-background z-50">
+    <div className="mx-auto p-4 sm:p-6 lg:p-8  bg-background z-50">
       <div className="space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
