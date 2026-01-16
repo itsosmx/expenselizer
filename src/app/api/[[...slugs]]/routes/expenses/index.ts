@@ -2,6 +2,7 @@ import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { Elysia, t } from 'elysia';
 import { startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths, eachDayOfInterval, format } from 'date-fns';
+import { isFeatureUsageExceeded } from '@/lib/pricing';
 
 export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
   .macro({
@@ -202,7 +203,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
       // Get previous month's data for comparison
       const currentMonth = new Date();
       const lastMonth = subMonths(currentMonth, 1);
-      
+
       const currentMonthTransactions = await prisma.expense.findMany({
         where: {
           userId,
@@ -234,12 +235,12 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
       const totalTransactions = allTransactions.length;
       const expenseTransactions = expenses.length;
       const incomeTransactions = incomes.length;
-      
+
       const currentMonthTotal = currentMonthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
       const lastMonthTotal = lastMonthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
       const currentMonthIncomeTotal = currentMonthIncomes.reduce((sum, inc) => sum + inc.amount, 0);
       const lastMonthIncomeTotal = lastMonthIncomes.reduce((sum, inc) => sum + inc.amount, 0);
-      
+
       const monthOverMonthChange = lastMonthTotal > 0
         ? ((currentMonthTotal - lastMonthTotal) / lastMonthTotal) * 100
         : 0;
@@ -498,7 +499,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
     }),
   })
 
-  .post("/create", async ({ body, userId, status }) => {
+  .post("/create", async ({ body, userId, status, user }) => {
     try {
       const { amount, description, categoryId, type, createdAt } = body;
 
@@ -509,6 +510,17 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
           error: 'Amount must be greater than 0',
         });
       }
+
+
+      const expenses = await prisma.expense.count({ where: { userId } });
+
+      if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", expenses)) {
+        return status(403, {
+          success: false,
+          error: 'Expense limit exceeded for your current plan. Please upgrade to log more expenses.',
+        })
+      }
+
 
       // Create the expense
       const expense = await prisma.expense.create({

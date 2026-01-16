@@ -16,12 +16,14 @@ import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import { getCurrencySymbol } from "@/lib/currencies";
 import Onboarding from "@/components/blocks/onboarding";
+import useSubscription from "@/hooks/use-subscription";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 export default function DashboardPage() {
   const { data: session } = useSession();
   const currencySymbol = getCurrencySymbol(session?.user?.currency);
+  const { hasAccess } = useSubscription();
 
   const [range, setRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 7),
@@ -58,8 +60,8 @@ export default function DashboardPage() {
               defaultMonth={range?.from}
               selected={range}
               onSelect={setRange}
-              startMonth={range?.from}
-              disableNavigation
+              startMonth={!hasAccess("history") ? range?.from : undefined}
+              disableNavigation={!hasAccess("history")}
             />
           </PopoverContent>
         </Popover>

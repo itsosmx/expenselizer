@@ -26,8 +26,10 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@
 import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from "@/queries/category.query";
 import { ZCreateCategorySchema, ICreateCategoryProps, ZUpdateCategorySchema } from "@/types/category.type";
 import { toast } from "sonner";
+import useSubscription from "@/hooks/use-subscription";
 
 export default function CategoryPage() {
+  const { hasAccess } = useSubscription();
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>("");
@@ -87,7 +89,7 @@ export default function CategoryPage() {
   const handleUpdate = (categoryId: string) => {
     const parsed = ZUpdateCategorySchema.safeParse({ name: editValue });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0]?.message || "Invalid name");
+      toast.error("Invalid name");
       return;
     }
 
@@ -142,8 +144,9 @@ export default function CategoryPage() {
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-muted-foreground">Use clear names to improve analytics and filtering.</p>
-              <Button type="submit" disabled={isCreating}>
-                {isCreating ? <Spinner className="mr-2" /> : <Plus className="mr-2 h-4 w-4" />}Create category
+              <Button type="submit" disabled={isCreating || !hasAccess("categories", categories.length + 1)}>
+                {isCreating ? <Spinner className="mr-2" /> : <Plus className="mr-2 h-4 w-4" />}
+                {hasAccess("categories", categories.length + 1) ? "Add Category" : "Upgrade to add more"}
               </Button>
             </div>
           </form>
@@ -190,21 +193,14 @@ export default function CategoryPage() {
                     <div className="space-y-1 w-full">
                       {editingId === category.id ? (
                         <div className="flex items-center gap-2">
-                          <Input
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            autoFocus
-                            className="h-9"
-                            disabled={isUpdating}
-                          />
+                          <Input value={editValue} onChange={(e) => setEditValue(e.target.value)} autoFocus className="h-9" disabled={isUpdating} />
                           <Button
                             variant="ghost"
                             size="icon"
                             className="h-9 w-9 text-green-600 hover:text-green-700"
                             aria-label="Save category name"
                             onClick={() => handleUpdate(category.id)}
-                            disabled={isUpdating}
-                          >
+                            disabled={isUpdating}>
                             {isUpdating ? <Spinner /> : <Check className="h-4 w-4" />}
                           </Button>
                           <Button
@@ -213,8 +209,7 @@ export default function CategoryPage() {
                             className="h-9 w-9 text-muted-foreground"
                             aria-label="Cancel editing"
                             onClick={cancelEditing}
-                            disabled={isUpdating}
-                          >
+                            disabled={isUpdating}>
                             <X className="h-4 w-4" />
                           </Button>
                         </div>
@@ -231,8 +226,7 @@ export default function CategoryPage() {
                               className="h-9 w-9 text-muted-foreground hover:text-primary"
                               aria-label={`Edit ${category.name}`}
                               onClick={() => startEditing(category.id, category.name)}
-                              disabled={isUpdating}
-                            >
+                              disabled={isUpdating}>
                               <Pencil className="h-4 w-4" />
                             </Button>
                             <AlertDialog>

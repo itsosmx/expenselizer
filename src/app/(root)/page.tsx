@@ -16,83 +16,86 @@ export default function LandingPage() {
       <main className="flex-1">
         {/* HERO SECTION */}
         <section className="relative flex flex-col items-center justify-center px-6 py-24 md:py-32 lg:py-40 text-center space-y-8 min-h-[90vh]">
-            {/* Ambient Hero Glow */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-primary/10 to-secondary/10 rounded-full blur-[120px] -z-10" />
+          {/* Ambient Hero Glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-primary/10 to-secondary/10 rounded-full blur-[120px] -z-10" />
 
-            <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary backdrop-blur-sm animate-fade-in-up">
-              <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
-              Future of Finance
-            </div>
+          <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary backdrop-blur-sm animate-fade-in-up">
+            <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
+            Future of Finance
+          </div>
 
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl leading-[1.1] animate-fade-in-up delay-100">
-              Your Financial Life, <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
-                Seamlessly Orchestrated
-              </span>
-            </h1>
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl leading-[1.1] animate-fade-in-up delay-100">
+            Your Financial Life, <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+              Seamlessly Orchestrated
+            </span>
+          </h1>
 
-            <p className="max-w-2xl text-lg md:text-xl text-muted-foreground leading-relaxed animate-fade-in-up delay-200">
-              Expenselizer isn't just a tracker. It's a fluid digital environment where your expenses, reports, and insights come together in perfect clarity. Directly from Telegram to a beautiful dashboard.
-            </p>
+          <p className="max-w-2xl text-lg md:text-xl text-muted-foreground leading-relaxed animate-fade-in-up delay-200">
+            Expenselizer isn't just a tracker. It's a fluid digital environment where your expenses, reports, and insights come together in perfect
+            clarity. Directly from Telegram to a beautiful dashboard.
+          </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 items-center animate-fade-in-up delay-300">
-              <Link href="/signup">
-                <Button size="lg" className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 bg-gradient-to-r from-primary to-secondary border-none">
-                  Start Your Journey <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="#features">
-                <Button variant="ghost" size="lg" className="rounded-full px-8 py-6 text-lg hover:bg-primary/5">
-                  Explore Features
-                </Button>
-              </Link>
-            </div>
-            
-            {/* Mockup / Visual Anchor */}
-            <div className="mt-16 relative w-full max-w-5xl aspect-[16/9] rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/5 backdrop-blur-sm animate-fade-in-up delay-500 group">
-                <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50" />
-                 {/* Abstract representation of the dashboard */}
-                <div className="absolute inset-4 rounded-xl border border-white/10 bg-background/40 backdrop-blur-md overflow-hidden flex flex-col">
-                   <div className="h-12 border-b border-white/10 flex items-center px-4 space-x-2">
-                      <div className="h-3 w-3 rounded-full bg-red-400/80" />
-                      <div className="h-3 w-3 rounded-full bg-yellow-400/80" />
-                      <div className="h-3 w-3 rounded-full bg-green-400/80" />
-                   </div>
-                   <div className="flex-1 p-6 grid grid-cols-3 gap-6">
-                      <div className="col-span-2 space-y-4">
-                        <div className="h-32 rounded-lg bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-white/10" />
-                        <div className="h-48 rounded-lg bg-white/5 border border-white/10" />
-                      </div>
-                      <div className="col-span-1 space-y-4">
-                         <div className="h-20 rounded-lg bg-emerald-500/10 border border-white/10" />
-                         <div className="h-full rounded-lg bg-white/5 border border-white/10" />
-                      </div>
-                   </div>
-                   
-                   {/* Chat Bubble Metaphor */}
-                   <div className="absolute bottom-8 right-8 bg-white dark:bg-zinc-900 p-4 rounded-2xl rounded-tr-sm shadow-xl border border-white/10 flex items-center gap-3 animate-bounce-slow">
-                      <div className="bg-blue-500 h-10 w-10 rounded-full flex items-center justify-center text-white">
-                        <Wallet className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <div className="text-xs text-muted-foreground">Just now</div>
-                        <div className="font-medium text-sm">Spent $12.50 on Coffee</div>
-                      </div>
-                   </div>
+          <div className="flex flex-col sm:flex-row gap-4 items-center animate-fade-in-up delay-300">
+            <Link href="/signup">
+              <Button
+                size="lg"
+                className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 bg-gradient-to-r from-primary to-secondary border-none">
+                Start Your Journey <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+            <Link href="#features">
+              <Button variant="ghost" size="lg" className="rounded-full px-8 py-6 text-lg hover:bg-primary/5">
+                Explore Features
+              </Button>
+            </Link>
+          </div>
+
+          {/* Mockup / Visual Anchor */}
+          <div className="mt-16 relative w-full max-w-5xl aspect-[16/9] rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/5 backdrop-blur-sm animate-fade-in-up delay-500 group">
+            <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50" />
+            {/* Abstract representation of the dashboard */}
+            <div className="absolute inset-4 rounded-xl border border-white/10 bg-background/40 backdrop-blur-md overflow-hidden flex flex-col">
+              <div className="h-12 border-b border-white/10 flex items-center px-4 space-x-2">
+                <div className="h-3 w-3 rounded-full bg-red-400/80" />
+                <div className="h-3 w-3 rounded-full bg-yellow-400/80" />
+                <div className="h-3 w-3 rounded-full bg-green-400/80" />
+              </div>
+              <div className="flex-1 p-6 grid grid-cols-3 gap-6">
+                <div className="col-span-2 space-y-4">
+                  <div className="h-32 rounded-lg bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-white/10" />
+                  <div className="h-48 rounded-lg bg-white/5 border border-white/10" />
                 </div>
+                <div className="col-span-1 space-y-4">
+                  <div className="h-20 rounded-lg bg-emerald-500/10 border border-white/10" />
+                  <div className="h-full rounded-lg bg-white/5 border border-white/10" />
+                </div>
+              </div>
+
+              {/* Chat Bubble Metaphor */}
+              <div className="absolute bottom-8 right-8 bg-white dark:bg-zinc-900 p-4 rounded-2xl rounded-tr-sm shadow-xl border border-white/10 flex items-center gap-3 animate-bounce-slow">
+                <div className="bg-blue-500 h-10 w-10 rounded-full flex items-center justify-center text-white">
+                  <Wallet className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xs text-muted-foreground">Just now</div>
+                  <div className="font-medium text-sm">Spent $12.50 on Coffee</div>
+                </div>
+              </div>
             </div>
+          </div>
         </section>
 
         {/* FEATURES / BENEFITS - "Comprehension" */}
         <section id="features" className="py-24 px-6 relative z-10">
           <div className="container mx-auto">
             <div className="text-center mb-16 space-y-4">
-               <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/50">
-                 Crafted for Momentum
-               </h2>
-               <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                 Experience a tool that moves as fast as you do, with features designed for fluidity and control.
-               </p>
+              <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/50">
+                Crafted for Momentum
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                Experience a tool that moves as fast as you do, with features designed for fluidity and control.
+              </p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
@@ -101,32 +104,35 @@ export default function LandingPage() {
                   icon: <Send className="h-8 w-8 text-blue-500" />,
                   title: "Telegram Integration",
                   desc: "Chat with your finances. Log expenses as naturally as sending a message to a friend.",
-                  gradient: "from-blue-500/10 to-cyan-500/10"
+                  gradient: "from-blue-500/10 to-cyan-500/10",
                 },
                 {
                   icon: <BarChart3 className="h-8 w-8 text-purple-500" />,
                   title: "Crystal Clear Insights",
                   desc: "Visualize spending patterns with gradients that make data beautiful and understandable.",
-                  gradient: "from-purple-500/10 to-pink-500/10"
+                  gradient: "from-purple-500/10 to-pink-500/10",
                 },
                 {
                   icon: <Zap className="h-8 w-8 text-amber-500" />,
                   title: "Instant Sync",
                   desc: "Real-time updates across all devices. Your financial reality, always up to date.",
-                  gradient: "from-amber-500/10 to-orange-500/10"
-                }
+                  gradient: "from-amber-500/10 to-orange-500/10",
+                },
               ].map((feature, i) => (
-                <div key={i} className="group relative p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors duration-500 overflow-hidden">
-                   <div className={cn("absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500", feature.gradient)} />
-                   <div className="relative z-10">
-                     <div className="mb-6 inline-block p-3 rounded-2xl bg-background/50 border border-white/10 shadow-sm">
-                       {feature.icon}
-                     </div>
-                     <h3 className="text-2xl font-semibold mb-3">{feature.title}</h3>
-                     <p className="text-muted-foreground leading-relaxed">
-                       {feature.desc}
-                     </p>
-                   </div>
+                <div
+                  key={i}
+                  className="group relative p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors duration-500 overflow-hidden">
+                  <div
+                    className={cn(
+                      "absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500",
+                      feature.gradient
+                    )}
+                  />
+                  <div className="relative z-10">
+                    <div className="mb-6 inline-block p-3 rounded-2xl bg-background/50 border border-white/10 shadow-sm">{feature.icon}</div>
+                    <h3 className="text-2xl font-semibold mb-3">{feature.title}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{feature.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -135,109 +141,109 @@ export default function LandingPage() {
 
         {/* TRUST / PRICING - "Trust & Desire" */}
         <section id="pricing" className="py-24 px-6 relative overflow-hidden">
-           {/* Background Mesh */}
-           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
+          {/* Background Mesh */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
 
-           <div className="container mx-auto max-w-5xl">
-             <div className="grid md:grid-cols-2 gap-12 items-center">
-                <div className="space-y-6">
-                   <h2 className="text-3xl md:text-4xl font-bold">
-                     Simple, Transparent, <br />
-                     <span className="text-primary">Empowering.</span>
-                   </h2>
-                   <p className="text-lg text-muted-foreground">
-                     Choose the plan that fits your financial velocity. Start for free, upgrade for power.
-                   </p>
-                   
-                   <div className="flex flex-col gap-4">
-                      {["Unlimited Transaction Logging", "Smart Categorization", "Monthly Reports", "Secure Cloud Storage"].map((item, i) => (
-                        <div key={i} className="flex items-center gap-3">
-                           <div className="h-6 w-6 rounded-full bg-green-500/20 flex items-center justify-center text-green-500">
-                             <CheckCircle2 className="h-4 w-4" />
-                           </div>
-                           <span className="text-foreground/80">{item}</span>
-                        </div>
-                      ))}
-                   </div>
-                </div>
+          <div className="container mx-auto max-w-5xl">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <div className="space-y-6">
+                <h2 className="text-3xl md:text-4xl font-bold">
+                  Simple, Transparent, <br />
+                  <span className="text-primary">Empowering.</span>
+                </h2>
+                <p className="text-lg text-muted-foreground">Choose the plan that fits your financial velocity. Start for free, upgrade for power.</p>
 
-                {/* Pricing Card Concept */}
-                <div className="relative">
-                   <div className="absolute inset-0 bg-gradient-to-tr from-blue-600 to-purple-600 rounded-3xl blur-2xl opacity-20 transform rotate-6 scale-105" />
-                   <div className="relative bg-background/80 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-2xl">
-                      <div className="flex justify-between items-start mb-8">
-                         <div>
-                            <h3 className="text-xl font-medium text-muted-foreground">Premium Access</h3>
-                            <div className="mt-2 flex items-baseline gap-1">
-                               <span className="text-4xl font-bold text-foreground">Free</span>
-                               <span className="text-sm font-medium text-muted-foreground">/ 7-day trial</span>
-                            </div>
-                         </div>
-                         <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
-                            Recommended
-                         </div>
+                <div className="flex flex-col gap-4">
+                  {["Unlimited Transaction Logging", "Smart Categorization", "Monthly Reports", "Secure Cloud Storage"].map((item, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <div className="h-6 w-6 rounded-full bg-green-500/20 flex items-center justify-center text-green-500">
+                        <CheckCircle2 className="h-4 w-4" />
                       </div>
-                      
-                      <p className="text-sm text-muted-foreground mb-8">
-                         Unlock the full potential of Expenselizer with advanced analytics, unlimited history, and priority support.
-                      </p>
-
-                      <Link href="/signup">
-                        <Button className="w-full py-6 text-lg rounded-xl shadow-lg hover:shadow-primary/25 transition-all outline-none ring-0">
-                           Start Free Trial
-                        </Button>
-                      </Link>
-                      <p className="mt-4 text-xs text-center text-muted-foreground">
-                        No credit card required for free tier. Cancel anytime.
-                      </p>
-                   </div>
+                      <span className="text-foreground/80">{item}</span>
+                    </div>
+                  ))}
                 </div>
-             </div>
-           </div>
+              </div>
+
+              {/* Pricing Card Concept */}
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-tr from-blue-600 to-purple-600 rounded-3xl blur-2xl opacity-20 transform rotate-6 scale-105" />
+                <div className="relative bg-background/80 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-2xl">
+                  <div className="flex justify-between items-start mb-8">
+                    <div>
+                      <h3 className="text-xl font-medium text-muted-foreground">Premium Access</h3>
+                      <div className="mt-2 flex items-baseline gap-1">
+                        <span className="text-4xl font-bold text-foreground">Free</span>
+                        <span className="text-sm font-medium text-muted-foreground">/ 7-day trial</span>
+                      </div>
+                    </div>
+                    <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">Recommended</div>
+                  </div>
+
+                  <p className="text-sm text-muted-foreground mb-8">
+                    Unlock the full potential of Expenselizer with advanced analytics, unlimited history, and priority support.
+                  </p>
+
+                  <Link href="/signup">
+                    <Button className="w-full py-6 text-lg rounded-xl shadow-lg hover:shadow-primary/25 transition-all outline-none ring-0">
+                      Start Free Trial
+                    </Button>
+                  </Link>
+                  <p className="mt-4 text-xs text-center text-muted-foreground">Cancel anytime.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* CTA - "Action" */}
         <section className="py-32 px-6 relative text-center">
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background to-transparent z-0" />
-            <div className="absolute bottom-0 left-0 right-0 h-[500px] bg-gradient-to-t from-primary/10 to-transparent blur-3xl -z-10" />
-            
-            <div className="relative z-10 max-w-3xl mx-auto space-y-8">
-               <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
-                  Ready to clarify your <br />
-                  financial future?
-               </h2>
-               <p className="text-xl text-muted-foreground">
-                  Join thousands of users who have transformed their expense tracking into a seamless part of their lifestyle.
-               </p>
-               <Link href="/signup">
-                  <Button size="lg" className="h-14 px-10 rounded-full text-lg bg-foreground text-background hover:bg-foreground/90 transition-transform hover:scale-105 duration-300">
-                     Get Started Now
-                  </Button>
-               </Link>
-            </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background to-transparent z-0" />
+          <div className="absolute bottom-0 left-0 right-0 h-[500px] bg-gradient-to-t from-primary/10 to-transparent blur-3xl -z-10" />
+
+          <div className="relative z-10 max-w-3xl mx-auto space-y-8">
+            <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
+              Ready to clarify your <br />
+              financial future?
+            </h2>
+            <p className="text-xl text-muted-foreground">
+              Join thousands of users who have transformed their expense tracking into a seamless part of their lifestyle.
+            </p>
+            <Link href="/signup">
+              <Button
+                size="lg"
+                className="h-14 px-10 rounded-full text-lg bg-foreground text-background hover:bg-foreground/90 transition-transform hover:scale-105 duration-300">
+                Get Started Now
+              </Button>
+            </Link>
+          </div>
         </section>
       </main>
 
       {/* Footer */}
       <footer className="py-12 border-t border-white/10 relative z-10">
-         <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="flex items-center gap-2 font-semibold">
-               <div className="bg-gradient-to-tr from-primary to-secondary h-8 w-8 rounded-lg flex items-center justify-center">
-                  <span className="text-white text-lg font-bold">E</span>
-               </div>
-               <span>Expenselizer</span>
+        <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex items-center gap-2 font-semibold">
+            <div className="bg-gradient-to-tr from-primary to-secondary h-8 w-8 rounded-lg flex items-center justify-center">
+              <span className="text-white text-lg font-bold">E</span>
             </div>
-            
-            <div className="flex gap-8 text-sm text-muted-foreground">
-               <Link href="#" className="hover:text-foreground transition-colors">Privacy</Link>
-               <Link href="#" className="hover:text-foreground transition-colors">Terms</Link>
-               <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
-            </div>
-            
-            <div className="text-xs text-muted-foreground">
-               © {new Date().getFullYear()} Expenselizer. All rights reserved.
-            </div>
-         </div>
+            <span>Expenselizer</span>
+          </div>
+
+          <div className="flex gap-8 text-sm text-muted-foreground">
+            <Link href="#" className="hover:text-foreground transition-colors">
+              Privacy
+            </Link>
+            <Link href="#" className="hover:text-foreground transition-colors">
+              Terms
+            </Link>
+            <Link href="/contact" className="hover:text-foreground transition-colors">
+              Contact
+            </Link>
+          </div>
+
+          <div className="text-xs text-muted-foreground">© {new Date().getFullYear()} Expenselizer. All rights reserved.</div>
+        </div>
       </footer>
     </div>
   );

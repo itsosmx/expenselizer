@@ -37,6 +37,7 @@ model User {
   paymentSubscriptionId String?
   paymentStatus         String?
   paymentId             String?
+  paymentProductId      String?
   connections           Connection[]
 
   @@unique([email])

@@ -6,7 +6,7 @@ export interface IPricingPlanProps {
     year: { amount: number; productId: string };
   }
   features: {
-    id: "telegram_logging" | "expense_limit" | "advanced_analytics" | "history";
+    id: "telegram_logging" | "expense_limit" | "advanced_analytics" | "history" | "categories";
     name: string;
     description: string;
     value: boolean | number
@@ -26,7 +26,8 @@ export const PricingPlans: IPricingPlanProps[] = [
     features: [
       { value: true, id: "telegram_logging", name: "Telegram Expense Logging", description: "Log expenses instantly using the Expenselizer Telegram bot." },
       { value: 100, id: "expense_limit", name: "Expenses / Month", description: "Track up to 100 expenses every month." },
-      { value: 30, id: "history", name: "Expense History", description: "Get a monthly overview of your spending habits.", }
+      { value: false, id: "history", name: "Expense History", description: "Get a monthly overview of your spending habits.", },
+      { value: 10, id: "categories", name: "Expense Categories", description: "Organize your expenses into up to 10 different categories." },
     ],
     isPopular: false
   },
@@ -53,6 +54,8 @@ export const PricingPlans: IPricingPlanProps[] = [
         description: "Access your complete expense history without limits.",
         value: true
       },
+      { value: 100, id: "categories", name: "Expense Categories", description: "Organize your expenses into up to 10 different categories." },
+
     ]
   }
 ] as const;
@@ -78,4 +81,9 @@ export function isFeatureUsageExceeded(productId: string, featureId: IPricingPla
     return !limit;
   }
   return true;
+}
+
+export function getPlanByProductId(productId: string): IPricingPlanProps | null {
+  const plan = PricingPlans.find((p) => p.prices.month.productId === productId || p.prices.year.productId === productId);
+  return plan || null;
 }

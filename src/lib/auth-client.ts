@@ -17,6 +17,7 @@ export const authClient = createAuthClient({
         paymentStatus: { type: "string", required: false },
         paymentId: { type: "string", required: false },
         paymentCustomerId: { type: "string", required: false },
+        paymentProductId: { type: "string", required: false },
         token: {
           type: "string", required: false
         },

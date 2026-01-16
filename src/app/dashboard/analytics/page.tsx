@@ -41,15 +41,17 @@ import {
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import { getCurrencySymbol } from "@/lib/currencies";
+import useSubscription from "@/hooks/use-subscription";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 export default function AnalyticsPage() {
   const { data: session } = useSession();
   const currencySymbol = getCurrencySymbol(session?.user?.currency);
+  const { hasAccess } = useSubscription();
 
   const [range, setRange] = useState<DateRange | undefined>({
-    from: startOfMonth(subMonths(new Date(), 2)),
+    from: startOfMonth(new Date()),
     to: endOfMonth(new Date()),
   });
 
@@ -122,7 +124,15 @@ export default function AnalyticsPage() {
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto overflow-hidden p-0" align="end">
-              <Calendar className="w-full" mode="range" defaultMonth={range?.from} selected={range} onSelect={setRange} startMonth={range?.from} />
+              <Calendar
+                className="w-full"
+                mode="range"
+                defaultMonth={range?.from}
+                selected={range}
+                onSelect={setRange}
+                startMonth={!hasAccess("history") ? range?.from : undefined}
+                disableNavigation={!hasAccess("history")}
+              />
             </PopoverContent>
           </Popover>
           {/* <Button variant="outline" onClick={handleExport}>

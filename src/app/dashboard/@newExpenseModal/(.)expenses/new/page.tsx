@@ -1,11 +1,9 @@
 "use client";
-
-import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { X, TrendingDown, TrendingUp, Calendar as CalendarIcon, Hash, Tag, MessageSquare, Sparkles } from "lucide-react";
+import { X, TrendingDown, TrendingUp, Calendar as CalendarIcon, Tag, MessageSquare, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { ZCreateExpenseSchema, ICreateExpenseProps } from "@/types/expense.type";
 import { useCategories } from "@/queries/category.query";
 import { cn } from "@/lib/utils";
@@ -72,10 +69,6 @@ export default function NewExpensePage() {
       },
     });
   }
-
-  const handleQuickAmount = (amount: number) => {
-    form.setValue("amount", amount, { shouldValidate: true });
-  };
 
   return (
     <Modal>

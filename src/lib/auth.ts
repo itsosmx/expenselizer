@@ -64,7 +64,8 @@ export const auth = betterAuth({
       paymentSubscriptionId: { type: "string", required: false },
       paymentStatus: { type: "string", required: false },
       paymentId: { type: "string", required: false },
-      paymentCustomerId: { type: "string", required: false }
+      paymentCustomerId: { type: "string", required: false },
+      paymentProductId: { type: "string", required: false }
     }
   },
   plugins: [
@@ -77,12 +78,13 @@ export const auth = betterAuth({
           switch (payload.type) {
             case "payment.succeeded": {
               const payment = payload.data;
-              const user = await prisma.user.update({
+              await prisma.user.update({
                 where: { email: payment.customer.email },
                 data: {
                   paymentSubscriptionId: payment.subscription_id,
                   paymentId: payment.payment_id,
                   paymentStatus: payment.status,
+                  paymentProductId: payment.product_cart?.[0].product_id
                 }
               });
               break;
