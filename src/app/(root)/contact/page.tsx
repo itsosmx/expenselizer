@@ -13,6 +13,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { JsonLd } from "@/components/blocks/json-ld";
+import { getContactPageJsonLd } from "@/lib/json-ld";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -46,6 +48,8 @@ export default function ContactPage() {
   };
 
   return (
+    <>
+    <JsonLd data={getContactPageJsonLd()} />
     <div className="container py-24 px-6 mx-auto relative z-10">
       {/* Visual Background Elements */}
       <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
@@ -165,5 +169,6 @@ export default function ContactPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

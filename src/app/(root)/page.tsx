@@ -4,9 +4,19 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import Footer from "@/components/blocks/footer";
+import { constructMetadata } from "@/lib/metadata";
+import { JsonLd } from "@/components/blocks/json-ld";
+import { siteJsonLd, softwareAppJsonLd } from "@/lib/json-ld";
+
+export const metadata = constructMetadata({
+  title: "Expense Management Simplified | Expenselizer",
+  description: "Track, manage, and analyze your expenses efficiently with Expenselizer. Connect your Telegram account to log expenses on the go."
+});
 
 export default function LandingPage() {
   return (
+    <>
+    <JsonLd data={{ "@context": "https://schema.org", "@graph": [siteJsonLd, softwareAppJsonLd] }} />
     <div className="flex min-h-screen flex-col font-sans selection:bg-primary/20">
       {/* Background Gradients - Atmospheric Depth */}
       <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
@@ -262,5 +272,6 @@ export default function LandingPage() {
         </section>
       </main>
     </div>
+    </>
   );
 }

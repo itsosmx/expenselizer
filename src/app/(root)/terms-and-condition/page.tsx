@@ -1,15 +1,19 @@
-import { Metadata } from "next";
+import { constructMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/blocks/json-ld";
+import { getWebPageJsonLd } from "@/lib/json-ld";
 
-export const metadata: Metadata = {
+export const metadata = constructMetadata({
   title: "Terms and Conditions | Expenselizer",
   description: "Read the Terms and Conditions for using Expenselizer's expense tracking services.",
-};
+});
 
 export default function TermsAndConditionPage() {
   return (
+    <>
+    <JsonLd data={getWebPageJsonLd("Terms and Conditions | Expenselizer", "Read the Terms and Conditions for using Expenselizer's expense tracking services.", "/terms-and-condition")} />
     <div className="container max-w-4xl mx-auto py-12 px-6">
       <div className="mb-8">
         <Link href="/">
@@ -122,5 +126,6 @@ export default function TermsAndConditionPage() {
         </section>
       </div>
     </div>
+    </>
   );
 }

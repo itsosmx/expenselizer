@@ -1,15 +1,19 @@
-import { Metadata } from "next";
+import { constructMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/blocks/json-ld";
+import { getWebPageJsonLd } from "@/lib/json-ld";
 
-export const metadata: Metadata = {
+export const metadata = constructMetadata({
   title: "Privacy Policy | Expenselizer",
   description: "Learn how Expenselizer collects, uses, and protects your personal and financial data.",
-};
+});
 
 export default function PrivacyPolicyPage() {
   return (
+    <>
+    <JsonLd data={getWebPageJsonLd("Privacy Policy | Expenselizer", "Learn how Expenselizer collects, uses, and protects your personal and financial data.", "/privacy-policy")} />
     <div className="container max-w-4xl mx-auto py-12 px-6">
       <div className="mb-8">
         <Link href="/">
@@ -151,5 +155,6 @@ export default function PrivacyPolicyPage() {
         </section>
       </div>
     </div>
+    </>
   );
 }
