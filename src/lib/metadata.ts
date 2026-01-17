@@ -32,13 +32,13 @@ export function constructMetadata({
     //   locale: "en_US",
     //   siteName: "Expenselizer",
     // },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [image],
-      creator: "@devlizer", // Assuming handle
-    },
+    // twitter: {
+    //   card: "summary_large_image",
+    //   title,
+    //   description,
+    //   images: [image],
+    //   creator: "@devlizer", // Assuming handle
+    // },
     icons,
     metadataBase,
     ...(noIndex && {
