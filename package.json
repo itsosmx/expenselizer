@@ -6,7 +6,7 @@
     "dev": "next dev",
     "live": "ngrok http --url=giving-frankly-foxhound.ngrok-free.app 3000",
     "db": "prisma generate",
-    "build": "prisma generate && next build",
+    "build": "npx prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "seed:expenses": "tsx src/seed/expense.seed.ts"
