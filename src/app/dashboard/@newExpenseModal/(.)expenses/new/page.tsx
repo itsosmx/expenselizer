@@ -18,6 +18,8 @@ import { format } from "date-fns";
 import { useSession } from "@/lib/auth-client";
 import { getCurrencySymbol } from "@/lib/currencies";
 import { Modal } from "@/components/blocks/modal";
+import { useCreateTransaction } from "@/queries/expense.query";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function NewExpensePage() {
   const router = useRouter();
@@ -25,6 +27,8 @@ export default function NewExpensePage() {
   const currencySymbol = getCurrencySymbol(session?.user?.currency);
   const { data: categoriesData, isLoading: categoriesLoading } = useCategories();
   const categories = categoriesData?.data || [];
+  const { mutateAsync: createTransaction, isPending: isCreating } = useCreateTransaction();
+  const queryClient = useQueryClient();
 
   const form = useForm<ICreateExpenseProps>({
     resolver: zodResolver(ZCreateExpenseSchema),
@@ -37,31 +41,21 @@ export default function NewExpensePage() {
   });
 
   const transactionType = form.watch("type");
-  const selectedAmount = form.watch("amount");
-  const isSubmitting = form.formState.isSubmitting;
+  const isSubmitting = form.formState.isSubmitting || isCreating;
 
   async function onSubmit(data: ICreateExpenseProps) {
     const payload = {
       ...data,
       createdAt: data.createdAt?.toISOString(),
-    };
+    } as ICreateExpenseProps;
 
-    const promise = fetch("/api/expenses/create", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }).then(async (res) => {
-      const result = await res.json();
-      if (!res.ok || !result.success) {
-        throw new Error(result.error || "Failed to create transaction");
-      }
-      return result;
-    });
-
-    toast.promise(promise, {
+    toast.promise(createTransaction(payload), {
       loading: `Creating ${transactionType}...`,
       success: () => {
-        setTimeout(() => router.push("/dashboard/transactions"), 500);
+        queryClient.invalidateQueries({ queryKey: ["transactions"] });
+        queryClient.invalidateQueries({ queryKey: ["expense-analytics"] });
+        queryClient.invalidateQueries({ queryKey: ["expense-overview"] });
+        router.back();
         return `${transactionType === "expense" ? "Expense" : "Income"} created successfully!`;
       },
       error: (err) => {
@@ -79,7 +73,7 @@ export default function NewExpensePage() {
             <div
               className={cn(
                 "flex h-10 w-10 items-center justify-center rounded-xl",
-                transactionType === "expense" ? "bg-destructive/10 text-destructive" : "bg-green-500/10 text-green-600"
+                transactionType === "expense" ? "bg-destructive/10 text-destructive" : "bg-green-500/10 text-green-600",
               )}>
               {transactionType === "expense" ? <TrendingDown className="h-5 w-5" /> : <TrendingUp className="h-5 w-5" />}
             </div>
@@ -110,14 +104,14 @@ export default function NewExpensePage() {
                         "group relative flex flex-col items-center gap-3 rounded-xl border-2 p-6 transition-all",
                         field.value === "expense"
                           ? "border-destructive bg-destructive/5 shadow-sm"
-                          : "border-border bg-background hover:border-muted-foreground/25 hover:bg-accent/50"
+                          : "border-border bg-background hover:border-muted-foreground/25 hover:bg-accent/50",
                       )}>
                       <div
                         className={cn(
                           "flex h-12 w-12 items-center justify-center rounded-full transition-all",
                           field.value === "expense"
                             ? "bg-destructive text-destructive-foreground"
-                            : "bg-muted text-muted-foreground group-hover:bg-destructive/10 group-hover:text-destructive"
+                            : "bg-muted text-muted-foreground group-hover:bg-destructive/10 group-hover:text-destructive",
                         )}>
                         <TrendingDown className="h-6 w-6" />
                       </div>
@@ -139,14 +133,14 @@ export default function NewExpensePage() {
                         "group relative flex flex-col items-center gap-3 rounded-xl border-2 p-6 transition-all",
                         field.value === "income"
                           ? "border-green-600 bg-green-500/5 shadow-sm"
-                          : "border-border bg-background hover:border-muted-foreground/25 hover:bg-accent/50"
+                          : "border-border bg-background hover:border-muted-foreground/25 hover:bg-accent/50",
                       )}>
                       <div
                         className={cn(
                           "flex h-12 w-12 items-center justify-center rounded-full transition-all",
                           field.value === "income"
                             ? "bg-green-600 text-white"
-                            : "bg-muted text-muted-foreground group-hover:bg-green-500/10 group-hover:text-green-600"
+                            : "bg-muted text-muted-foreground group-hover:bg-green-500/10 group-hover:text-green-600",
                         )}>
                         <TrendingUp className="h-6 w-6" />
                       </div>

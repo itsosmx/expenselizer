@@ -21,7 +21,7 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
       const messageText = payload?.message?.chat?.id ? payload?.message.text : payload?.callback_query?.data;
       const user = await getUserByTelegramId(chatId);
 
-      writeFileSync('./telegram-webhook-log.json', JSON.stringify(payload, null, 2));
+      // writeFileSync('./telegram-webhook-log.json', JSON.stringify(payload, null, 2));
 
       if (messageText?.startsWith('conn-verification:')) {
         const linkedUser = await linkUserTelegramAccount(messageText, {

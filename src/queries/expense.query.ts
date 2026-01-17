@@ -1,6 +1,7 @@
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { IChartsResponse } from '@/types/charts.type';
-import { IUpdateExpenseProps } from '@/types/expense.type';
+import { ICreateExpenseProps, IExpenseResponse, IUpdateExpenseProps } from '@/types/expense.type';
+import { fetcher } from '.';
 
 interface UseExpenseOverviewParams {
   from?: Date;
@@ -218,4 +219,19 @@ export function useUpdateTransaction() {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
     },
   });
+}
+
+
+export function useCreateTransaction() {
+  return useMutation({
+    mutationKey: ['create-transaction'],
+    mutationFn: async (data: ICreateExpenseProps) => {
+      const response = await fetcher<IExpenseResponse>("/api/v1/expenses/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+      return response;
+    }
+  })
 }
