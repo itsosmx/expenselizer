@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Outfit, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -30,6 +31,7 @@ export default function RootLayout({
     <html lang="en" className={outfit.variable}>
       <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased`}>
         <Providers>{children}</Providers>
+        <GoogleAnalytics gaId="G-JSZ1BEK46Y" />
       </body>
     </html>
   );
