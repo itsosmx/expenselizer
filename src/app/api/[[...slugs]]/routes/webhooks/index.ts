@@ -2,6 +2,7 @@ import { addExpenseEntry, extractExpenseEntries } from '@/controllers/expenses.c
 import { editTelegramMessage, sendTelegramCallback, sendTelegramMessage } from '@/controllers/telegram.controller';
 import { getUserByTelegramId, linkUserTelegramAccount } from '@/controllers/user.controller';
 import { getTelegramMessageTemplate } from '@/lib/messages/telegram.messages';
+import { isFeatureUsageExceeded } from '@/lib/pricing';
 import { prisma } from '@/lib/prisma';
 import { ITelegramMessageProps } from '@/types/telegram.type';
 import { Context, Elysia, t } from 'elysia'
@@ -44,13 +45,28 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
         return;
       }
 
+      const expenses = await prisma.expense.count({ where: { userId: user.id } });
 
       switch (messageText) {
         case '/addexpense':
+
+          if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", expenses)) {
+            await sendTelegramMessage(chatId, getTelegramMessageTemplate('MAX_EXPENSES_REACHED'), [[
+              { text: "Upgrade Plan", url: `${process.env.BASE_URL}/dashboard/billing` }
+            ]]);
+            return;
+          }
+
           await sendTelegramMessage(chatId, getTelegramMessageTemplate('ADD_EXPENSE_PROMPT'));
           queue.set(chatId, 'awaiting_expense_details');
           break;
         case '/addincome':
+          if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", expenses)) {
+            await sendTelegramMessage(chatId, getTelegramMessageTemplate('MAX_EXPENSES_REACHED'), [[
+              { text: "Upgrade Plan", url: `${process.env.BASE_URL}/dashboard/billing` }
+            ]]);
+            return;
+          }
           await sendTelegramMessage(chatId, getTelegramMessageTemplate('ADD_INCOME_PROMPT'));
           queue.set(chatId, 'awaiting_income_details');
           break;

@@ -20,12 +20,12 @@ export const PricingPlans: IPricingPlanProps[] = [
     id: "basic",
     name: "Basic",
     prices: {
-      month: { amount: 0.99, productId: "pdt_0NVPn1r2OB0IG49L8SJl7" },
-      year: { amount: (0.99 * 12) * 0.8, productId: "pdt_0NVPnHGJlNcntWsFmFEe0" }
+      month: { amount: 1, productId: "pdt_0NVPn1r2OB0IG49L8SJl7" },
+      year: { amount: (1 * 12) * 0.8, productId: "pdt_0NVPnHGJlNcntWsFmFEe0" }
     },
     features: [
       { value: true, id: "telegram_logging", name: "Telegram Expense Logging", description: "Log expenses instantly using the Expenselizer Telegram bot." },
-      { value: 100, id: "expense_limit", name: "Expenses / Month", description: "Track up to 100 expenses every month." },
+      { value: 6, id: "expense_limit", name: "Expenses / Month", description: "Track up to 100 expenses every month." },
       { value: false, id: "history", name: "Expense History", description: "Get a monthly overview of your spending habits.", },
       { value: 10, id: "categories", name: "Expense Categories", description: "Organize your expenses into up to 10 different categories." },
     ],

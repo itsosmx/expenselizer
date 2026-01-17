@@ -36,6 +36,11 @@ export const TelegramMessages = {
   - /help - Show this help message
   Feel free to reach out if you need any assistance!
           `,
+  MAX_EXPENSES_REACHED:
+    `⚠️ You have reached the maximum number of expenses allowed for your current plan.
+  Please upgrade your subscription to log more expenses.
+  Visit your dashboard to explore available plans and upgrade options.
+  `,
 }
 
 

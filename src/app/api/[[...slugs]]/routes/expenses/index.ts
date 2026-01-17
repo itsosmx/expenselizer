@@ -513,7 +513,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
 
 
       const expenses = await prisma.expense.count({ where: { userId } });
-
+      console.log(user.paymentProductId, expenses);
       if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", expenses)) {
         console.log("Expense limit exceeded for user:", userId);
         return status(403, {
