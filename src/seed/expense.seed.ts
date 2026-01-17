@@ -1,5 +1,7 @@
 import { PrismaClient } from "@/generated/prisma/client";
 import { addDays, subDays } from "date-fns";
+import "dotenv/config";
+
 
 const prisma = new PrismaClient();
 
@@ -47,7 +49,7 @@ const randomDateWithinDays = (days: number) => {
 
 const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 
-export async function main(userId: string, amount: number = 100) {
+export async function main(userId: string, count: number = 100) {
   try {
     if (!userId) {
       throw new Error("userId is required to seed expenses.");
@@ -82,7 +84,8 @@ export async function main(userId: string, amount: number = 100) {
         data: { name: "General", userId },
       }));
 
-    const transactions = Array.from({ length: Math.max(1, amount) }).map((_, index) => {
+
+    const transactions = Array.from({ length: Math.max(1, count) }).map((_, index) => {
       const isIncome = index % 8 === 0;
       const category = categories.length ? pickRandom(categories) : fallbackCategory;
 
@@ -98,17 +101,17 @@ export async function main(userId: string, amount: number = 100) {
         categoryId: category?.id ?? null,
         type: isIncome ? "income" : "expense",
         source: "seed",
-        createdAt: randomDateWithinDays(120),
+        createdAt: randomDateWithinDays(30),
       };
     });
 
     if (transactions.length) {
-      await prisma.expense.createMany({
+      const t = await prisma.expense.createMany({
         data: transactions,
       });
+      console.log(`Seeded ${t.count} transactions for user ${userId}.`);
     }
 
-    console.log(`Seeded ${transactions.length} transactions for user ${userId}.`);
   } catch (error) {
     console.error(error);
     throw error;
@@ -117,11 +120,13 @@ export async function main(userId: string, amount: number = 100) {
   }
 }
 
-if (process.argv[1]?.includes("expense.seed.ts")) {
-  const [, , targetUserId, total] = process.argv;
+// if (process.argv[1]?.includes("expense.seed.ts")) {
+//   const [, , targetUserId, total] = process.argv;
 
-  main(targetUserId, total ? Number(total) : 100).catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
-}
+//   main(targetUserId, total ? Number(total) : 100).catch((error) => {
+//     console.error(error);
+//     process.exit(1);
+//   });
+// }
+
+main("696ba7b0e07cedc05c4de7f5", 1000);

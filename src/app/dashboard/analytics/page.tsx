@@ -147,14 +147,14 @@ export default function AnalyticsPage() {
         <Button variant="outline" size="sm" onClick={() => handleQuickRange(0)}>
           This Month
         </Button>
-        <Button variant="outline" size="sm" onClick={() => handleQuickRange(2)}>
-          Last 3 Months
+        <Button variant="outline" size="sm" onClick={() => handleQuickRange(2)} disabled={!hasAccess("history")}>
+          Last 3 Months {!hasAccess("history") && "(Pro)"}
         </Button>
-        <Button variant="outline" size="sm" onClick={() => handleQuickRange(5)}>
-          Last 6 Months
+        <Button variant="outline" size="sm" onClick={() => handleQuickRange(5)} disabled={!hasAccess("history")}>
+          Last 6 Months {!hasAccess("history") && "(Pro)"}
         </Button>
-        <Button variant="outline" size="sm" onClick={() => handleQuickRange(11)}>
-          Last Year
+        <Button variant="outline" size="sm" onClick={() => handleQuickRange(11)} disabled={!hasAccess("history")}>
+          Last Year {!hasAccess("history") && "(Pro)"}
         </Button>
       </div>
 
