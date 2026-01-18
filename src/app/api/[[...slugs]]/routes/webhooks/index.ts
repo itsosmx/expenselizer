@@ -6,7 +6,6 @@ import { isFeatureUsageExceeded } from '@/lib/pricing';
 import { prisma } from '@/lib/prisma';
 import { ITelegramMessageProps } from '@/types/telegram.type';
 import { Context, Elysia, t } from 'elysia'
-import { writeFileSync } from 'node:fs';
 
 type IStatus = "none" | "awaiting_expense_details" | "awaiting_expense_category" | "awaiting_income_details" | "awaiting_income_category";
 const queue = new Map<string, IStatus>();
@@ -15,7 +14,7 @@ const entriesQueue = new Map<string, { amount: number; description?: string }[]>
 export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
   .post("/telegram", async (context: Context) => {
     try {
-      const payload: ITelegramMessageProps = await context.request.json();
+      const payload = context.body as ITelegramMessageProps;
       // @ts-ignore
       const chatId = payload.message?.chat?.id ? `${payload.message.chat.id}` : `${payload.callback_query?.message?.chat.id}`;
       // @ts-ignore
@@ -83,7 +82,7 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
               entriesQueue.set(chatId, entries);
 
               const categories = await prisma.category.findMany({ where: { userId: user.id } });
-              const links = categories?.map(cat => ([{ text: cat.name, callback_data: cat.id }]));
+              const links = categories?.map((cat: any) => ([{ text: cat.name, callback_data: cat.id }]));
               links.push([{ text: "Uncategorized", callback_data: "uncategorized" }]);
 
               const combinedLinks = [];
@@ -136,4 +135,6 @@ You can view your expenses in your dashboard or continue adding more.`);
     } catch (error) {
       console.error("Error processing Telegram webhook:", error);
     }
+  }, {
+    body: t.Any()
   })

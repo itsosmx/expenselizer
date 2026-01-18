@@ -6,8 +6,8 @@ import { UserRoutes } from './routes/user';
 import { SubscriptionRoutes } from './routes/subscription';
 
 const app = new Elysia({ prefix: '/api/v1' })
-    .mount(auth.handler)
     .use(WebhookRoutes)
+    .mount(auth.handler)
     .use(ExpensesRoutes)
     .use(UserRoutes)
     .use(SubscriptionRoutes)
