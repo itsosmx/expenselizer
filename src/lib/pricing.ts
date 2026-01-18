@@ -20,8 +20,8 @@ export const PricingPlans: IPricingPlanProps[] = [
     id: "basic",
     name: "Basic",
     prices: {
-      month: { amount: 1, productId: process.env.NODE_ENV === "development" ? "pdt_0NVPn1r2OB0IG49L8SJl7" : "pdt_0NWUrA90CRanzka4Q6Nxw" },
-      year: { amount: (1 * 12) * 0.8, productId: process.env.NODE_ENV === "development" ? "pdt_0NVPnHGJlNcntWsFmFEe0" : "pdt_0NWUrGxNoW0a5B5W6whNG" }
+      month: { amount: 1, productId: process.env.NODE_ENV !== "development" ? "pdt_0NVPn1r2OB0IG49L8SJl7" : "pdt_0NWUrA90CRanzka4Q6Nxw" },
+      year: { amount: (1 * 12) * 0.8, productId: process.env.NODE_ENV !== "development" ? "pdt_0NVPnHGJlNcntWsFmFEe0" : "pdt_0NWUrGxNoW0a5B5W6whNG" }
     },
     features: [
       { value: true, id: "telegram_logging", name: "Telegram Expense Logging", description: "Log expenses instantly using the Expenselizer Telegram bot." },
@@ -36,8 +36,8 @@ export const PricingPlans: IPricingPlanProps[] = [
     name: "Pro",
     isPopular: true,
     prices: {
-      month: { amount: 4.99, productId: process.env.NODE_ENV === "development" ? "pdt_0NV0NCxPjxDiMvmJ4LbeX" : "pdt_0NWUrMF9yj5sS6jMYLMgw" },
-      year: { amount: (4.99 * 12) * 0.8, productId: process.env.NODE_ENV === "development" ? "pdt_0NV0NGC45Av5h2sJqBB8M" : "pdt_0NWUrQRBlikbvWVRMLPKh" }
+      month: { amount: 4.99, productId: process.env.NODE_ENV !== "development" ? "pdt_0NV0NCxPjxDiMvmJ4LbeX" : "pdt_0NWUrMF9yj5sS6jMYLMgw" },
+      year: { amount: (4.99 * 12) * 0.8, productId: process.env.NODE_ENV !== "development" ? "pdt_0NV0NGC45Av5h2sJqBB8M" : "pdt_0NWUrQRBlikbvWVRMLPKh" }
     },
     features: [
       { value: true, id: "telegram_logging", name: "Telegram Expense Logging", description: "Log expenses instantly using the Expenselizer Telegram bot." },
