@@ -31,7 +31,7 @@ export default function RootLayout({
     <html lang="en" className={outfit.variable}>
       <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased`}>
         <Providers>{children}</Providers>
-        <GoogleAnalytics gaId="G-JSZ1BEK46Y" />
+        <GoogleAnalytics gaId="G-XPJF4E5P5S" />
       </body>
     </html>
   );
