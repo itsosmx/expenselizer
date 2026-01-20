@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, CheckCircle2, Send, Wallet, Zap } from "lucide-react";
+import { ArrowRight, BarChart3, CheckCircle2, Send, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -7,6 +7,7 @@ import Footer from "@/components/blocks/footer";
 import { constructMetadata } from "@/lib/metadata";
 import { JsonLd } from "@/components/blocks/json-ld";
 import { siteJsonLd, softwareAppJsonLd } from "@/lib/json-ld";
+import { PricingPlans } from "@/lib/pricing";
 
 export const metadata = constructMetadata({
   title: "Expense Management Simplified | Expenselizer",
@@ -14,6 +15,8 @@ export const metadata = constructMetadata({
 });
 
 export default function LandingPage() {
+  const formatPrice = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [siteJsonLd, softwareAppJsonLd] }} />
@@ -64,40 +67,11 @@ export default function LandingPage() {
             </div>
 
             {/* Mockup / Visual Anchor */}
-            <div className="mt-16 relative w-full max-w-5xl aspect-[16/9] rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/5 backdrop-blur-sm animate-fade-in-up delay-500 group">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50" />
+            <div className="mt-16 relative w-full max-w-5xl aspect-video rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/5 backdrop-blur-sm animate-fade-in-up delay-500 group">
+              <div className="absolute inset-0 bg-linear-to-br from-white/10 to-transparent opacity-50" />
               <video src="/Expenselizer.mp4" autoPlay loop muted controls className="w-full h-full object-contain shadow-2xl">
                 <track kind="captions" />
               </video>
-              {/* Abstract representation of the dashboard */}{" "}
-              {/* <div className="absolute inset-4 rounded-xl border border-white/10 bg-background/40 backdrop-blur-md overflow-hidden flex flex-col">
-                <div className="h-12 border-b border-white/10 flex items-center px-4 space-x-2">
-                  <div className="h-3 w-3 rounded-full bg-red-400/80" />
-                  <div className="h-3 w-3 rounded-full bg-yellow-400/80" />
-                  <div className="h-3 w-3 rounded-full bg-green-400/80" />
-                </div>
-                <div className="flex-1 p-6 grid grid-cols-3 gap-6">
-                  <div className="col-span-2 space-y-4">
-                    <div className="h-32 rounded-lg bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-white/10" />
-                    <div className="h-48 rounded-lg bg-white/5 border border-white/10" />
-                  </div>
-                  <div className="col-span-1 space-y-4">
-                    <div className="h-20 rounded-lg bg-emerald-500/10 border border-white/10" />
-                    <div className="h-full rounded-lg bg-white/5 border border-white/10" />
-                  </div>
-                </div>
-
-                <div className="absolute bottom-8 right-8 bg-white dark:bg-zinc-900 p-4 rounded-2xl rounded-tr-sm shadow-xl border border-white/10 flex items-center gap-3 animate-bounce-slow">
-                  <div className="bg-blue-500 h-10 w-10 rounded-full flex items-center justify-center text-white">
-                    <Wallet className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">Just now</div>
-                    <div className="font-medium text-sm">Spent $12.50 on Coffee</div>
-                  </div>
-                </div>
-              </div>
-     */}
             </div>
           </section>
 
@@ -105,7 +79,7 @@ export default function LandingPage() {
           <section id="features" className="py-24 px-6 relative z-10">
             <div className="container mx-auto">
               <div className="text-center mb-16 space-y-4">
-                <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/50">
+                <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-linear-to-b from-foreground to-foreground/50">
                   Crafted for Momentum
                 </h2>
                 <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -139,7 +113,7 @@ export default function LandingPage() {
                     className="group relative p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors duration-500 overflow-hidden">
                     <div
                       className={cn(
-                        "absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500",
+                        "absolute inset-0 bg-linear-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500",
                         feature.gradient,
                       )}
                     />
@@ -157,7 +131,7 @@ export default function LandingPage() {
           {/* TRUST / PRICING - "Trust & Desire" */}
           <section id="pricing" className="py-24 px-6 relative overflow-hidden">
             {/* Background Mesh */}
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-linear-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
 
             <div className="container mx-auto max-w-5xl">
               <div className="grid md:grid-cols-2 gap-12 items-center">
@@ -209,6 +183,60 @@ export default function LandingPage() {
                     <p className="mt-4 text-xs text-center text-muted-foreground">Cancel anytime.</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="mt-16 grid gap-6 md:grid-cols-2">
+                {PricingPlans.map((plan) => (
+                  <div
+                    key={plan.id}
+                    className={cn("relative rounded-3xl border bg-background/70 p-6 shadow-sm backdrop-blur-sm grid", {
+                      "border-primary/40 shadow-primary/10": plan.isPopular,
+                      "border-white/10": !plan.isPopular,
+                    })}>
+                    {plan.isPopular ? (
+                      <div className="absolute -top-3 right-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow">
+                        Most Popular
+                      </div>
+                    ) : null}
+
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="text-xl font-semibold">{plan.name}</h3>
+                        <p className="text-sm text-muted-foreground">7-day free trial</p>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-3xl font-bold">{formatPrice(plan.prices.month.amount)}</div>
+                        <div className="text-xs text-muted-foreground">per month</div>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 space-y-3">
+                      {plan.features.map((feature) => (
+                        <div key={feature.id} className="flex items-start gap-3">
+                          <div
+                            className={cn("mt-0.5 flex h-6 w-6 items-center justify-center rounded-full", {
+                              "bg-green-500/15 text-green-500": !!feature.value,
+                              "bg-muted text-muted-foreground": !feature.value,
+                            })}>
+                            {feature.value ? <CheckCircle2 className="h-4 w-4" /> : <X className="h-4 w-4" />}
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium">{feature.name}</p>
+                            <p className="text-xs text-muted-foreground">{feature.description}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-6 flex flex-col gap-2">
+                      <Link href="/signup">
+                        <Button className="w-full" variant={plan.isPopular ? "default" : "outline"}>
+                          Start free trial
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
