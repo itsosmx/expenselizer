@@ -1,6 +1,6 @@
+import { resendClient } from '@/lib/email'
 import { Elysia, t } from 'elysia'
 import { rateLimit } from 'elysia-rate-limit'
-import { Resend } from 'resend'
 
 const escapeHtml = (value: string) =>
   value
@@ -22,7 +22,6 @@ export const ContactRoutes = new Elysia({ prefix: '/contact' })
         return ctx.status(500, { message: 'Email service is not configured.' })
       }
 
-      const resend = new Resend(RESEND_API_KEY)
 
       // IMPORTANT: Resend requires `from` to be a sender on a verified domain.
       // Do NOT set `from` to the user's email; use `replyTo` instead.
@@ -37,7 +36,7 @@ export const ContactRoutes = new Elysia({ prefix: '/contact' })
       const text = `${message}\n\nFrom: ${name} (${email})`
       const html = `<p>${safeMessage.replaceAll('\n', '<br/>')}</p><br/><p>From: ${safeName} (${safeEmail})</p>`
 
-      const { error } = await resend.emails.send({
+      const { error } = await resendClient.emails.send({
         from,
         to,
         replyTo: email,

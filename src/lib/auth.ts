@@ -10,6 +10,7 @@ import { dodoPaymentsClient } from "./dodopayments";
 import { nextCookies } from "better-auth/next-js";
 import crypto from "node:crypto";
 import { initBaseCategoriesForUser } from "@/controllers/expenses.controller";
+import { sendTemplateEmail } from "./email";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -49,7 +50,12 @@ export const auth = betterAuth({
           }
         },
         after: async (user, context) => {
-          await initBaseCategoriesForUser(user.id);
+          try {
+            await initBaseCategoriesForUser(user.id);
+            await sendTemplateEmail(user.email, "welcome-email")
+          } catch (error) {
+            console.error("Error in user creation hook:", error);
+          }
         }
       }
     }
