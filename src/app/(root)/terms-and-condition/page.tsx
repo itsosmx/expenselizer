@@ -121,7 +121,7 @@ export default function TermsAndConditionPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold">9. Contact Us</h2>
           <p className="leading-relaxed text-muted-foreground">
-            If you have any questions about these Terms, please contact us at support@expenselizer.com.
+            If you have any questions about these Terms, please contact us at support@notifications.expenselizer.com.
           </p>
         </section>
       </div>

@@ -138,8 +138,8 @@ export default function ContactPage() {
                     <div className="space-y-1">
                       <h3 className="font-semibold text-lg">Email Support</h3>
                       <p className="text-muted-foreground text-sm">For general inquiries, account issues, and billing questions.</p>
-                      <Link href="mailto:support@expenselizer.com" className="text-primary hover:underline font-medium inline-block mt-2">
-                        support@expenselizer.com
+                      <Link href="mailto:support@notifications.expenselizer.com" className="text-primary hover:underline font-medium inline-block mt-2">
+                        support@notifications.expenselizer.com
                       </Link>
                     </div>
                   </div>

@@ -150,7 +150,7 @@ export default function PrivacyPolicyPage() {
             If you have questions or comments about this Privacy Policy, please contact us at:
           </p>
           <div className="mt-2 text-muted-foreground">
-            <p>Email: support@expenselizer.com</p>
+            <p>Email: support@notifications.expenselizer.com</p>
           </div>
         </section>
       </div>
