@@ -37,6 +37,12 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
       const { productId } = body;
       let customer_id = user.paymentCustomerId;
 
+      const isCustomerExist = await dodoPaymentsClient.customers.retrieve(customer_id || "");
+      
+      if (customer_id && !isCustomerExist) {
+        customer_id = null;
+      }
+
       if (!customer_id) {
         let customer;
         const customers = await dodoPaymentsClient.customers.list({
