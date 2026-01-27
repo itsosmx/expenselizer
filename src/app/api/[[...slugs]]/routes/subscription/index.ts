@@ -37,8 +37,8 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
       const { productId } = body;
       let customer_id = user.paymentCustomerId;
 
+      // this is only for safety because i changed the business account on the dodo payments.
       const isCustomerExist = await dodoPaymentsClient.customers.retrieve(customer_id || "");
-      
       if (customer_id && !isCustomerExist) {
         customer_id = null;
       }
