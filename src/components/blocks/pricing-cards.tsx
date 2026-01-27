@@ -19,7 +19,13 @@ export default function PricingCards() {
   const { data: session } = useSession();
   const { mutateAsync: changeSubscriptionPlan, isPending: isPendingChangePlan } = useChangeSubscriptionPlan();
   const { data: currentSubscription, isPending: isPendingSubscription } = useCurrentSubscription();
-  const { data: exchangeRates, isLoading: isLoadingExchangeRates } = useBillingExchangeRatesQuery();
+  const { data: exchangeRates } = useBillingExchangeRatesQuery();
+
+  const formatPrice = (amount: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: exchangeRates?.localCurrency || "USD" }).format(
+      exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount,
+    );
+
   const queryClient = useQueryClient();
 
   async function handleCheckout(planId: string) {
@@ -122,12 +128,12 @@ export default function PricingCards() {
               <div className="mt-4">
                 <div className="flex items-baseline justify-center gap-1">
                   <span className="text-5xl font-bold tracking-tight">
-                    ${billingCycle === "month" ? plan.prices.month.amount : (plan.prices.year.amount / 12).toFixed(1)}
+                    {billingCycle === "month" ? formatPrice(plan.prices.month.amount) : formatPrice(plan.prices.year.amount / 12)}
                   </span>
                   <span className="text-muted-foreground">/monthly</span>
                 </div>
                 {billingCycle === "year" && plan.prices.year.amount > 0 && (
-                  <p className="mt-2 text-sm text-muted-foreground">${plan.prices.year.amount.toFixed(1)}/month billed annually</p>
+                  <p className="mt-2 text-sm text-muted-foreground">{formatPrice(plan.prices.year.amount)}/month billed annually</p>
                 )}
               </div>
             </CardHeader>
@@ -139,7 +145,7 @@ export default function PricingCards() {
                     <span
                       className={cn(
                         "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
-                        feature.value ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+                        feature.value ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
                       )}>
                       {feature.value ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                     </span>

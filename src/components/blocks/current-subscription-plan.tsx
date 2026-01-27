@@ -1,7 +1,7 @@
 "use client";
 import { PricingPlans } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { useCancelSubscription, useCurrentSubscription, useReactivateSubscription } from "@/queries/billing.query";
+import { useBillingExchangeRatesQuery, useCancelSubscription, useCurrentSubscription, useReactivateSubscription } from "@/queries/billing.query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -19,6 +19,12 @@ export default function CurrentSubscriptionPlan() {
   const { mutateAsync: cancelSubscription, isPending: isPendingCancel } = useCancelSubscription();
   const { mutateAsync: reactivateSubscription, isPending: isPendingReactivate } = useReactivateSubscription();
   const queryClient = useQueryClient();
+  const { data: exchangeRates } = useBillingExchangeRatesQuery();
+
+  const formatPrice = (amount: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: exchangeRates?.localCurrency || "USD" }).format(
+      exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount,
+    );
 
   const subscription = data?.data ?? null;
 
@@ -26,7 +32,8 @@ export default function CurrentSubscriptionPlan() {
     if (!subscription) return null;
 
     const plan = PricingPlans.find(
-      (pricingPlan) => pricingPlan.prices.month.productId === subscription.product_id || pricingPlan.prices.year.productId === subscription.product_id
+      (pricingPlan) =>
+        pricingPlan.prices.month.productId === subscription.product_id || pricingPlan.prices.year.productId === subscription.product_id,
     );
 
     if (!plan) return null;
@@ -40,7 +47,7 @@ export default function CurrentSubscriptionPlan() {
     };
   }, [subscription]);
 
-  const priceDisplay = formatCurrency(planMeta?.priceAmount ?? subscription?.recurring_pre_tax_amount ?? 0, subscription?.currency);
+  const priceDisplay = formatPrice(planMeta?.priceAmount ?? (subscription?.recurring_pre_tax_amount || 0 / 100) ?? 0);
   const cadenceLabel = planMeta?.cadence === "year" ? "year" : "month";
   const nextBilling = formatDateSafe(subscription?.next_billing_date);
   const startedAt = formatDateSafe(subscription?.created_at);
@@ -137,7 +144,7 @@ export default function CurrentSubscriptionPlan() {
                 key={feature.id}
                 className={cn(
                   "flex items-center gap-2 rounded-full border px-3 py-1 text-xs",
-                  feature.value ? "border-primary/30 bg-primary/5 text-primary" : "text-muted-foreground"
+                  feature.value ? "border-primary/30 bg-primary/5 text-primary" : "text-muted-foreground",
                 )}>
                 <Check className="h-3.5 w-3.5" />
                 <span>{feature.name}</span>
@@ -151,8 +158,8 @@ export default function CurrentSubscriptionPlan() {
                 ? `Your plan remains active until ${nextBilling}.`
                 : "Cancellation scheduled at the end of the current period."
               : nextBilling
-              ? `Renews automatically on ${nextBilling}.`
-              : "Next billing date is not available."}
+                ? `Renews automatically on ${nextBilling}.`
+                : "Next billing date is not available."}
           </p>
         </div>
 
@@ -185,20 +192,6 @@ export default function CurrentSubscriptionPlan() {
       </div>
     </div>
   );
-}
-
-function formatCurrency(amount: number, currency?: string) {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currency || "USD",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount || 0);
-  } catch (error) {
-    console.error("Error formatting currency:", error);
-    return `$${(amount || 0).toFixed(2)}`;
-  }
 }
 
 function formatDateSafe(dateInput?: string | null) {
