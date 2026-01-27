@@ -11,7 +11,7 @@ const escapeHtml = (value: string) =>
     .replaceAll("'", '&#39;')
 
 export const ContactRoutes = new Elysia({ prefix: '/contact' })
-  .use(rateLimit({ duration: 1000 * 60, max: 5 }))
+  // .use(rateLimit({ duration: 1000 * 60, max: 5 }))
   .post("/", async (ctx) => {
     try {
       const { name, email, subject, message } = ctx.body;

@@ -11,7 +11,7 @@ import { ContactRoutes } from './routes/contact';
 const app = new Elysia({ prefix: '/api/v1' })
     .use(WebhookRoutes)
     .mount(auth.handler)
-    .use(rateLimit({ duration: 1000 * 60, max: 200 })) // 60 requests per minute
+    // .use(rateLimit({ duration: 1000 * 60, max: 200 })) // 60 requests per minute
     .use(ExpensesRoutes)
     .use(UserRoutes)
     .use(SubscriptionRoutes)
