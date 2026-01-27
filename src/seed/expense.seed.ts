@@ -129,4 +129,4 @@ export async function main(userId: string, count: number = 100) {
 //   });
 // }
 
-main("696ba7b0e07cedc05c4de7f5", 1000);
+main("6973e23b3915c9bcb670657a", 1000);

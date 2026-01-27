@@ -188,7 +188,7 @@ export default function DashboardPage() {
                       color: "var(--chart-1)",
                     },
                   }}
-                  className="h-64 w-full">
+                  className="md:h-100 w-full grid grid-cols-1">
                   <AreaChart data={dailySpending}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="date" tickFormatter={(value) => format(new Date(value), "MMM d")} className="text-xs" />
@@ -215,7 +215,7 @@ export default function DashboardPage() {
                       label: "Amount",
                     },
                   }}
-                  className="h-64 w-full">
+                  className="md:h-100 w-full grid grid-cols-1">
                   <PieChart>
                     <Pie
                       data={topCategories}
@@ -252,7 +252,7 @@ export default function DashboardPage() {
                   {recentTransactions.map((transaction) => (
                     <div key={transaction.id} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
                       <div className="flex-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-medium">{transaction.description || "No description"}</p>
                           <Badge variant="outline" className="text-xs">
                             {transaction.category}
