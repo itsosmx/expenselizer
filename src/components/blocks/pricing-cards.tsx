@@ -5,7 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card
 import { Button } from "../ui/button";
 import { toast } from "sonner";
 import { useSession } from "@/lib/auth-client";
-import { useChangeSubscriptionPlan, useCreateCheckoutSession, useCurrentSubscription } from "@/queries/billing.query";
+import { useBillingExchangeRatesQuery, useChangeSubscriptionPlan, useCreateCheckoutSession, useCurrentSubscription } from "@/queries/billing.query";
 import { Check, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
@@ -19,6 +19,7 @@ export default function PricingCards() {
   const { data: session } = useSession();
   const { mutateAsync: changeSubscriptionPlan, isPending: isPendingChangePlan } = useChangeSubscriptionPlan();
   const { data: currentSubscription, isPending: isPendingSubscription } = useCurrentSubscription();
+  const { data: exchangeRates, isLoading: isLoadingExchangeRates } = useBillingExchangeRatesQuery();
   const queryClient = useQueryClient();
 
   async function handleCheckout(planId: string) {
