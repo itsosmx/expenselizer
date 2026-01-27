@@ -1,4 +1,4 @@
-import { Elysia, t } from 'elysia';
+import { Elysia, status, t } from 'elysia';
 import { auth } from '@/lib/auth';
 import { dodoPaymentsClient } from '@/lib/dodopayments';
 import { prisma } from '@/lib/prisma';
@@ -38,8 +38,11 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
       let customer_id = user.paymentCustomerId;
 
       // this is only for safety because i changed the business account on the dodo payments.
-      const isCustomerExist = await dodoPaymentsClient.customers.retrieve(customer_id || "");
-      if (customer_id && !isCustomerExist) {
+      const isCustomerExist = await dodoPaymentsClient.customers.list({
+        email: user.email
+      });
+
+      if (customer_id && !isCustomerExist.items.length) {
         customer_id = null;
       }
 
@@ -71,7 +74,7 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
 
     } catch (error) {
       console.error("Error creating checkout session:", error);
-      return { url: null };
+      return status(500, "Error creating checkout session.");
     }
   }, {
     auth: true,
