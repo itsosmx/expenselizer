@@ -30,7 +30,7 @@ export default function LandingPage() {
 
         <main className="flex-1">
           {/* HERO SECTION */}
-          <section className="relative flex flex-col items-center justify-center px-6 py-24 md:py-32 lg:py-40 text-center space-y-8 min-h-[90vh]">
+          <section className="relative flex flex-col items-center justify-center px-6 py-24 md:py-32 lg:py-40 text-center space-y-8">
             {/* Ambient Hero Glow */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-primary/10 to-secondary/10 rounded-full blur-[120px] -z-10" />
 
@@ -41,7 +41,7 @@ export default function LandingPage() {
 
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl leading-[1.1] animate-fade-in-up delay-100">
               Your Financial Life, <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">
                 Seamlessly Orchestrated
               </span>
             </h1>
