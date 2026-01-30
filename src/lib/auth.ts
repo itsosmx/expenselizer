@@ -71,7 +71,8 @@ export const auth = betterAuth({
       paymentStatus: { type: "string", required: false },
       paymentId: { type: "string", required: false },
       paymentCustomerId: { type: "string", required: false },
-      paymentProductId: { type: "string", required: false }
+      paymentProductId: { type: "string", required: false },
+      currency: { type: "string", required: false }
     }
   },
   plugins: [

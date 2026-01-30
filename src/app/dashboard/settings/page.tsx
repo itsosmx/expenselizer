@@ -25,7 +25,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { CURRENCIES } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
 import { authClient, useSession } from "@/lib/auth-client";
-import { useDeleteAccount, useDeleteConnection, useUserConnections } from "@/queries/user.query";
+import { useDeleteAccount, useDeleteConnection, useUpdateUserProfile, useUserConnections } from "@/queries/user.query";
 
 const profileSchema = z.object({
   name: z.string().min(1, { message: "Name is required" }).max(100, { message: "Name is too long" }),
@@ -40,10 +40,10 @@ export default function SettingsPage() {
   const [tokenCopied, setTokenCopied] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
-  const [isUpdating, setIsUpdating] = useState(false);
   const [removingConnectionId, setRemovingConnectionId] = useState<string | null>(null);
   const { data: session, isPending: isPendingSession, refetch } = useSession();
   const { data: connections, isPending: connectionsPending } = useUserConnections();
+  const { mutateAsync: updateUserProfile, isPending: isUpdating } = useUpdateUserProfile();
   const hasConnections = !!connections?.length;
 
   const form = useForm<ProfileValues>({
@@ -53,47 +53,22 @@ export default function SettingsPage() {
       currency: session?.user?.currency || "USD",
     },
   });
-
-  React.useEffect(() => {
-    if (session?.user) {
-      form.reset({
-        name: session.user.name || "",
-        currency: session.user.currency || "USD",
-      });
-    }
-  }, [session, form]);
-
+  
   async function onSubmit(data: ProfileValues) {
-    const updates: { name?: string; currency?: string } = {};
-
-    if (data.name !== session?.user?.name) {
-      updates.name = data.name;
-    }
-
-    if (data.currency !== session?.user?.currency) {
-      updates.currency = data.currency;
-    }
-
-    if (Object.keys(updates).length === 0) {
-      toast.info("No changes to save");
-      return;
-    }
-
-    setIsUpdating(true);
-    toast.promise(
-      authClient.updateUser(updates).then(() => {
+    toast.promise(updateUserProfile(data), {
+      loading: "Updating profile...",
+      success: (data) => {
         refetch();
-        setIsUpdating(false);
-      }),
-      {
-        loading: "Updating profile...",
-        success: "Profile updated successfully!",
-        error: () => {
-          setIsUpdating(false);
-          return "Failed to update profile";
-        },
-      }
-    );
+        form.reset({
+          name: data.name,
+          currency: data.currency || "USD",
+        });
+        return "Profile updated successfully!";
+      },
+      error: () => {
+        return "Failed to update profile";
+      },
+    });
   }
 
   const handleCopyToken = async () => {

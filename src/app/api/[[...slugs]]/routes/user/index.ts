@@ -1,4 +1,5 @@
 import { auth } from '@/lib/auth';
+import { dodoPaymentsClient } from '@/lib/dodopayments';
 import { prisma } from '@/lib/prisma';
 import { Elysia, t } from 'elysia';
 
@@ -87,17 +88,18 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
   }, {
     auth: true
   })
-
   .patch("/profile", async (context) => {
     try {
       const userId = context.userId;
       const { name, currency } = context.body;
 
+      console.log("Updating user profile with:", { name, currency });
+
       const updatedUser = await prisma.user.update({
         where: { id: userId },
         data: {
-          ...(name && { name }),
-          ...(currency && { currency })
+          name,
+          currency
         },
         select: {
           id: true,
@@ -125,8 +127,23 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
   .delete("/account", async (context) => {
     try {
       const userId = context.userId;
-
+      const paymentCustomerId = context.user.paymentCustomerId;
       // Delete user and all related data (cascading deletes via Prisma schema)
+      
+      if (paymentCustomerId) {
+        const subscriptions = await dodoPaymentsClient.subscriptions.list({
+          customer_id: paymentCustomerId
+        });
+        if (subscriptions.items.length) {
+          for (const subscription of subscriptions.items) {
+            await dodoPaymentsClient.subscriptions.update(subscription.subscription_id, {
+              status: "cancelled",
+              cancel_at_next_billing_date: true,
+            });
+          }
+        }
+      }
+
       await prisma.user.delete({
         where: { id: userId }
       });

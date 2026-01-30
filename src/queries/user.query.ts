@@ -75,3 +75,15 @@ export function useDeleteConnection() {
     },
   });
 }
+
+export function useUpdateUserProfile() {
+  return useMutation({
+    mutationFn: async (payload: IUpdateProfilePayload): Promise<IUserProfile> => {
+      const response = await fetcher('/api/v1/user/profile', {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      return response as IUserProfile;
+    }
+  });
+}
