@@ -26,6 +26,7 @@ import { CURRENCIES } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
 import { authClient, useSession } from "@/lib/auth-client";
 import { useDeleteAccount, useDeleteConnection, useUpdateUserProfile, useUserConnections } from "@/queries/user.query";
+import PageHeader from "@/components/blocks/page-header";
 
 const profileSchema = z.object({
   name: z.string().min(1, { message: "Name is required" }).max(100, { message: "Name is too long" }),
@@ -53,7 +54,7 @@ export default function SettingsPage() {
       currency: session?.user?.currency || "USD",
     },
   });
-  
+
   async function onSubmit(data: ProfileValues) {
     toast.promise(updateUserProfile(data), {
       loading: "Updating profile...",
@@ -120,11 +121,7 @@ export default function SettingsPage() {
   return (
     <div className="container  mx-auto p-4 md:p-8 space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-2">Manage your account settings and preferences</p>
-      </div>
-
+      <PageHeader title="Settings" description="Manage your profile and account settings." />
       {/* Profile Settings Section */}
       <section className="space-y-6">
         <div>
