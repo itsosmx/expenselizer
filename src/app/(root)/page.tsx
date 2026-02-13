@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, CheckCircle2, Send, X, Zap } from "lucide-react";
+import { ArrowRight, BarChart3, Send, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import Footer from "@/components/blocks/footer";
 import { constructMetadata } from "@/lib/metadata";
 import { JsonLd } from "@/components/blocks/json-ld";
 import { siteJsonLd, softwareAppJsonLd } from "@/lib/json-ld";
-import { PricingPlans } from "@/lib/pricing";
 import PricingCardsPublic from "@/components/blocks/pricing-cards-public";
 
 export const metadata = constructMetadata({
@@ -16,7 +14,6 @@ export const metadata = constructMetadata({
 });
 
 export default function LandingPage() {
-
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [siteJsonLd, softwareAppJsonLd] }} />
@@ -41,9 +38,7 @@ export default function LandingPage() {
 
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl leading-[1.1] animate-fade-in-up delay-100">
               Your Financial Life, <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">
-                Seamlessly Orchestrated
-              </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">Seamlessly Orchestrated</span>
             </h1>
 
             <p className="max-w-2xl text-lg md:text-xl text-muted-foreground leading-relaxed animate-fade-in-up delay-200">
@@ -69,7 +64,15 @@ export default function LandingPage() {
             {/* Mockup / Visual Anchor */}
             <div className="mt-16 relative w-full max-w-5xl aspect-video rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/5 backdrop-blur-sm animate-fade-in-up delay-500 group">
               <div className="absolute inset-0 bg-linear-to-br from-white/10 to-transparent opacity-50" />
-              <video src="/Expenselizer.mp4" autoPlay loop muted controls className="w-full h-full object-contain shadow-2xl">
+              <video
+                src="/ExpenselizerIntro.mp4"
+                autoPlay
+                loop
+                muted
+                className="w-full h-full object-contain shadow-2xl"
+                style={{
+                  mixBlendMode: "screen",
+                }}>
                 <track kind="captions" />
               </video>
             </div>
