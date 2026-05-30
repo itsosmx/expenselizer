@@ -40,7 +40,7 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async (user, context) => {
+        before: async (user) => {
           const token = crypto.randomBytes(16).toString("hex");
           return {
             data: {
