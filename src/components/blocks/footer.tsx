@@ -1,30 +1,33 @@
+"use client";
 import Link from "next/link";
 import React from "react";
+import { useTranslations } from "next-intl";
+import { WalletIcon } from "lucide-react";
 
 export default function Footer() {
+  const t = useTranslations("footer");
+
   return (
     <footer className="py-12 border-t border-white/10 relative z-10">
       <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="flex items-center gap-2 font-semibold">
-          <div className="bg-gradient-to-tr from-primary to-secondary h-8 w-8 rounded-lg flex items-center justify-center">
-            <span className="text-white text-lg font-bold">E</span>
-          </div>
+          <WalletIcon className="h-6 w-6 text-primary" />
           <span>Expenselizer</span>
         </div>
 
         <div className="flex gap-8 text-sm text-muted-foreground">
           <Link href="/privacy-policy" className="hover:text-foreground transition-colors">
-            Privacy
+            {t("privacy")}
           </Link>
           <Link href="/terms-and-condition" className="hover:text-foreground transition-colors">
-            Terms
+            {t("terms")}
           </Link>
           <Link href="/contact" className="hover:text-foreground transition-colors">
-            Contact
+            {t("contact")}
           </Link>
         </div>
 
-        <div className="text-xs text-muted-foreground">© {new Date().getFullYear()} Expenselizer. All rights reserved.</div>
+        <div className="text-xs text-muted-foreground">{t("copyright", { year: new Date().getFullYear() })}</div>
       </div>
     </footer>
   );

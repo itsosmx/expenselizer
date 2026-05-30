@@ -169,6 +169,21 @@ declare const messages: {
         "description": ""
       }
     }
+  },
+  "header": {
+    "nav": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "faq": "FAQ"
+    },
+    "signIn": "Sign in",
+    "getStarted": "Get Started"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact",
+    "copyright": "© {year} Expenselizer. All rights reserved."
   }
 };
 export default messages;

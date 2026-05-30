@@ -6,17 +6,19 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import UserButton from "./user-button";
+import { useTranslations } from "next-intl";
 
 const navLinks = [
-  { href: "#features", label: "Features" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
+  { href: "#features", key: "features" as const },
+  { href: "#pricing", key: "pricing" as const },
+  { href: "#faq", key: "faq" as const },
 ];
 
 export default function Header() {
   const { data: session } = useSession();
   const user = session?.user;
   const pathname = usePathname();
+  const t = useTranslations("header");
 
   const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/");
 
@@ -39,7 +41,7 @@ export default function Header() {
               className={cn("px-3 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground", {
                 "bg-accent text-accent-foreground": isActive(link.href),
               })}>
-              {link.label}
+              {t(`nav.${link.key}`)}
             </Link>
           ))}
         </nav>
@@ -52,10 +54,10 @@ export default function Header() {
             <>
               {/* Unauthenticated state */}
               <Button variant="ghost" asChild className="hidden sm:inline-flex">
-                <Link href="/signin">Sign in</Link>
+                <Link href="/signin">{t("signIn")}</Link>
               </Button>
               <Button asChild>
-                <Link href="/signup">Get Started</Link>
+                <Link href="/signup">{t("getStarted")}</Link>
               </Button>
             </>
           )}
