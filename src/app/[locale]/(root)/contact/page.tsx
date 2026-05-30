@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Loader2, Mail, MessageSquare, Send } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,19 +18,20 @@ import { getContactPageJsonLd } from "@/lib/json-ld";
 import { useContactMutation } from "@/queries/contact.query";
 import { useParams } from "next/navigation";
 
-const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email address"),
-  subject: z.string().min(5, "Subject must be at least 5 characters"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
-
-type ContactFormValues = z.infer<typeof contactSchema>;
-
 export default function ContactPage() {
+  const t = useTranslations("contact");
   const { mutateAsync, isPending } = useContactMutation();
   const params = useParams();
   const locale = (params?.locale as string) || "en";
+
+  const contactSchema = z.object({
+    name: z.string().min(2, t("form.validation.nameMin")),
+    email: z.string().email(t("form.validation.emailInvalid")),
+    subject: z.string().min(5, t("form.validation.subjectMin")),
+    message: z.string().min(10, t("form.validation.messageMin")),
+  });
+
+  type ContactFormValues = z.infer<typeof contactSchema>;
 
   const {
     register,
@@ -44,15 +45,16 @@ export default function ContactPage() {
   const onSubmit = async (data: ContactFormValues) => {
     try {
       toast.promise(mutateAsync(data), {
-        loading: "Sending message...",
+        loading: t("toast.sending"),
         success: () => {
           reset();
-          return "Message sent successfully!";
+          return t("toast.success");
         },
-        error: "Failed to send message. Please try again later.",
+        error: t("toast.error"),
       });
     } catch (error) {
-      toast.error("Failed to send message. Please try again later.");
+      toast.error(t("toast.error"));
+      // eslint-disable-next-line no-console
       console.error("Contact form submission error:", error);
     }
   };
@@ -69,9 +71,9 @@ export default function ContactPage() {
 
         <div className="max-w-5xl mx-auto space-y-12">
           <div className="text-center space-y-4">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Get in Touch</h1>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{t("title")}</h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Have questions about Expenselizer? We&apos;re here to help you manage your financial journey.
+              {t("subtitle")}
             </p>
           </div>
 
@@ -79,34 +81,34 @@ export default function ContactPage() {
             {/* Contact Form */}
             <Card className="border-white/10 bg-background/60 backdrop-blur-sm h-fit">
               <CardHeader>
-                <CardTitle>Send us a message</CardTitle>
-                <CardDescription>We typically respond within 24 hours.</CardDescription>
+                <CardTitle>{t("form.title")}</CardTitle>
+                <CardDescription>{t("form.description")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
-                    <Input id="name" placeholder="Your name" {...register("name")} disabled={isPending} />
+                    <Label htmlFor="name">{t("form.name")}</Label>
+                    <Input id="name" placeholder={t("form.namePlaceholder")} {...register("name")} disabled={isPending} />
                     {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" placeholder="you@example.com" {...register("email")} disabled={isPending} />
+                    <Label htmlFor="email">{t("form.email")}</Label>
+                    <Input id="email" type="email" placeholder={t("form.emailPlaceholder")} {...register("email")} disabled={isPending} />
                     {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="subject">Subject</Label>
-                    <Input id="subject" placeholder="How can we help?" {...register("subject")} disabled={isPending} />
+                    <Label htmlFor="subject">{t("form.subject")}</Label>
+                    <Input id="subject" placeholder={t("form.subjectPlaceholder")} {...register("subject")} disabled={isPending} />
                     {errors.subject && <p className="text-xs text-destructive">{errors.subject.message}</p>}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="message">Message</Label>
+                    <Label htmlFor="message">{t("form.message")}</Label>
                     <Textarea
                       id="message"
-                      placeholder="Tell us more about your inquiry..."
+                      placeholder={t("form.messagePlaceholder")}
                       className="min-h-[120px] resize-none"
                       {...register("message")}
                       disabled={isPending}
@@ -118,10 +120,10 @@ export default function ContactPage() {
                     {isPending ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Sending...
+                        {t("form.sending")}
                       </>
                     ) : (
-                      "Send Message"
+                      t("form.send")
                     )}
                   </Button>
                 </form>
@@ -131,8 +133,8 @@ export default function ContactPage() {
             <div className="space-y-6">
               <Card className="border-white/10 bg-white/5 backdrop-blur-sm">
                 <CardHeader>
-                  <CardTitle className="text-2xl">Support Channels</CardTitle>
-                  <CardDescription>Choose the best way to reach us.</CardDescription>
+                  <CardTitle className="text-2xl">{t("support.title")}</CardTitle>
+                  <CardDescription>{t("support.description")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="flex items-start space-x-4">
@@ -140,8 +142,8 @@ export default function ContactPage() {
                       <Mail className="h-6 w-6" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="font-semibold text-lg">Email Support</h3>
-                      <p className="text-muted-foreground text-sm">For general inquiries, account issues, and billing questions.</p>
+                      <h3 className="font-semibold text-lg">{t("support.emailTitle")}</h3>
+                      <p className="text-muted-foreground text-sm">{t("support.emailDescription")}</p>
                       <Link href="mailto:support@notifications.expenselizer.com" className="text-primary hover:underline font-medium inline-block mt-2">
                         support@notifications.expenselizer.com
                       </Link>

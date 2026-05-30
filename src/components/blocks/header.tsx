@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import UserButton from "./user-button";
+import LocaleSwitcher from "./locale-switcher";
 import { useTranslations } from "next-intl";
 
 const navLinks = [
@@ -48,6 +49,7 @@ export default function Header() {
 
         {/* Right side - Auth buttons or User menu */}
         <div className="flex items-center gap-2">
+          <LocaleSwitcher variant="compact" />
           {user ? (
             <UserButton side="bottom" extended />
           ) : (

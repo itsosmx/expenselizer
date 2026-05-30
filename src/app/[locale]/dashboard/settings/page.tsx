@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { authClient, useSession } from "@/lib/auth-client";
 import { useDeleteAccount, useDeleteConnection, useUpdateUserProfile, useUserConnections } from "@/queries/user.query";
 import PageHeader from "@/components/blocks/page-header";
+import LocaleSwitcher from "@/components/blocks/locale-switcher";
 
 const profileSchema = z.object({
   name: z.string().min(1, { message: "Name is required" }).max(100, { message: "Name is too long" }),
@@ -199,6 +200,8 @@ export default function SettingsPage() {
             </div>
           </FieldGroup>
         </form>
+
+        <LocaleSwitcher variant="select" />
       </section>
 
       {/* Connection Token Section */}

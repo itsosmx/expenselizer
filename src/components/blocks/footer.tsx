@@ -3,6 +3,7 @@ import Link from "next/link";
 import React from "react";
 import { useTranslations } from "next-intl";
 import { WalletIcon } from "lucide-react";
+import LocaleSwitcher from "./locale-switcher";
 
 export default function Footer() {
   const t = useTranslations("footer");
@@ -27,7 +28,10 @@ export default function Footer() {
           </Link>
         </div>
 
-        <div className="text-xs text-muted-foreground">{t("copyright", { year: new Date().getFullYear() })}</div>
+        <div className="flex items-center gap-4">
+          <LocaleSwitcher variant="compact" />
+          <div className="text-xs text-muted-foreground">{t("copyright", { year: new Date().getFullYear() })}</div>
+        </div>
       </div>
     </footer>
   );

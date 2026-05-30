@@ -16,6 +16,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import LocaleSwitcher from "./locale-switcher";
 
 export default function UserButton({ extended, side }: { extended?: boolean; side?: "left" | "right" | "top" | "bottom" }) {
   const { data: session, isPending } = useSession();
@@ -110,6 +111,8 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
             Billing
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <LocaleSwitcher variant="submenu" />
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
           <LogOut className="mr-2 h-4 w-4" />
