@@ -67,7 +67,7 @@ export default function PricingCards() {
   }
 
   function ActionButton({ plan }: { plan: (typeof PricingPlans)[number] }) {
-    const isSubscribedToPlan = currentSubscription?.data?.product_id === plan.prices[billingCycle].productId;
+    const isSubscribedToPlan = currentSubscription?.data?.product_id === plan.prices[billingCycle].productId && currentSubscription?.data?.status === SubscriptionStatus.Active;
     const isSubscribed = currentSubscription?.data?.status === SubscriptionStatus.Active;
     let displayText = "Subscribe Now";
     if (isSubscribedToPlan) {
