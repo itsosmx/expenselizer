@@ -32,6 +32,50 @@
       "description": "اعرض وأدر مصاريفك ومعاملاتك وتقاريرك."
     }
   },
+  "auth": {
+    "signIn": {
+      "title": "تسجيل الدخول",
+      "description": "أدخل بريدك الإلكتروني وكلمة المرور للوصول إلى حسابك",
+      "emailLabel": "البريد الإلكتروني",
+      "emailPlaceholder": "m@example.com",
+      "passwordLabel": "كلمة المرور",
+      "passwordPlaceholder": "********",
+      "signInButton": "تسجيل الدخول",
+      "orContinueWith": "أو تابع باستخدام",
+      "continueWithGoogle": "Google",
+      "noAccount": "ليس لديك حساب؟",
+      "signUpLink": "إنشاء حساب",
+      "invalidEmail": "عنوان البريد الإلكتروني غير صالح",
+      "passwordRequired": "كلمة المرور مطلوبة"
+    },
+    "signUp": {
+      "title": "إنشاء حساب",
+      "description": "أدخل بريدك الإلكتروني أدناه لإنشاء حسابك",
+      "nameLabel": "الاسم",
+      "namePlaceholder": "محمد أحمد",
+      "emailLabel": "البريد الإلكتروني",
+      "emailPlaceholder": "m@example.com",
+      "passwordLabel": "كلمة المرور",
+      "passwordPlaceholder": "********",
+      "signUpButton": "إنشاء حساب",
+      "orContinueWith": "أو تابع باستخدام",
+      "continueWithGoogle": "Google",
+      "haveAccount": "لديك حساب بالفعل؟",
+      "signInLink": "تسجيل الدخول",
+      "nameMin": "يجب أن يكون الاسم مكوناً من حرفين على الأقل",
+      "invalidEmail": "عنوان البريد الإلكتروني غير صالح",
+      "passwordMin": "يجب أن تكون كلمة المرور مكونة من 8 أحرف على الأقل"
+    },
+    "layout": {
+      "heroTitle": "أدر مصاريفك بسهولة",
+      "heroSubtitle": "تتبع كل قرش، حدد ميزانياتك، وحقق أهدافك المالية.",
+      "feature1Title": "تكامل مع تيليجرام",
+      "feature1Description": "سجل مصاريفك مباشرة من تطبيق الدردشة المفضل لديك.",
+      "feature2Title": "تقارير مرئية",
+      "feature2Description": "افهم عادات إنفاقك من خلال رسوم بيانية جميلة.",
+      "copyright": "© {year} Expenselizer. جميع الحقوق محفوظة."
+    }
+  },
   "jsonLd": {
     "siteDescription": "تتبع مصاريفك بسهولة مع تكامل تيليجرام.",
     "softwareAppDescription": "تطبيق ذكي لتتبع المصاريف مع بوت تيليجرام وتقارير مرئية وإدارة ميزانية.",
@@ -545,6 +589,8 @@
       "dashboard": "لوحة التحكم",
       "settings": "الإعدادات",
       "billing": "الفواتير",
+      "signIn": "تسجيل الدخول",
+      "getStarted": "ابدأ الآن",
       "signOut": "تسجيل الخروج"
     },
     "common": {

@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { signUp, signIn } from "@/lib/auth-client";
 import { CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -14,21 +13,31 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoaderCircleIcon } from "lucide-react";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { useTranslations } from "next-intl";
 
-const signUpSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters" }),
-  email: z.email({ message: "Invalid email address" }),
-  password: z.string().min(8, { message: "Password must be at least 8 characters" }),
-});
-
-type SignUpValues = z.infer<typeof signUpSchema>;
+interface ISignUpValues {
+  name: string;
+  email: string;
+  password: string;
+}
 
 export default function SignUpPage() {
+  const t = useTranslations("auth.signUp");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  const form = useForm<SignUpValues>({
+  const signUpSchema = useMemo(
+    () =>
+      z.object({
+        name: z.string().min(2, { message: t("nameMin") }),
+        email: z.email({ message: t("invalidEmail") }),
+        password: z.string().min(8, { message: t("passwordMin") }),
+      }),
+    [t]
+  );
+
+  const form = useForm<ISignUpValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
       name: "",
@@ -37,7 +46,7 @@ export default function SignUpPage() {
     },
   });
 
-  async function onSubmit(data: SignUpValues) {
+  async function onSubmit(data: ISignUpValues) {
     setIsLoading(true);
     setError(null);
     await signUp.email(
@@ -73,8 +82,8 @@ export default function SignUpPage() {
   return (
     <div className="space-y-6">
       <CardHeader>
-        <CardTitle>Create an account</CardTitle>
-        <CardDescription>Enter your email below to create your account</CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -84,8 +93,8 @@ export default function SignUpPage() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-name">Name</FieldLabel>
-                  <Input {...field} id="form-name" aria-invalid={fieldState.invalid} placeholder="John Doe" autoComplete="off" />
+                  <FieldLabel htmlFor="form-name">{t("nameLabel")}</FieldLabel>
+                  <Input {...field} id="form-name" aria-invalid={fieldState.invalid} placeholder={t("namePlaceholder")} autoComplete="off" />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -95,8 +104,8 @@ export default function SignUpPage() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-email">Email</FieldLabel>
-                  <Input {...field} id="form-email" aria-invalid={fieldState.invalid} placeholder="m@example.com" autoComplete="off" />
+                  <FieldLabel htmlFor="form-email">{t("emailLabel")}</FieldLabel>
+                  <Input {...field} id="form-email" aria-invalid={fieldState.invalid} placeholder={t("emailPlaceholder")} autoComplete="off" />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -106,8 +115,8 @@ export default function SignUpPage() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-password">Password</FieldLabel>
-                  <Input {...field} id="form-password" aria-invalid={fieldState.invalid} placeholder="********" autoComplete="off" type="password" />
+                  <FieldLabel htmlFor="form-password">{t("passwordLabel")}</FieldLabel>
+                  <Input {...field} id="form-password" aria-invalid={fieldState.invalid} placeholder={t("passwordPlaceholder")} autoComplete="off" type="password" />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -117,7 +126,7 @@ export default function SignUpPage() {
 
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <LoaderCircleIcon className="mr-2 h-4 w-4 animate-spin" />}
-              Sign Up
+              {t("signUpButton")}
             </Button>
           </FieldGroup>
         </form>
@@ -127,19 +136,19 @@ export default function SignUpPage() {
             <Separator />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="px-2 text-muted-foreground bg-muted">Or continue with</span>
+            <span className="px-2 text-muted-foreground bg-muted">{t("orContinueWith")}</span>
           </div>
         </div>
 
         <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
-          Continue with Google
+          {t("continueWithGoogle")}
         </Button>
       </CardContent>
       <CardFooter className="px-0 justify-center">
         <p className="text-sm text-muted-foreground">
-          Already have an account?{" "}
+          {t("haveAccount")}{" "}
           <Link href="/signin" className="text-primary hover:underline">
-            Sign in
+            {t("signInLink")}
           </Link>
         </p>
       </CardFooter>

@@ -32,6 +32,50 @@
       "description": "View and manage your expenses, transactions, and reports."
     }
   },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "description": "Enter your email and password to access your account",
+      "emailLabel": "Email",
+      "emailPlaceholder": "m@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "********",
+      "signInButton": "Sign In",
+      "orContinueWith": "Or continue with",
+      "continueWithGoogle": "Continue with Google",
+      "noAccount": "Don't have an account?",
+      "signUpLink": "Sign up",
+      "invalidEmail": "Invalid email address",
+      "passwordRequired": "Password is required"
+    },
+    "signUp": {
+      "title": "Create an account",
+      "description": "Enter your email below to create your account",
+      "nameLabel": "Name",
+      "namePlaceholder": "John Doe",
+      "emailLabel": "Email",
+      "emailPlaceholder": "m@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "********",
+      "signUpButton": "Sign Up",
+      "orContinueWith": "Or continue with",
+      "continueWithGoogle": "Continue with Google",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in",
+      "nameMin": "Name must be at least 2 characters",
+      "invalidEmail": "Invalid email address",
+      "passwordMin": "Password must be at least 8 characters"
+    },
+    "layout": {
+      "heroTitle": "Manage your expenses with ease",
+      "heroSubtitle": "Track every penny, set budgets, and achieve your financial goals.",
+      "feature1Title": "Telegram Integration",
+      "feature1Description": "Log expenses directly from your favorite chat app.",
+      "feature2Title": "Visual Reports",
+      "feature2Description": "Understand your spending habits with beautiful charts.",
+      "copyright": "© {year} Expenselizer. All rights reserved."
+    }
+  },
   "jsonLd": {
     "siteDescription": "Expense management simplified with Telegram integration.",
     "softwareAppDescription": "A modern expense tracker with Telegram bot integration, visual reports, and budget management.",
@@ -545,6 +589,8 @@
       "dashboard": "Dashboard",
       "settings": "Settings",
       "billing": "Billing",
+      "signIn": "Sign in",
+      "getStarted": "Get Started",
       "signOut": "Sign out"
     },
     "common": {

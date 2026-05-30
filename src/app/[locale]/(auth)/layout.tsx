@@ -3,9 +3,11 @@ import { ChartPieIcon, MessageCircleIcon, Wallet2Icon } from "lucide-react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";
+import { getTranslations } from "next-intl/server";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  
+  const t = await getTranslations("auth.layout");
+
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -25,8 +27,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         </div>
         <div className="space-y-6">
           <div className="space-y-2">
-            <h3 className="text-xl font-semibold text-foreground">Manage your expenses with ease</h3>
-            <p>Track every penny, set budgets, and achieve your financial goals.</p>
+            <h3 className="text-xl font-semibold text-foreground">{t("heroTitle")}</h3>
+            <p>{t("heroSubtitle")}</p>
           </div>
           <div className="grid gap-4">
             <div className="flex items-start gap-3">
@@ -34,8 +36,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                 <MessageCircleIcon size={24} className="text-primary" />
               </div>
               <div>
-                <h4 className="font-medium text-foreground">Telegram Integration</h4>
-                <p className="text-sm">Log expenses directly from your favorite chat app.</p>
+                <h4 className="font-medium text-foreground">{t("feature1Title")}</h4>
+                <p className="text-sm">{t("feature1Description")}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -43,13 +45,13 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                 <ChartPieIcon size={24} className="text-primary" />
               </div>
               <div>
-                <h4 className="font-medium text-foreground">Visual Reports</h4>
-                <p className="text-sm">Understand your spending habits with beautiful charts.</p>
+                <h4 className="font-medium text-foreground">{t("feature2Title")}</h4>
+                <p className="text-sm">{t("feature2Description")}</p>
               </div>
             </div>
           </div>
         </div>
-        <div className="text-sm">&copy; {new Date().getFullYear()} Expenselizer. All rights reserved.</div>
+        <div className="text-sm">{t("copyright", { year: new Date().getFullYear() })}</div>
       </div>
       <div className="flex items-center justify-center p-6 md:p-10 bg-muted">
         <div className="w-full max-w-md space-y-6">{children}</div>
