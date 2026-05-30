@@ -12,8 +12,37 @@ import { Badge } from "../ui/badge";
 import { SubscriptionStatus } from "@/types/billing.type";
 import { Spinner } from "../ui/spinner";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+
+function getTranslatedFeature(
+  t: ReturnType<typeof useTranslations<"pricing">>,
+  feature: (typeof PricingPlans)[number]["features"][number],
+  planId: string,
+) {
+  const limit = typeof feature.value === "number" ? feature.value : undefined;
+
+  if (feature.id === "history") {
+    return {
+      name: t(`features.${feature.id}.${planId === "basic" ? "nameBasic" : "namePro"}`),
+      description: t(`features.${feature.id}.${planId === "basic" ? "descriptionBasic" : "descriptionPro"}`),
+    };
+  }
+
+  if (feature.id === "expense_limit") {
+    return {
+      name: t(`features.${feature.id}.name`),
+      description: planId === "basic" && limit !== undefined ? t(`features.${feature.id}.descriptionBasic`, { limit }) : t(`features.${feature.id}.descriptionPro`),
+    };
+  }
+
+  return {
+    name: t(`features.${feature.id}.name`),
+    description: limit !== undefined ? t(`features.${feature.id}.description`, { limit }) : t(`features.${feature.id}.description`),
+  };
+}
 
 export default function PricingCards() {
+  const t = useTranslations("pricing");
   const [billingCycle, setBillingCycle] = React.useState<"month" | "year">("month");
   const { mutateAsync: createCheckoutSession } = useCreateCheckoutSession();
   const { data: session } = useSession();
@@ -32,51 +61,51 @@ export default function PricingCards() {
     try {
       const productId = PricingPlans.find((plan) => plan.id === planId)?.prices[billingCycle].productId;
       if (!productId) {
-        toast.error("Invalid plan selected.");
+        toast.error(t("invalidPlan"));
         return;
       }
       const isSubscribed = currentSubscription?.data?.status === SubscriptionStatus.Active;
 
       if (isSubscribed) {
         toast.promise(changeSubscriptionPlan(productId), {
-          loading: "Changing subscription plan...",
+          loading: t("changingPlan"),
           success: () => {
             queryClient.invalidateQueries({ queryKey: ["current-subscription"] });
-            return "Subscription plan changed successfully, please wait a moment before the changes take effect.";
+            return t("planChanged");
           },
-          error: "Failed to change subscription plan.",
+          error: t("planChangeFailed"),
         });
         return;
       }
 
       toast.promise(createCheckoutSession(productId), {
-        loading: "Creating checkout session...",
+        loading: t("creatingCheckout"),
         success: (response) => {
           if (response.url) {
-            toast.loading("Redirecting to checkout...");
+            toast.loading(t("redirectingCheckout"));
             globalThis.location.href = response.url;
           }
-          return "Redirecting to checkout...";
+          return t("redirectingCheckout");
         },
-        error: "Failed to create checkout session.",
+        error: t("checkoutFailed"),
       });
     } catch (error) {
-      console.error("Error during checkout:", error);
-      toast.error("An error occurred during checkout. Please try again.");
+      toast.error(t("checkoutError"));
     }
   }
 
   function ActionButton({ plan }: { plan: (typeof PricingPlans)[number] }) {
-    const isSubscribedToPlan = currentSubscription?.data?.product_id === plan.prices[billingCycle].productId && currentSubscription?.data?.status === SubscriptionStatus.Active;
+    const isSubscribedToPlan =
+      currentSubscription?.data?.product_id === plan.prices[billingCycle].productId && currentSubscription?.data?.status === SubscriptionStatus.Active;
     const isSubscribed = currentSubscription?.data?.status === SubscriptionStatus.Active;
-    let displayText = "Subscribe Now";
+    let displayText = t("subscribeNow");
     if (isSubscribedToPlan) {
-      displayText = "Current Plan";
+      displayText = t("currentPlan");
     } else if (plan.prices[billingCycle].amount === 0) {
-      displayText = "Get Started";
+      displayText = t("getStarted");
     } else if (isSubscribed && !isSubscribedToPlan) {
-      if (plan.prices[billingCycle].amount > currentSubscription.data!.recurring_pre_tax_amount / 100) displayText = "Upgrade Now";
-      else displayText = "Downgrade Now";
+      if (plan.prices[billingCycle].amount > currentSubscription.data!.recurring_pre_tax_amount / 100) displayText = t("upgradeNow");
+      else displayText = t("downgradeNow");
     }
 
     return (
@@ -97,12 +126,12 @@ export default function PricingCards() {
       {/* Billing Cycle Toggle */}
       <div className="flex items-center justify-center gap-4">
         <Button variant={billingCycle === "month" ? "default" : "outline"} onClick={() => setBillingCycle("month")} className="min-w-30">
-          Monthly
+          {t("monthly")}
         </Button>
         <Button variant={billingCycle === "year" ? "default" : "outline"} onClick={() => setBillingCycle("year")} className="min-w-30">
-          Yearly
+          {t("yearly")}
           <Badge variant="secondary" className="ml-2">
-            Save 20%
+            {t("savePercent")}
           </Badge>
         </Button>
       </div>
@@ -119,42 +148,45 @@ export default function PricingCards() {
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                 <Badge className="gap-1 px-3 py-1">
                   <Sparkles className="h-3 w-3" />
-                  Most Popular
+                  {t("mostPopular")}
                 </Badge>
               </div>
             )}
             <CardHeader className="text-center pb-8">
-              <CardTitle className="text-2xl">{plan.name}</CardTitle>
+              <CardTitle className="text-2xl">{t(`plan.${plan.id}`)}</CardTitle>
               <div className="mt-4">
                 <div className="flex items-baseline justify-center gap-1">
                   <span className="text-5xl font-bold tracking-tight">
                     {billingCycle === "month" ? formatPrice(plan.prices.month.amount) : formatPrice(plan.prices.year.amount / 12)}
                   </span>
-                  <span className="text-muted-foreground">/monthly</span>
+                  <span className="text-muted-foreground">/{t("perMonth")}</span>
                 </div>
                 {billingCycle === "year" && plan.prices.year.amount > 0 && (
-                  <p className="mt-2 text-sm text-muted-foreground">{formatPrice(plan.prices.year.amount)}/month billed annually</p>
+                  <p className="mt-2 text-sm text-muted-foreground">{t("billedAnnually", { price: formatPrice(plan.prices.year.amount) })}</p>
                 )}
               </div>
             </CardHeader>
 
             <CardContent className="flex-1">
               <ul className="space-y-3">
-                {plan.features.map((feature) => (
-                  <li key={feature.id} className="flex gap-3">
-                    <span
-                      className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
-                        feature.value ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
-                      )}>
-                      {feature.value ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
-                    </span>
-                    <div className="flex-1">
-                      <p className={cn("text-sm", !feature.value && "text-muted-foreground")}>{feature.name}</p>
-                      {feature.description && <p className="mt-1 text-xs text-muted-foreground">{feature.description}</p>}
-                    </div>
-                  </li>
-                ))}
+                {plan.features.map((feature) => {
+                  const { name, description } = getTranslatedFeature(t, feature, plan.id);
+                  return (
+                    <li key={feature.id} className="flex gap-3">
+                      <span
+                        className={cn(
+                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                          feature.value ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                        )}>
+                        {feature.value ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                      </span>
+                      <div className="flex-1">
+                        <p className={cn("text-sm", !feature.value && "text-muted-foreground")}>{name}</p>
+                        {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </CardContent>
 

@@ -33,32 +33,18 @@ export default async function LandingPage({
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  const faqData = [
-    {
-      question: "Is Expenselizer free to use?",
-      answer:
-        "We offer a 7-day free trial on all plans. After the trial, you can choose between our Basic plan ($1/month) or Premium plan ($5/month). You can cancel anytime without any hidden fees.",
-    },
-    {
-      question: "How does the Telegram integration work?",
-      answer:
-        "Once you connect your Telegram account from the dashboard, you can chat with our bot to log expenses. Just send a message like '12.50 Lunch' and it will be securely logged and categorized instantly.",
-    },
-    {
-      question: "Is my financial data secure?",
-      answer:
-        "Yes, absolutely. We use industry-standard encryption to protect your data both in transit and at rest. We never sell your personal financial information to third parties.",
-    },
-    {
-      question: "Can I cancel my subscription anytime?",
-      answer:
-        "Yes! There are no long-term contracts. You can manage or cancel your subscription at any time directly from your dashboard billing settings.",
-    },
-  ];
+  const faqData = t.raw("home.faq") as Array<{ question: string; answer: string }>;
 
   const faqJsonLd = getFaqPageJsonLd(locale, t, faqData);
   const siteJsonLd = getSiteJsonLd(locale, t);
   const softwareAppJsonLd = getSoftwareAppJsonLd(locale, t);
+
+  const features = [
+    { icon: Send, color: "text-blue-500", gradient: "from-blue-500/10 to-cyan-500/10" },
+    { icon: BarChart3, color: "text-purple-500", gradient: "from-purple-500/10 to-pink-500/10" },
+    { icon: Zap, color: "text-amber-500", gradient: "from-amber-500/10 to-orange-500/10" },
+  ];
+  const featureTranslations = t.raw("home.features") as Array<{ title: string; description: string }>;
 
   return (
     <>
@@ -79,17 +65,22 @@ export default async function LandingPage({
 
             <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary backdrop-blur-sm animate-fade-in-up">
               <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
-              Future of Finance
+              {t("home.badge")}
             </div>
 
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl leading-[1.1] animate-fade-in-up delay-100">
-              Your Financial Life, <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">Seamlessly Orchestrated</span>
+              {t.rich("home.heroTitle", {
+                br: () => <br />,
+                highlight: (chunks) => (
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">
+                    {chunks}
+                  </span>
+                ),
+              })}
             </h1>
 
             <p className="max-w-2xl text-lg md:text-xl text-muted-foreground leading-relaxed animate-fade-in-up delay-200">
-              Expenselizer isn&apos;t just a tracker. It&apos;s a fluid digital environment where your expenses, reports, and insights come together in perfect
-              clarity. Directly from Telegram to a beautiful dashboard.
+              {t("home.heroDescription")}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 items-center animate-fade-in-up delay-300">
@@ -97,12 +88,12 @@ export default async function LandingPage({
                 <Button
                   size="lg"
                   className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 bg-gradient-to-r from-primary to-secondary border-none">
-                  Start Your Journey <ArrowRight className="ml-2 h-5 w-5" />
+                  {t("home.startJourney")} <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
               <Link href="#features">
                 <Button variant="ghost" size="lg" className="rounded-full px-8 py-6 text-lg hover:bg-primary/5">
-                  Explore Features
+                  {t("home.exploreFeatures")}
                 </Button>
               </Link>
             </div>
@@ -126,53 +117,39 @@ export default async function LandingPage({
 
           {/* FEATURES / BENEFITS - "Comprehension" */}
           <section id="features" className="py-24 px-6 relative z-10">
-            <div className="container mx-auto">
+            <div className="container mx-auto max-w-5xl">
               <div className="text-center mb-16 space-y-4">
-                <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-linear-to-b from-foreground to-foreground/50">
-                  Crafted for Momentum
+                <h2 className="text-3xl md:text-5xl leading-relaxed font-bold bg-clip-text text-transparent bg-linear-to-b from-foreground to-foreground/50">
+                  {t("home.featuresTitle")}
                 </h2>
                 <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                  Experience a tool that moves as fast as you do, with features designed for fluidity and control.
+                  {t("home.featuresSubtitle")}
                 </p>
               </div>
 
               <div className="grid md:grid-cols-3 gap-8">
-                {[
-                  {
-                    icon: <Send className="h-8 w-8 text-blue-500" />,
-                    title: "Telegram Integration",
-                    desc: "Chat with your finances. Log expenses as naturally as sending a message to a friend.",
-                    gradient: "from-blue-500/10 to-cyan-500/10",
-                  },
-                  {
-                    icon: <BarChart3 className="h-8 w-8 text-purple-500" />,
-                    title: "Crystal Clear Insights",
-                    desc: "Visualize spending patterns with gradients that make data beautiful and understandable.",
-                    gradient: "from-purple-500/10 to-pink-500/10",
-                  },
-                  {
-                    icon: <Zap className="h-8 w-8 text-amber-500" />,
-                    title: "Instant Sync",
-                    desc: "Real-time updates across all devices. Your financial reality, always up to date.",
-                    gradient: "from-amber-500/10 to-orange-500/10",
-                  },
-                ].map((feature, i) => (
-                  <div
-                    key={i}
-                    className="group relative p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors duration-500 overflow-hidden">
+                {features.map((feature, i) => {
+                  const feat = featureTranslations[i];
+                  return (
                     <div
-                      className={cn(
-                        "absolute inset-0 bg-linear-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500",
-                        feature.gradient,
-                      )}
-                    />
-                    <div className="relative z-10">
-                      <div className="mb-6 inline-block p-3 rounded-2xl bg-background/50 border border-white/10 shadow-sm">{feature.icon}</div>
-                      <h3 className="text-2xl font-semibold mb-3">{feature.title}</h3>
-                      <p className="text-muted-foreground leading-relaxed">{feature.desc}</p>
+                      key={i}
+                      className="group relative p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors duration-500 overflow-hidden">
+                      <div
+                        className={cn(
+                          "absolute inset-0 bg-linear-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500",
+                          feature.gradient,
+                        )}
+                      />
+                      <div className="relative z-10">
+                        <div className="mb-6 inline-block p-3 rounded-2xl bg-background/50 border border-white/10 shadow-sm">
+                          <feature.icon className={cn("h-8 w-8", feature.color)} />
+                        </div>
+                        <h3 className="text-2xl font-semibold mb-3">{feat.title}</h3>
+                        <p className="text-muted-foreground leading-relaxed">{feat.description}</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -184,8 +161,8 @@ export default async function LandingPage({
           <section id="faq" className="py-24 px-6 relative z-10 w-full">
             <div className="container mx-auto max-w-3xl">
               <div className="text-center mb-16 space-y-4">
-                <h2 className="text-3xl md:text-5xl font-bold">Frequently Asked Questions</h2>
-                <p className="text-xl text-muted-foreground">Everything you need to know about Expenselizer.</p>
+                <h2 className="text-3xl md:text-5xl font-bold">{t("home.faqTitle")}</h2>
+                <p className="text-xl text-muted-foreground">{t("home.faqSubtitle")}</p>
               </div>
 
               <Accordion type="single" collapsible className="w-full">
@@ -206,17 +183,18 @@ export default async function LandingPage({
 
             <div className="relative z-10 max-w-3xl mx-auto space-y-8">
               <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
-                Ready to clarify your <br />
-                financial future?
+                {t.rich("home.ctaTitle", {
+                  br: () => <br />,
+                })}
               </h2>
               <p className="text-xl text-muted-foreground">
-                Join thousands of users who have transformed their expense tracking into a seamless part of their lifestyle.
+                {t("home.ctaDescription")}
               </p>
               <Link href="/signup">
                 <Button
                   size="lg"
                   className="h-14 px-10 rounded-full text-lg bg-foreground text-background hover:bg-foreground/90 transition-transform hover:scale-105 duration-300">
-                  Get Started Now
+                  {t("home.getStartedNow")}
                 </Button>
               </Link>
             </div>

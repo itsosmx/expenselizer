@@ -45,6 +45,130 @@ declare const messages: {
       "Budget Management"
     ],
     "faqName": "Frequently Asked Questions | Expenselizer"
+  },
+  "home": {
+    "badge": "Future of Finance",
+    "heroTitle": "Your Financial Life, <highlight>Seamlessly Orchestrated</highlight>",
+    "heroDescription": "Expenselizer isn't just a tracker. It's a fluid digital environment where your expenses, reports, and insights come together in perfect clarity. Directly from Telegram to a beautiful dashboard.",
+    "startJourney": "Start Your Journey",
+    "exploreFeatures": "Explore Features",
+    "featuresTitle": "Crafted for Momentum",
+    "featuresSubtitle": "Experience a tool that moves as fast as you do, with features designed for fluidity and control.",
+    "features": [
+      {
+        "title": "Telegram Integration",
+        "description": "Chat with your finances. Log expenses as naturally as sending a message to a friend."
+      },
+      {
+        "title": "Crystal Clear Insights",
+        "description": "Visualize spending patterns with gradients that make data beautiful and understandable."
+      },
+      {
+        "title": "Instant Sync",
+        "description": "Real-time updates across all devices. Your financial reality, always up to date."
+      }
+    ],
+    "faqTitle": "Frequently Asked Questions",
+    "faqSubtitle": "Everything you need to know about Expenselizer.",
+    "faq": [
+      {
+        "question": "Is Expenselizer free to use?",
+        "answer": "We offer a 7-day free trial on all plans. After the trial, you can choose between our Basic plan ($1/month) or Premium plan ($5/month). You can cancel anytime without any hidden fees."
+      },
+      {
+        "question": "How does the Telegram integration work?",
+        "answer": "Once you connect your Telegram account from the dashboard, you can chat with our bot to log expenses. Just send a message like '12.50 Lunch' and it will be securely logged and categorized instantly."
+      },
+      {
+        "question": "Is my financial data secure?",
+        "answer": "Yes, absolutely. We use industry-standard encryption to protect your data both in transit and at rest. We never sell your personal financial information to third parties."
+      },
+      {
+        "question": "Can I cancel my subscription anytime?",
+        "answer": "Yes! There are no long-term contracts. You can manage or cancel your subscription at any time directly from your dashboard billing settings."
+      }
+    ],
+    "ctaTitle": "Ready to clarify your financial future?",
+    "ctaDescription": "Join thousands of users who have transformed their expense tracking into a seamless part of their lifestyle.",
+    "getStartedNow": "Get Started Now"
+  },
+  "pricing": {
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "savePercent": "Save 20%",
+    "mostPopular": "Most Popular",
+    "perMonth": "per month",
+    "billedAnnually": "{price}/month billed annually",
+    "subscribeNow": "Subscribe Now",
+    "currentPlan": "Current Plan",
+    "getStarted": "Get Started",
+    "upgradeNow": "Upgrade Now",
+    "downgradeNow": "Downgrade Now",
+    "invalidPlan": "Invalid plan selected.",
+    "changingPlan": "Changing subscription plan...",
+    "planChanged": "Subscription plan changed successfully, please wait a moment before the changes take effect.",
+    "planChangeFailed": "Failed to change subscription plan.",
+    "creatingCheckout": "Creating checkout session...",
+    "redirectingCheckout": "Redirecting to checkout...",
+    "checkoutFailed": "Failed to create checkout session.",
+    "checkoutError": "An error occurred during checkout. Please try again.",
+    "publicTitle": "Simple, Transparent, <highlight>Empowering.</highlight>",
+    "publicSubtitle": "Choose the plan that fits your financial velocity. Start for free, upgrade for power.",
+    "publicFeatures": [
+      "Unlimited Transaction Logging",
+      "Smart Categorization",
+      "Monthly Reports",
+      "Secure Cloud Storage"
+    ],
+    "premiumAccess": "Premium Access",
+    "freeTrialLabel": "Free",
+    "trialPeriod": "/ 7-day trial",
+    "recommended": "Recommended",
+    "publicDescription": "Unlock the full potential of Expenselizer with advanced analytics, unlimited history, and priority support.",
+    "startFreeTrial": "Start Free Trial",
+    "cancelAnytime": "Cancel anytime.",
+    "freeTrialBadge": "7-day free trial",
+    "startFreeTrialBtn": "Start free trial",
+    "plan": {
+      "basic": "Basic",
+      "pro": "Pro"
+    },
+    "features": {
+      "telegram_logging": {
+        "name": "Telegram Expense Logging",
+        "description": "Log expenses instantly using the Expenselizer Telegram bot."
+      },
+      "expense_limit": {
+        "name": "Expenses / Month",
+        "description": "",
+        "descriptionBasic": "Track up to {limit} expenses every month.",
+        "descriptionPro": "Log and track an unlimited number of expenses."
+      },
+      "advanced_analytics": {
+        "name": "Advanced Analytics",
+        "description": "Gain deeper insights with detailed reports and trends."
+      },
+      "history": {
+        "name": "",
+        "description": "",
+        "nameBasic": "Expense History",
+        "descriptionBasic": "Only available for one month.",
+        "namePro": "Full Expense History",
+        "descriptionPro": "Access your complete expense history without limits."
+      },
+      "categories": {
+        "name": "Expense Categories",
+        "description": "Organize your expenses into up to {limit} different categories."
+      },
+      "ai_logging": {
+        "name": "",
+        "description": ""
+      },
+      "manual_logging": {
+        "name": "",
+        "description": ""
+      }
+    }
   }
 };
 export default messages;

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Outfit, Inter, Cairo } from "next/font/google";
+import { Geist, Geist_Mono, Outfit, Inter, Cairo, Alexandria } from "next/font/google";
 // @ts-ignore
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { constructMetadata } from "@/lib/metadata";
 import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { DirectionProvider } from "@/components/ui/direction";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -21,13 +23,9 @@ const geistMono = Geist_Mono({
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
-const cairo = Cairo({ subsets: ["arabic"], variable: "--font-cairo" });
+const cairo = Alexandria({ subsets: ["arabic"], variable: "--font-cairo" });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
 
@@ -49,9 +47,13 @@ export default async function RootLayout({
   const { locale } = await params;
 
   return (
-    <html lang={locale} className={outfit.variable}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${cairo.variable} antialiased`}>
-        <Providers>{children}</Providers>
+        <NextIntlClientProvider>
+          <DirectionProvider dir={locale === "ar" ? "rtl" : "ltr"}>
+            <Providers>{children}</Providers>
+          </DirectionProvider>
+        </NextIntlClientProvider>
         <GoogleAnalytics gaId="G-XPJF4E5P5S" />
       </body>
     </html>

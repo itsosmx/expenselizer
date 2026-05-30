@@ -6,14 +6,45 @@ import { PricingPlans } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { useBillingExchangeRatesQuery } from "@/queries/billing.query";
 import { Skeleton } from "../ui/skeleton";
+import { useTranslations } from "next-intl";
+
+function getTranslatedFeature(
+  t: ReturnType<typeof useTranslations<"pricing">>,
+  feature: (typeof PricingPlans)[number]["features"][number],
+  planId: string,
+) {
+  const limit = typeof feature.value === "number" ? feature.value : undefined;
+
+  if (feature.id === "history") {
+    return {
+      name: t(`features.${feature.id}.${planId === "basic" ? "nameBasic" : "namePro"}`),
+      description: t(`features.${feature.id}.${planId === "basic" ? "descriptionBasic" : "descriptionPro"}`),
+    };
+  }
+
+  if (feature.id === "expense_limit") {
+    return {
+      name: t(`features.${feature.id}.name`),
+      description: planId === "basic" && limit !== undefined ? t(`features.${feature.id}.descriptionBasic`, { limit }) : t(`features.${feature.id}.descriptionPro`),
+    };
+  }
+
+  return {
+    name: t(`features.${feature.id}.name`),
+    description: limit !== undefined ? t(`features.${feature.id}.description`, { limit }) : t(`features.${feature.id}.description`),
+  };
+}
 
 export default function PricingCardsPublic() {
+  const t = useTranslations("pricing");
   const { data: exchangeRates, isPending } = useBillingExchangeRatesQuery();
 
   const formatPrice = (amount: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
       exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount,
     );
+
+  const publicFeatures = t.raw("publicFeatures") as string[];
 
   return (
     <section id="pricing" className="py-24 px-6 relative overflow-hidden">
@@ -24,13 +55,15 @@ export default function PricingCardsPublic() {
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
             <h2 className="text-3xl md:text-4xl font-bold">
-              Simple, Transparent, <br />
-              <span className="text-primary">Empowering.</span>
+              {t.rich("publicTitle", {
+                br: () => <br />,
+                highlight: (chunks) => <span className="text-primary">{chunks}</span>,
+              })}
             </h2>
-            <p className="text-lg text-muted-foreground">Choose the plan that fits your financial velocity. Start for free, upgrade for power.</p>
+            <p className="text-lg text-muted-foreground">{t("publicSubtitle")}</p>
 
             <div className="flex flex-col gap-4">
-              {["Unlimited Transaction Logging", "Smart Categorization", "Monthly Reports", "Secure Cloud Storage"].map((item, i) => (
+              {publicFeatures.map((item, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="h-6 w-6 rounded-full bg-green-500/20 flex items-center justify-center text-green-500">
                     <CheckCircle2 className="h-4 w-4" />
@@ -47,25 +80,23 @@ export default function PricingCardsPublic() {
             <div className="relative bg-background/80 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-2xl">
               <div className="flex justify-between items-start mb-8">
                 <div>
-                  <h3 className="text-xl font-medium text-muted-foreground">Premium Access</h3>
+                  <h3 className="text-xl font-medium text-muted-foreground">{t("premiumAccess")}</h3>
                   <div className="mt-2 flex items-baseline gap-1">
-                    <span className="text-4xl font-bold text-foreground">Free</span>
-                    <span className="text-sm font-medium text-muted-foreground">/ 7-day trial</span>
+                    <span className="text-4xl font-bold text-foreground">{t("freeTrialLabel")}</span>
+                    <span className="text-sm font-medium text-muted-foreground">{t("trialPeriod")}</span>
                   </div>
                 </div>
-                <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">Recommended</div>
+                <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">{t("recommended")}</div>
               </div>
 
-              <p className="text-sm text-muted-foreground mb-8">
-                Unlock the full potential of Expenselizer with advanced analytics, unlimited history, and priority support.
-              </p>
+              <p className="text-sm text-muted-foreground mb-8">{t("publicDescription")}</p>
 
               <Link href="/signup">
                 <Button className="w-full py-6 text-lg rounded-xl shadow-lg hover:shadow-primary/25 transition-all outline-none ring-0">
-                  Start Free Trial
+                  {t("startFreeTrial")}
                 </Button>
               </Link>
-              <p className="mt-4 text-xs text-center text-muted-foreground">Cancel anytime.</p>
+              <p className="mt-4 text-xs text-center text-muted-foreground">{t("cancelAnytime")}</p>
             </div>
           </div>
         </div>
@@ -80,43 +111,46 @@ export default function PricingCardsPublic() {
               })}>
               {plan.isPopular ? (
                 <div className="absolute -top-3 right-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow">
-                  Most Popular
+                  {t("mostPopular")}
                 </div>
               ) : null}
 
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-xl font-semibold">{plan.name}</h3>
-                  <p className="text-sm text-muted-foreground">7-day free trial</p>
+                  <h3 className="text-xl font-semibold">{t(`plan.${plan.id}`)}</h3>
+                  <p className="text-sm text-muted-foreground">{t("freeTrialBadge")}</p>
                 </div>
                 <div className="text-right">
                   <div className="text-3xl font-bold">{isPending ? <Skeleton className="h-[30px] w-[100px]"></Skeleton> : formatPrice(plan.prices.month.amount)}</div>
-                  <div className="text-xs text-muted-foreground">per month</div>
+                  <div className="text-xs text-muted-foreground">/{t("perMonth")}</div>
                 </div>
               </div>
 
               <div className="mt-6 space-y-3">
-                {plan.features.map((feature) => (
-                  <div key={feature.id} className="flex items-start gap-3">
-                    <div
-                      className={cn("mt-0.5 flex h-6 w-6 items-center justify-center rounded-full", {
-                        "bg-green-500/15 text-green-500": !!feature.value,
-                        "bg-muted text-muted-foreground": !feature.value,
-                      })}>
-                      {feature.value ? <CheckCircle2 className="h-4 w-4" /> : <XIcon className="h-4 w-4" />}
+                {plan.features.map((feature) => {
+                  const { name, description } = getTranslatedFeature(t, feature, plan.id);
+                  return (
+                    <div key={feature.id} className="flex items-start gap-3">
+                      <div
+                        className={cn("mt-0.5 flex h-6 w-6 items-center justify-center rounded-full", {
+                          "bg-green-500/15 text-green-500": !!feature.value,
+                          "bg-muted text-muted-foreground": !feature.value,
+                        })}>
+                        {feature.value ? <CheckCircle2 className="h-4 w-4" /> : <XIcon className="h-4 w-4" />}
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium">{name}</p>
+                        <p className="text-xs text-muted-foreground">{description}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium">{feature.name}</p>
-                      <p className="text-xs text-muted-foreground">{feature.description}</p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="mt-6 flex flex-col gap-2">
                 <Link href="/signup">
                   <Button className="w-full" variant={plan.isPopular ? "default" : "outline"}>
-                    Start free trial
+                    {t("startFreeTrialBtn")}
                   </Button>
                 </Link>
               </div>
