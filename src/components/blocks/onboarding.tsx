@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 import { useUserConnections } from "@/queries/user.query";
 import { useTranslations } from "next-intl";
+import { Card, CardDescription } from "../ui/card";
 
 export default function Onboarding({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = useSession();
@@ -97,22 +98,20 @@ export default function Onboarding({ children }: { children: React.ReactNode }) 
               </div>
               <div className="flex-1 space-y-2">
                 <h3 className="font-semibold text-lg">{t("step3Title")}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {t("step3Description")}
-                </p>
+                <p className="text-sm text-muted-foreground">{t("step3Description")}</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Footer note */}
-        <Alert className="mt-6">
-          <AlertDescription className="text-sm">
+        <Card className="text-sm">
+          <CardDescription className="text-center">
             {t.rich("footerNote", {
               strong: (chunks) => <strong>{chunks}</strong>,
             })}
-          </AlertDescription>
-        </Alert>
+          </CardDescription>
+        </Card>
       </div>
     </div>
   );
