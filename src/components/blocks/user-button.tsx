@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useSession, signOut } from "@/lib/auth-client";
-import { LogOut, Settings, CreditCard, User, LayoutDashboardIcon, ChartPieIcon } from "lucide-react";
+import { LogOut, Settings, CreditCard, User, ChartPieIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,9 +17,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import LocaleSwitcher from "./locale-switcher";
+import { useTranslations } from "next-intl";
 
 export default function UserButton({ extended, side }: { extended?: boolean; side?: "left" | "right" | "top" | "bottom" }) {
   const { data: session, isPending } = useSession();
+  const t = useTranslations("dashboard.userMenu");
 
   const getInitials = (name?: string | null) => {
     if (!name) return "U";
@@ -54,10 +56,10 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
     return (
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/signin">Sign in</Link>
+          <Link href="/signin">{t("signIn")}</Link>
         </Button>
         <Button size="sm" asChild>
-          <Link href="/signup">Get Started</Link>
+          <Link href="/signup">{t("getStarted")}</Link>
         </Button>
       </div>
     );
@@ -88,7 +90,7 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
             </Avatar>
             <div className="flex flex-col space-y-1">
               <p className="text-sm font-medium leading-none">{user.name}</p>
-              <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+              <p className="text-[10px] leading-none text-muted-foreground">{user.email}</p>
             </div>
           </div>
         </DropdownMenuLabel>
@@ -96,19 +98,19 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
         <DropdownMenuItem asChild>
           <Link href="/dashboard" className="cursor-pointer">
             <ChartPieIcon className="mr-2 h-4 w-4" />
-            Dashboard
+            {t("dashboard")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/dashboard/settings" className="cursor-pointer">
             <Settings className="mr-2 h-4 w-4" />
-            Settings
+            {t("settings")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/dashboard/billing" className="cursor-pointer">
             <CreditCard className="mr-2 h-4 w-4" />
-            Billing
+            {t("billing")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -116,7 +118,7 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
           <LogOut className="mr-2 h-4 w-4" />
-          Sign out
+          {t("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

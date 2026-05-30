@@ -11,15 +11,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { ZCreateExpenseSchema, ICreateExpenseProps } from "@/types/expense.type";
+import { ICreateExpenseProps } from "@/types/expense.type";
 import { useCategories } from "@/queries/category.query";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
 import { useSession } from "@/lib/auth-client";
 import { getCurrencySymbol } from "@/lib/currencies";
 import { Modal } from "@/components/blocks/modal";
 import { useCreateTransaction } from "@/queries/expense.query";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/lib/date-formatter";
+import { z } from "zod";
 
 export default function NewExpensePage() {
   const router = useRouter();
@@ -29,9 +31,20 @@ export default function NewExpensePage() {
   const categories = categoriesData?.data || [];
   const { mutateAsync: createTransaction, isPending: isCreating } = useCreateTransaction();
   const queryClient = useQueryClient();
+  const t = useTranslations("dashboard.newExpense");
+  const tc = useTranslations("dashboard.common");
+  const formatDate = useFormatDate();
+
+  const createExpenseSchema = z.object({
+    type: z.enum(["expense", "income"]),
+    createdAt: z.date().optional(),
+    amount: z.number().positive({ message: tc("amountMustBePositive") }),
+    description: z.string().optional(),
+    categoryId: z.string().optional(),
+  });
 
   const form = useForm<ICreateExpenseProps>({
-    resolver: zodResolver(ZCreateExpenseSchema),
+    resolver: zodResolver(createExpenseSchema),
     defaultValues: {
       type: "expense",
       createdAt: new Date(),
@@ -50,16 +63,16 @@ export default function NewExpensePage() {
     } as ICreateExpenseProps;
 
     toast.promise(createTransaction(payload), {
-      loading: `Creating ${transactionType}...`,
+      loading: transactionType === "expense" ? t("creatingExpense") : t("creatingIncome"),
       success: () => {
         queryClient.invalidateQueries({ queryKey: ["transactions"] });
         queryClient.invalidateQueries({ queryKey: ["expense-analytics"] });
         queryClient.invalidateQueries({ queryKey: ["expense-overview"] });
         router.back();
-        return `${transactionType === "expense" ? "Expense" : "Income"} created successfully!`;
+        return transactionType === "expense" ? t("expenseCreated") : t("incomeCreated");
       },
       error: (err) => {
-        return err.message || "Failed to create transaction";
+        return err.message || t("createFailed");
       },
     });
   }
@@ -78,8 +91,8 @@ export default function NewExpensePage() {
               {transactionType === "expense" ? <TrendingDown className="h-5 w-5" /> : <TrendingUp className="h-5 w-5" />}
             </div>
             <div>
-              <h2 className="text-lg font-semibold">New Transaction</h2>
-              <p className="text-sm text-muted-foreground">Track your {transactionType === "expense" ? "spending" : "earnings"}</p>
+              <h2 className="text-lg font-semibold">{t("title")}</h2>
+              <p className="text-sm text-muted-foreground">{transactionType === "expense" ? t("trackSpending") : t("trackEarnings")}</p>
             </div>
           </div>
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-8 w-8">
@@ -116,12 +129,12 @@ export default function NewExpensePage() {
                         <TrendingDown className="h-6 w-6" />
                       </div>
                       <div className="text-center">
-                        <p className="font-semibold">Expense</p>
-                        <p className="text-xs text-muted-foreground">Money out</p>
+                        <p className="font-semibold">{tc("expense")}</p>
+                        <p className="text-xs text-muted-foreground">{t("moneyOut")}</p>
                       </div>
                       {field.value === "expense" && (
                         <Badge variant="destructive" className="absolute right-3 top-3">
-                          Active
+                          {tc("active")}
                         </Badge>
                       )}
                     </button>
@@ -145,10 +158,10 @@ export default function NewExpensePage() {
                         <TrendingUp className="h-6 w-6" />
                       </div>
                       <div className="text-center">
-                        <p className="font-semibold">Income</p>
-                        <p className="text-xs text-muted-foreground">Money in</p>
+                        <p className="font-semibold">{tc("income")}</p>
+                        <p className="text-xs text-muted-foreground">{t("moneyIn")}</p>
                       </div>
-                      {field.value === "income" && <Badge className="absolute right-3 top-3 bg-green-600 hover:bg-green-700">Active</Badge>}
+                      {field.value === "income" && <Badge className="absolute right-3 top-3 bg-green-600 hover:bg-green-700">{tc("active")}</Badge>}
                     </button>
                   </div>
                 )}
@@ -158,13 +171,6 @@ export default function NewExpensePage() {
 
             {/* Amount Input */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                {/* <label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <Hash className="h-4 w-4" />
-                  Amount
-                </label> */}
-              </div>
-
               <Controller
                 name="amount"
                 control={form.control}
@@ -189,7 +195,7 @@ export default function NewExpensePage() {
             <div className="space-y-3">
               <label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <Tag className="h-4 w-4" />
-                Category
+                {t("category")}
               </label>
               <Controller
                 name="categoryId"
@@ -197,7 +203,7 @@ export default function NewExpensePage() {
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange} key={field.value}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Choose a category" />
+                      <SelectValue placeholder={t("chooseCategory")} />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">
@@ -205,12 +211,12 @@ export default function NewExpensePage() {
                           <div className="flex h-6 w-6 items-center justify-center rounded-md bg-muted">
                             <Sparkles className="h-3 w-3" />
                           </div>
-                          No Category
+                          {t("noCategory")}
                         </div>
                       </SelectItem>
                       {categoriesLoading ? (
                         <SelectItem value="loading" disabled>
-                          Loading categories...
+                          {t("loadingCategories")}
                         </SelectItem>
                       ) : (
                         categories.map((category) => (
@@ -230,7 +236,7 @@ export default function NewExpensePage() {
             <div className="space-y-3">
               <label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <CalendarIcon className="h-4 w-4" />
-                Date
+                {t("date")}
               </label>
               <Controller
                 name="createdAt"
@@ -242,7 +248,7 @@ export default function NewExpensePage() {
                         variant="outline"
                         className={cn("h-12 w-full justify-start text-left font-normal", !field.value && "text-muted-foreground")}>
                         <CalendarIcon className="h-4 w-4" />
-                        {field.value ? format(field.value, "EEEE, MMMM d, yyyy") : "Select date"}
+                        {field.value ? formatDate(field.value, "EEEE, MMMM d, yyyy") : t("selectDate")}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -258,15 +264,15 @@ export default function NewExpensePage() {
             <div className="space-y-3">
               <label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <MessageSquare className="h-4 w-4" />
-                Description
+                {t("description")}
                 <Badge variant="secondary" className="ml-auto text-xs">
-                  Optional
+                  {tc("optional")}
                 </Badge>
               </label>
               <Controller
                 name="description"
                 control={form.control}
-                render={({ field }) => <Textarea {...field} placeholder="What was this transaction for?" rows={4} className="resize-none" />}
+                render={({ field }) => <Textarea {...field} placeholder={t("descriptionPlaceholder")} rows={4} className="resize-none" />}
               />
               {form.formState.errors.description && <p className="text-sm text-destructive">{form.formState.errors.description.message}</p>}
             </div>
@@ -276,7 +282,7 @@ export default function NewExpensePage() {
           <div className="bg-background/95 px-6">
             <div className="flex gap-3">
               <Button size="lg" type="button" variant="outline" className="flex-1" onClick={() => router.back()} disabled={isSubmitting}>
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button
                 type="submit"
@@ -286,12 +292,12 @@ export default function NewExpensePage() {
                 {isSubmitting ? (
                   <>
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                    Creating...
+                    {t("creating")}
                   </>
                 ) : (
                   <>
                     {transactionType === "expense" ? <TrendingDown className="h-4 w-4" /> : <TrendingUp className="h-4 w-4" />}
-                    Create {transactionType === "expense" ? "Expense" : "Income"}
+                    {transactionType === "expense" ? t("createExpense") : t("createIncome")}
                   </>
                 )}
               </Button>

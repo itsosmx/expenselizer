@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useInfiniteTransactions, useDeleteTransaction, useUpdateTransaction } from "@/queries/expense.query";
-import { format } from "date-fns";
 import { ArrowDownRight, ArrowUpRight, Loader2, Search, X, Plus, Trash2, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +31,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ZUpdateExpenseSchema } from "@/types/expense.type";
 import { useCategories } from "@/queries/category.query";
+import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/lib/date-formatter";
+import { useSession } from "@/lib/auth-client";
+import { getCurrencySymbol } from "@/lib/currencies";
 
 export default function TransactionsPage() {
   const [search, setSearch] = useState("");
@@ -45,8 +48,15 @@ export default function TransactionsPage() {
     categoryId?: string | null;
     type: string;
   } | null>(null);
+
+  const t = useTranslations("dashboard.transactions");
+  const tc = useTranslations("dashboard.common");
+  const formatDate = useFormatDate();
+  const { data: session } = useSession();
+  const currencySymbol = getCurrencySymbol(session?.user?.currency);
+
   const editSchema = z.object({
-    amount: z.number().positive({ message: "Amount must be greater than 0" }),
+    amount: z.number().positive({ message: tc("amountMustBePositive") }),
     description: ZUpdateExpenseSchema.shape.description,
     categoryId: z.string().optional(),
     type: z.enum(["expense", "income"]),
@@ -133,8 +143,8 @@ export default function TransactionsPage() {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center space-y-3">
-          <p className="text-muted-foreground">Failed to load transactions</p>
-          <p className="text-sm text-muted-foreground">Please try again later</p>
+          <p className="text-muted-foreground">{t("failedToLoad")}</p>
+          <p className="text-sm text-muted-foreground">{t("tryAgainLater")}</p>
         </div>
       </div>
     );
@@ -144,8 +154,8 @@ export default function TransactionsPage() {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center space-y-3">
-          <p className="text-muted-foreground">No transactions found</p>
-          <p className="text-sm text-muted-foreground">Start tracking your expenses to see them here</p>
+          <p className="text-muted-foreground">{t("noTransactionsFound")}</p>
+          <p className="text-sm text-muted-foreground">{t("startTrackingExpenses")}</p>
         </div>
       </div>
     );
@@ -163,9 +173,9 @@ export default function TransactionsPage() {
     const promise = deleteTransaction.mutateAsync(transactionId);
 
     toast.promise(promise, {
-      loading: "Deleting transaction...",
-      success: "Transaction deleted",
-      error: (error) => error.message || "Failed to delete transaction",
+      loading: t("deleting"),
+      success: t("deleted"),
+      error: (error) => error.message || t("deleteFailed"),
     });
 
     promise.finally(() => setDeletingId(null));
@@ -199,9 +209,9 @@ export default function TransactionsPage() {
     const promise = updateTransaction.mutateAsync({ id: editingTransaction.id, data: payload });
 
     toast.promise(promise, {
-      loading: "Updating transaction...",
-      success: "Transaction updated",
-      error: (error) => error.message || "Failed to update transaction",
+      loading: t("updating"),
+      success: t("updated"),
+      error: (error) => error.message || t("updateFailed"),
     });
 
     promise.then(() => closeEdit());
@@ -209,11 +219,11 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-4 p-4">
-      <PageHeader title="Transactions" description="View and manage your expense transactions.">
+      <PageHeader title={t("title")} description={t("description")}>
         <Link href="/dashboard/expenses/new">
           <Button>
             <Plus />
-            New Transaction
+            {t("newTransaction")}
           </Button>
         </Link>
       </PageHeader>
@@ -222,7 +232,7 @@ export default function TransactionsPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search transactions or categories..."
+            placeholder={t("searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 pr-9"
@@ -237,7 +247,7 @@ export default function TransactionsPage() {
           <DateRangePicker dateRange={dateRange} onDateRangeChange={setDateRange} className="w-full sm:w-auto" />
           {hasActiveFilters && (
             <Button variant="outline" onClick={clearFilters}>
-              Clear
+              {t("clear")}
             </Button>
           )}
         </div>
@@ -248,13 +258,13 @@ export default function TransactionsPage() {
           const isExpense = transaction.type === "expense";
           const date = new Date(transaction.createdAt);
           const showDateSeparator =
-            index === 0 || format(date, "yyyy-MM-dd") !== format(new Date(allTransactions[index - 1].createdAt), "yyyy-MM-dd");
+            index === 0 || formatDate(date, "yyyy-MM-dd") !== formatDate(new Date(allTransactions[index - 1].createdAt), "yyyy-MM-dd");
 
           return (
             <React.Fragment key={transaction.id}>
               {showDateSeparator && (
                 <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-2">
-                  <h3 className="text-sm font-medium text-muted-foreground">{format(date, "EEEE, MMMM d, yyyy")}</h3>
+                  <h3 className="text-sm font-medium text-muted-foreground">{formatDate(date, "EEEE, MMMM d, yyyy")}</h3>
                 </div>
               )}
               <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors">
@@ -268,7 +278,7 @@ export default function TransactionsPage() {
                   </div>
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-medium truncate">{transaction.description || "No description"}</p>
+                      <p className="font-medium truncate">{transaction.description || t("noDescription")}</p>
                       <Badge
                         variant="outline"
                         className="shrink-0"
@@ -284,7 +294,7 @@ export default function TransactionsPage() {
                       </Badge>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span>{format(date, "h:mm a")}</span>
+                      <span>{formatDate(date, "h:mm a")}</span>
                       <span>•</span>
                       <span className="capitalize">{transaction.source}</span>
                     </div>
@@ -293,7 +303,7 @@ export default function TransactionsPage() {
                 <div className="flex items-center gap-2 shrink-0 ml-4">
                   <div className="text-right">
                     <p className={cn("font-semibold text-lg", isExpense ? "text-destructive" : "text-green-500")}>
-                      {isExpense ? "-" : "+"}${transaction.amount.toFixed(2)}
+                      {isExpense ? "-" : "+"}{currencySymbol}{transaction.amount.toFixed(2)}
                     </p>
                   </div>
                   <Dialog open={editingTransaction?.id === transaction.id} onOpenChange={(open) => (!open ? closeEdit() : openEdit(transaction))}>
@@ -302,43 +312,43 @@ export default function TransactionsPage() {
                         variant="ghost"
                         size="icon"
                         className="h-9 w-9 text-muted-foreground hover:text-primary"
-                        aria-label="Edit transaction"
+                        aria-label={tc("edit")}
                         disabled={updateTransaction.isPending && editingTransaction?.id === transaction.id}>
                         <Pencil className="h-4 w-4" />
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>Edit transaction</DialogTitle>
-                        <DialogDescription>Update the amount or description and save your changes.</DialogDescription>
+                        <DialogTitle>{t("editTransaction")}</DialogTitle>
+                        <DialogDescription>{t("editDialogDescription")}</DialogDescription>
                       </DialogHeader>
                       <div className="space-y-4 py-2">
                         <div className="space-y-2">
                           <label className="text-sm font-medium text-foreground" htmlFor="amount">
-                            Amount
+                            {tc("amount")}
                           </label>
                           <Input id="amount" type="number" step="0.01" {...editForm.register("amount", { valueAsNumber: true })} />
                           {editForm.formState.errors.amount && <p className="text-sm text-destructive">{editForm.formState.errors.amount.message}</p>}
                         </div>
                         <div className="space-y-2">
                           <label className="text-sm font-medium text-foreground" htmlFor="description">
-                            Description
+                            {t("description")}
                           </label>
-                          <Input id="description" placeholder="Optional" {...editForm.register("description")} />
+                          <Input id="description" placeholder={tc("optional")} {...editForm.register("description")} />
                           {editForm.formState.errors.description && (
                             <p className="text-sm text-destructive">{editForm.formState.errors.description.message}</p>
                           )}
                         </div>
                         <div className="space-y-2">
                           <label className="text-sm font-medium text-foreground" htmlFor="category">
-                            Category
+                            {t("category")}
                           </label>
                           <Select value={editForm.watch("categoryId") ?? "none"} onValueChange={(value) => editForm.setValue("categoryId", value)}>
                             <SelectTrigger id="category" className="w-full">
-                              <SelectValue placeholder="Select category" />
+                              <SelectValue placeholder={t("selectCategory")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="none">None</SelectItem>
+                              <SelectItem value="none">{tc("none")}</SelectItem>
                               {categories.map((category) => (
                                 <SelectItem key={category.id} value={category.id}>
                                   {category.name}
@@ -351,12 +361,12 @@ export default function TransactionsPage() {
                           )}
                         </div>
                         <div className="space-y-2">
-                          <p className="text-sm font-medium text-foreground">Type</p>
+                          <p className="text-sm font-medium text-foreground">{t("type")}</p>
                           <div className="grid grid-cols-2 gap-2">
                             {(
                               [
-                                { value: "expense", label: "Expense" },
-                                { value: "income", label: "Income" },
+                                { value: "expense", label: tc("expense") },
+                                { value: "income", label: tc("income") },
                               ] as const
                             ).map((option) => (
                               <Button
@@ -374,13 +384,13 @@ export default function TransactionsPage() {
                       </div>
                       <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-end">
                         <Button variant="outline" type="button" onClick={closeEdit} disabled={updateTransaction.isPending}>
-                          Cancel
+                          {tc("cancel")}
                         </Button>
                         <Button type="button" onClick={editForm.handleSubmit(onEditSubmit)} disabled={updateTransaction.isPending}>
                           {updateTransaction.isPending && editingTransaction?.id === transaction.id ? (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           ) : null}
-                          Save changes
+                          {t("saveChanges")}
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -391,7 +401,7 @@ export default function TransactionsPage() {
                         variant="ghost"
                         size="icon"
                         className="h-9 w-9 text-muted-foreground hover:text-destructive"
-                        aria-label="Delete transaction"
+                        aria-label={tc("delete")}
                         disabled={deletingId === transaction.id && deleteTransaction.isPending}>
                         {deletingId === transaction.id && deleteTransaction.isPending ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -402,18 +412,18 @@ export default function TransactionsPage() {
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
+                        <AlertDialogTitle>{t("deleteConfirmTitle")}</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This action cannot be undone. The transaction for {transaction.description || "this entry"} will be permanently removed.
+                          {t("deleteConfirmDescription", { description: transaction.description || t("noDescription") })}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel disabled={deleteTransaction.isPending}>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel disabled={deleteTransaction.isPending}>{tc("cancel")}</AlertDialogCancel>
                         <AlertDialogAction
                           disabled={deleteTransaction.isPending}
                           onClick={() => handleDeleteTransaction(transaction.id)}
                           className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                          Delete
+                          {tc("delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -429,10 +439,10 @@ export default function TransactionsPage() {
         {isFetchingNextPage && (
           <div className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span className="text-sm">Loading more...</span>
+            <span className="text-sm">{t("loadingMore")}</span>
           </div>
         )}
-        {!hasNextPage && allTransactions.length > 0 && <p className="text-sm text-muted-foreground">No more transactions to load</p>}
+        {!hasNextPage && allTransactions.length > 0 && <p className="text-sm text-muted-foreground">{t("noMoreTransactions")}</p>}
       </div>
     </div>
   );

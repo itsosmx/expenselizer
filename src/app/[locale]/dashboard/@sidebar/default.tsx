@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cloneElement, useEffect } from "react";
+import { cloneElement, useEffect, useMemo } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -19,11 +19,36 @@ import {
 import { BanknoteIcon, BoxesIcon, LayoutDashboardIcon, PieChartIcon, PlusIcon, ReceiptIcon, SettingsIcon } from "lucide-react";
 import UserButton from "@/components/blocks/user-button";
 import { cn } from "@/lib/utils";
+import { useLocale, useTranslations } from "next-intl";
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
   const currentPath = pathname.slice(3);
-  const { isMobile, toggleSidebar, setOpenMobile, setOpen, state: sidebarState } = useSidebar();
+  const { isMobile, setOpenMobile, setOpen, state: sidebarState } = useSidebar();
+  const t = useTranslations("dashboard.sidebar");
+
+  const itemGroups = useMemo(
+    () => [
+      {
+        label: t("main"),
+        items: [
+          { name: t("addExpense"), path: "/dashboard/expenses/new", icon: <PlusIcon /> },
+          { name: t("dashboard"), path: "/dashboard", icon: <LayoutDashboardIcon /> },
+          { name: t("analytics"), path: "/dashboard/analytics", icon: <PieChartIcon /> },
+          { name: t("transactions"), path: "/dashboard/transactions", icon: <ReceiptIcon /> },
+          { name: t("categories"), path: "/dashboard/category", icon: <BoxesIcon /> },
+        ],
+      },
+      {
+        label: t("account"),
+        items: [
+          { name: t("settings"), path: "/dashboard/settings", icon: <SettingsIcon /> },
+          { name: t("billing"), path: "/dashboard/billing", icon: <BanknoteIcon /> },
+        ],
+      },
+    ],
+    [t]
+  );
 
   useEffect(() => {
     if (isMobile) {
@@ -31,9 +56,10 @@ export default function DashboardSidebar() {
     }
   }, [isMobile, setOpenMobile, setOpen]);
 
-  
+  const locale = useLocale();
+
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar side={locale === "ar" ? "right" : "left"} collapsible="icon" >
       <SidebarContent>
         <SidebarHeader>
           <SidebarMenu>
@@ -67,9 +93,7 @@ export default function DashboardSidebar() {
                     <SidebarMenuButton isActive={currentPath === item.path} asChild>
                       <Link
                         href={item.path}
-                        className="flex items-center gap-2"
-                        target={item.target || "_self"}
-                        rel={item.target === "_blank" ? "noopener noreferrer" : undefined}>
+                        className="flex items-center gap-2">
                         {cloneElement(item.icon)}
                         <span className="truncate">{item.name}</span>
                       </Link>
@@ -89,31 +113,3 @@ export default function DashboardSidebar() {
     </Sidebar>
   );
 }
-
-const itemGroups: {
-  label: string;
-  items: {
-    name: string;
-    path: string;
-    icon: React.ReactElement;
-    target?: string;
-  }[];
-}[] = [
-  {
-    label: "main",
-    items: [
-      { name: "Add Expense", path: "/dashboard/expenses/new", icon: <PlusIcon /> },
-      { name: "Dashboard", path: "/dashboard", icon: <LayoutDashboardIcon /> },
-      { name: "Analytics", path: "/dashboard/analytics", icon: <PieChartIcon /> },
-      { name: "Transactions", path: "/dashboard/transactions", icon: <ReceiptIcon /> },
-      { name: "Categories", path: "/dashboard/category", icon: <BoxesIcon /> },
-    ],
-  },
-  {
-    label: "account",
-    items: [
-      { name: "Settings", path: "/dashboard/settings", icon: <SettingsIcon /> },
-      { name: "Billing", path: "/dashboard/billing", icon: <BanknoteIcon /> },
-    ],
-  },
-];

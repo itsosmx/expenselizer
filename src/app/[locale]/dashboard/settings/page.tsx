@@ -28,13 +28,7 @@ import { authClient, useSession } from "@/lib/auth-client";
 import { useDeleteAccount, useDeleteConnection, useUpdateUserProfile, useUserConnections } from "@/queries/user.query";
 import PageHeader from "@/components/blocks/page-header";
 import LocaleSwitcher from "@/components/blocks/locale-switcher";
-
-const profileSchema = z.object({
-  name: z.string().min(1, { message: "Name is required" }).max(100, { message: "Name is too long" }),
-  currency: z.string().min(3, { message: "Please select a currency" }),
-});
-
-type ProfileValues = z.infer<typeof profileSchema>;
+import { useTranslations } from "next-intl";
 
 export default function SettingsPage() {
   const deleteAccount = useDeleteAccount();
@@ -48,6 +42,16 @@ export default function SettingsPage() {
   const { mutateAsync: updateUserProfile, isPending: isUpdating } = useUpdateUserProfile();
   const hasConnections = !!connections?.length;
 
+  const t = useTranslations("dashboard.settings");
+  const tc = useTranslations("dashboard.common");
+
+  const profileSchema = z.object({
+    name: z.string().min(1, { message: t("validation.nameRequired") }).max(100, { message: t("validation.nameTooLong") }),
+    currency: z.string().min(3, { message: t("validation.selectCurrency") }),
+  });
+
+  type ProfileValues = z.infer<typeof profileSchema>;
+
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     values: {
@@ -58,17 +62,17 @@ export default function SettingsPage() {
 
   async function onSubmit(data: ProfileValues) {
     toast.promise(updateUserProfile(data), {
-      loading: "Updating profile...",
+      loading: t("profile.updating"),
       success: (data) => {
         refetch();
         form.reset({
           name: data.name,
           currency: data.currency || "USD",
         });
-        return "Profile updated successfully!";
+        return t("profile.updated");
       },
       error: () => {
-        return "Failed to update profile";
+        return t("profile.updateFailed");
       },
     });
   }
@@ -77,7 +81,7 @@ export default function SettingsPage() {
     if (session?.user?.token) {
       await navigator.clipboard.writeText(session.user.token);
       setTokenCopied(true);
-      toast.success("Token copied to clipboard!");
+      toast.success(t("connectionToken.copied"));
       setTimeout(() => setTokenCopied(false), 2000);
     }
   };
@@ -87,9 +91,9 @@ export default function SettingsPage() {
     const mutation = deleteConnection.mutateAsync(connectionId);
 
     toast.promise(mutation, {
-      loading: "Disconnecting account...",
-      success: "Connection removed",
-      error: "Failed to remove connection",
+      loading: t("connectionToken.disconnecting"),
+      success: t("connectionToken.disconnected"),
+      error: t("connectionToken.disconnectFailed"),
     });
 
     mutation.finally(() => setRemovingConnectionId(null));
@@ -97,17 +101,17 @@ export default function SettingsPage() {
 
   const handleDeleteAccount = () => {
     if (deleteConfirmation !== "DELETE") {
-      toast.error('Please type "DELETE" to confirm');
+      toast.error(t("dangerZone.typeDeleteConfirm", { delete: "DELETE" }));
       return;
     }
 
     toast.promise(deleteAccount.mutateAsync(), {
-      loading: "Deleting account...",
+      loading: t("dangerZone.deleting"),
       success: () => {
         globalThis.location.href = "/";
-        return "Account deleted successfully";
+        return t("dangerZone.deleted");
       },
-      error: "Failed to delete account",
+      error: t("dangerZone.deleteFailed"),
     });
   };
 
@@ -122,15 +126,15 @@ export default function SettingsPage() {
   return (
     <div className="container  mx-auto p-4 md:p-8 space-y-8">
       {/* Header */}
-      <PageHeader title="Settings" description="Manage your profile and account settings." />
+      <PageHeader title={t("title")} description={t("description")} />
       {/* Profile Settings Section */}
       <section className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <User className="w-5 h-5" />
-            Profile Information
+            {t("profile.title")}
           </h2>
-          <p className="text-sm text-muted-foreground mt-1">Update your personal information</p>
+          <p className="text-sm text-muted-foreground mt-1">{t("profile.subtitle")}</p>
         </div>
 
         <Separator />
@@ -141,10 +145,10 @@ export default function SettingsPage() {
             <Field>
               <FieldLabel htmlFor="email" className="flex items-center gap-2">
                 <Mail className="w-4 h-4" />
-                Email
+                {t("profile.emailReadOnly")}
               </FieldLabel>
               <Input id="email" type="email" value={session?.user?.email || ""} disabled className="bg-muted" />
-              <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+              <p className="text-xs text-muted-foreground">{t("profile.emailCannotChange")}</p>
             </Field>
 
             {/* Name */}
@@ -155,9 +159,9 @@ export default function SettingsPage() {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="form-name" className="flex items-center gap-2">
                     <User className="w-4 h-4" />
-                    Name
+                    {t("profile.name")}
                   </FieldLabel>
-                  <Input {...field} id="form-name" aria-invalid={fieldState.invalid} placeholder="Enter your name" autoComplete="name" />
+                  <Input {...field} id="form-name" aria-invalid={fieldState.invalid} placeholder={t("profile.name")} autoComplete="name" />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -171,11 +175,11 @@ export default function SettingsPage() {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="form-currency" className="flex items-center gap-2">
                     <DollarSign className="w-4 h-4" />
-                    Currency
+                    {t("profile.currency")}
                   </FieldLabel>
                   <Select key={field.value} value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger id="form-currency" className="w-full" aria-invalid={fieldState.invalid}>
-                      <SelectValue placeholder="Select currency" />
+                      <SelectValue placeholder={t("profile.currency")} />
                     </SelectTrigger>
                     <SelectContent>
                       {CURRENCIES.map((curr) => (
@@ -185,7 +189,7 @@ export default function SettingsPage() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">This will be used for displaying your expenses</p>
+                  <p className="text-xs text-muted-foreground">{t("profile.currencyDescription")}</p>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -195,7 +199,7 @@ export default function SettingsPage() {
             <div className="flex justify-end">
               <Button type="submit" disabled={isUpdating || !form.formState.isDirty} className="gap-2">
                 {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                Save Changes
+                {t("profile.saveChanges")}
               </Button>
             </div>
           </FieldGroup>
@@ -209,39 +213,39 @@ export default function SettingsPage() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Key className="w-5 h-5" />
-            Connection Token
+            {t("connectionToken.title")}
           </h2>
-          <p className="text-sm text-muted-foreground mt-1">Use this connection token to link your Telegram account</p>
+          <p className="text-sm text-muted-foreground mt-1">{t("connectionToken.subtitle")}</p>
         </div>
 
         <Separator />
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="token">Your Connection Token</Label>
+            <Label htmlFor="token">{t("connectionToken.tokenLabel")}</Label>
             <div className="flex gap-2">
-              <Input id="token" type="text" value={session?.user?.token || "No token available"} readOnly className="font-mono bg-muted" />
+              <Input id="token" type="text" value={session?.user?.token || t("connectionToken.noToken")} readOnly className="font-mono bg-muted" />
               <Button variant="outline" size="icon" onClick={handleCopyToken} disabled={!session?.user?.token} className="shrink-0">
                 {tokenCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">Keep this token private. It allows access to your account.</p>
+            <p className="text-xs text-muted-foreground">{t("connectionToken.tokenWarning")}</p>
           </div>
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <Plug className="w-4 h-4 text-primary" />
-              <p className="text-sm font-medium">Connections</p>
+              <p className="text-sm font-medium">{t("connectionToken.connections")}</p>
               {connectionsPending && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
             </div>
 
             {connectionsPending ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground rounded-lg border border-dashed p-3">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Loading connections...</span>
+                <span>{t("connectionToken.loadingConnections")}</span>
               </div>
             ) : !hasConnections ? (
               <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground bg-muted/30">
-                No connections yet. Use the token above with the Telegram bot to link your account.
+                {t("connectionToken.noConnectionsDescription")}
               </div>
             ) : (
               <div className="space-y-3">
@@ -250,9 +254,9 @@ export default function SettingsPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold capitalize">{connection.provider}</span>
-                        <span className="text-xs text-muted-foreground">ID: {connection.providerId}</span>
+                        <span className="text-xs text-muted-foreground">{t("connectionToken.providerId")}: {connection.providerId}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">Username: {connection.providerUsername || "N/A"}</p>
+                      <p className="text-xs text-muted-foreground">{t("connectionToken.username")}: {connection.providerUsername || "N/A"}</p>
                     </div>
                     <Button
                       variant="ghost"
@@ -261,7 +265,7 @@ export default function SettingsPage() {
                       disabled={removingConnectionId === connection.id || deleteConnection.isPending}
                       className="gap-2 text-destructive hover:text-destructive">
                       {removingConnectionId === connection.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unplug className="w-4 h-4" />}
-                      Disconnect
+                      {t("connectionToken.disconnect")}
                     </Button>
                   </div>
                 ))}
@@ -276,24 +280,23 @@ export default function SettingsPage() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2 text-destructive">
             <AlertTriangle className="w-5 h-5" />
-            Danger Zone
+            {t("dangerZone.title")}
           </h2>
-          <p className="text-sm text-muted-foreground mt-1">Irreversible actions that will permanently affect your account</p>
+          <p className="text-sm text-muted-foreground mt-1">{t("dangerZone.subtitle")}</p>
         </div>
 
         <Separator />
 
         <div className="p-6 rounded-lg border border-destructive/50 bg-destructive/5 space-y-4">
           <div>
-            <h3 className="font-semibold text-destructive">Delete Account</h3>
+            <h3 className="font-semibold text-destructive">{t("dangerZone.deleteAccountTitle")}</h3>
             <p className="text-sm text-muted-foreground mt-1">
-              Once you delete your account, there is no going back. All your data including expenses, categories, and settings will be permanently
-              deleted.
+              {t("dangerZone.deleteAccountDescription")}
             </p>
           </div>
           <Button variant="destructive" onClick={() => setShowDeleteDialog(true)} className="gap-2">
             <Trash2 className="w-4 h-4" />
-            Delete Account
+            {t("dangerZone.deleteAccountBtn")}
           </Button>
         </div>
       </section>
@@ -304,32 +307,35 @@ export default function SettingsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="w-5 h-5" />
-              Are you absolutely sure?
+              {t("dangerZone.deleteDialogTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-4">
-              <p>This action cannot be undone. This will permanently delete your account and remove all your data from our servers.</p>
+              <p>{t("dangerZone.deleteDialogDescription")}</p>
               <div className="space-y-2">
                 <Label htmlFor="delete-confirmation">
-                  Type <span className="font-bold">DELETE</span> to confirm
+                  {t.rich("dangerZone.typeDeleteConfirm", {
+                    delete: (chunks) => <span className="font-bold">{chunks}</span>,
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  })}
                 </Label>
                 <Input
                   id="delete-confirmation"
                   value={deleteConfirmation}
                   onChange={(e) => setDeleteConfirmation(e.target.value)}
-                  placeholder="DELETE"
+                  placeholder={t("dangerZone.deletePlaceholder")}
                   className="font-mono"
                 />
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setDeleteConfirmation("")}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setDeleteConfirmation("")}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteAccount}
               disabled={deleteConfirmation !== "DELETE" || deleteAccount.isPending}
               className={cn("bg-destructive text-destructive-foreground hover:bg-destructive/90", deleteAccount.isPending && "opacity-50")}>
               {deleteAccount.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Trash2 className="w-4 h-4 mr-2" />}
-              Delete Account
+              {t("dangerZone.deleteAccountConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

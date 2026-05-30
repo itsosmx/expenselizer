@@ -11,8 +11,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, Check, Clock3, CreditCard, PauseCircle, RefreshCcw, ShieldCheck } from "lucide-react";
 import React from "react";
 import { toast } from "sonner";
-import { format } from "date-fns";
 import { Spinner } from "../ui/spinner";
+import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/lib/date-formatter";
 
 export default function CurrentSubscriptionPlan() {
   const { data, isPending: isPendingCurrent } = useCurrentSubscription();
@@ -20,6 +21,37 @@ export default function CurrentSubscriptionPlan() {
   const { mutateAsync: reactivateSubscription, isPending: isPendingReactivate } = useReactivateSubscription();
   const queryClient = useQueryClient();
   const { data: exchangeRates } = useBillingExchangeRatesQuery();
+  const t = useTranslations("dashboard.billing");
+  const tp = useTranslations("pricing");
+  const formatDate = useFormatDate();
+
+  const formatDateSafe = (dateInput?: string | null) => {
+    if (!dateInput) return "";
+    const parsed = new Date(dateInput);
+    if (Number.isNaN(parsed.getTime())) return "";
+    return formatDate(parsed, "PPP");
+  };
+
+  const getStatusBadge = (subscription: ISubscriptionProps | null) => {
+    if (!subscription) return { label: t("statusNotActive"), variant: "secondary" as const };
+
+    switch (subscription.status) {
+      case SubscriptionStatus.Active:
+        return { label: t("statusActive"), variant: "default" as const };
+      case SubscriptionStatus.Pending:
+        return { label: t("statusPending"), variant: "secondary" as const };
+      case SubscriptionStatus.OnHold:
+        return { label: t("statusOnHold"), variant: "secondary" as const };
+      case SubscriptionStatus.Cancelled:
+        return { label: t("statusCancelled"), variant: "secondary" as const };
+      case SubscriptionStatus.Failed:
+        return { label: t("statusPaymentFailed"), variant: "destructive" as const };
+      case SubscriptionStatus.Expired:
+        return { label: t("statusExpired"), variant: "outline" as const };
+      default:
+        return { label: String(subscription.status || t("statusUnknown")), variant: "secondary" as const };
+    }
+  };
 
   const formatPrice = (amount: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: exchangeRates?.localCurrency || "USD" }).format(
@@ -48,7 +80,7 @@ export default function CurrentSubscriptionPlan() {
   }, [subscription]);
 
   const priceDisplay = formatPrice(planMeta?.priceAmount ?? (subscription?.recurring_pre_tax_amount || 0 / 100) ?? 0);
-  const cadenceLabel = planMeta?.cadence === "year" ? "year" : "month";
+  const cadenceLabel = planMeta?.cadence === "year" ? t("yearly") : t("monthly");
   const nextBilling = formatDateSafe(subscription?.next_billing_date);
   const startedAt = formatDateSafe(subscription?.created_at);
   const lastBilling = formatDateSafe(subscription?.previous_billing_date);
@@ -61,12 +93,12 @@ export default function CurrentSubscriptionPlan() {
     if (!subscription) return;
 
     toast.promise(cancelSubscription(), {
-      loading: "Cancelling your subscription...",
+      loading: t("cancelling"),
       success: () => {
         queryClient.invalidateQueries({ queryKey: ["current-subscription"] });
-        return "Your subscription has been cancelled.";
+        return t("cancelled");
       },
-      error: "Failed to cancel your subscription. Please try again.",
+      error: t("cancelFailed"),
     });
   }
 
@@ -74,12 +106,12 @@ export default function CurrentSubscriptionPlan() {
     if (!subscription) return;
 
     toast.promise(reactivateSubscription(), {
-      loading: "Resuming your subscription...",
+      loading: t("resuming"),
       success: () => {
         queryClient.invalidateQueries({ queryKey: ["current-subscription"] });
-        return "Your subscription has been resumed.";
+        return t("resumed");
       },
-      error: "Failed to resume your subscription. Please try again.",
+      error: t("resumeFailed"),
     });
   }
 
@@ -106,14 +138,12 @@ export default function CurrentSubscriptionPlan() {
           <EmptyMedia variant="icon">
             <ShieldCheck className="h-4 w-4" />
           </EmptyMedia>
-          <EmptyTitle>No active subscription</EmptyTitle>
-          <EmptyDescription>
-            You have not started a plan yet. Choose a plan to unlock premium features and seamless billing reminders.
-          </EmptyDescription>
+          <EmptyTitle>{t("noActiveSubscription")}</EmptyTitle>
+          <EmptyDescription>{t("noSubscriptionDescription")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button asChild size="sm">
-            <a href="#pricing">Browse plans</a>
+            <a href="#pricing">{t("browsePlans")}</a>
           </Button>
         </EmptyContent>
       </Empty>
@@ -125,9 +155,9 @@ export default function CurrentSubscriptionPlan() {
       <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-12">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">Current plan</Badge>
+            <Badge variant="secondary">{t("currentPlan")}</Badge>
             <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
-            {subscription.cancel_at_next_billing_date && <Badge variant="outline">Cancels at renewal</Badge>}
+            {subscription.cancel_at_next_billing_date && <Badge variant="outline">{t("cancelsAtRenewal")}</Badge>}
           </div>
 
           <div className="space-y-1">
@@ -135,7 +165,7 @@ export default function CurrentSubscriptionPlan() {
               <span className="text-3xl font-semibold">{priceDisplay}</span>
               <span className="text-sm text-muted-foreground">/ {cadenceLabel}</span>
             </div>
-            <p className="text-sm text-muted-foreground">{planMeta?.plan.name ?? "Custom plan"}</p>
+            <p className="text-sm text-muted-foreground">{planMeta?.plan.name ? tp(`plan.${planMeta.plan.id}`) : t("customPlan")}</p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -155,36 +185,36 @@ export default function CurrentSubscriptionPlan() {
           <p className="text-sm text-muted-foreground">
             {subscription.cancel_at_next_billing_date
               ? nextBilling
-                ? `Your plan remains active until ${nextBilling}.`
-                : "Cancellation scheduled at the end of the current period."
+                ? t("planRemainsActiveUntil", { date: nextBilling })
+                : t("cancellationScheduled")
               : nextBilling
-                ? `Renews automatically on ${nextBilling}.`
-                : "Next billing date is not available."}
+                ? t("renewsAutomaticallyOn", { date: nextBilling })
+                : t("nextBillingNotAvailable")}
           </p>
         </div>
 
         <div className="space-y-4 bg-background/60">
           <div className="grid gap-3 sm:grid-cols-2">
-            <InfoRow icon={<CalendarClock className="h-4 w-4" />} label="Next billing" value={nextBilling || "—"} />
-            <InfoRow icon={<Clock3 className="h-4 w-4" />} label="Last billed" value={lastBilling || "—"} />
-            <InfoRow icon={<ShieldCheck className="h-4 w-4" />} label="Status" value={statusBadge.label} />
-            <InfoRow icon={<CreditCard className="h-4 w-4" />} label="Payment method" value={subscription.payment_method_id || "Not added"} />
-            <InfoRow icon={<RefreshCcw className="h-4 w-4" />} label="Billing cadence" value={cadenceLabel === "year" ? "Yearly" : "Monthly"} />
-            <InfoRow icon={<CalendarClock className="h-4 w-4" />} label="Started" value={startedAt || "—"} />
+            <InfoRow icon={<CalendarClock className="h-4 w-4" />} label={t("nextBilling")} value={nextBilling || "—"} />
+            <InfoRow icon={<Clock3 className="h-4 w-4" />} label={t("lastBilled")} value={lastBilling || "—"} />
+            <InfoRow icon={<ShieldCheck className="h-4 w-4" />} label={t("status")} value={statusBadge.label} />
+            <InfoRow icon={<CreditCard className="h-4 w-4" />} label={t("paymentMethod")} value={subscription.payment_method_id || t("notAdded")} />
+            <InfoRow icon={<RefreshCcw className="h-4 w-4" />} label={t("billingCadence")} value={cadenceLabel} />
+            <InfoRow icon={<CalendarClock className="h-4 w-4" />} label={t("started")} value={startedAt || "—"} />
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
             {showCancelAction && (
               <Button variant="destructive" className="w-full sm:w-auto" onClick={handleCancelling} disabled={isPendingCancel || isPendingReactivate}>
                 {isPendingCancel ? <Spinner className="mr-2" /> : <PauseCircle className="mr-2 h-4 w-4" />}
-                Cancel renewal
+                {t("cancelRenewal")}
               </Button>
             )}
 
             {showResumeAction && (
               <Button variant="default" className="w-full sm:w-auto" onClick={handleResuming} disabled={isPendingCancel || isPendingReactivate}>
                 {isPendingReactivate ? <Spinner className="mr-2" /> : <RefreshCcw className="mr-2 h-4 w-4" />}
-                Resume plan
+                {t("resumePlan")}
               </Button>
             )}
           </div>
@@ -192,34 +222,6 @@ export default function CurrentSubscriptionPlan() {
       </div>
     </div>
   );
-}
-
-function formatDateSafe(dateInput?: string | null) {
-  if (!dateInput) return "";
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return format(parsed, "PPP");
-}
-
-function getStatusBadge(subscription: ISubscriptionProps | null) {
-  if (!subscription) return { label: "Not active", variant: "secondary" as const };
-
-  switch (subscription.status) {
-    case SubscriptionStatus.Active:
-      return { label: "Active", variant: "default" as const };
-    case SubscriptionStatus.Pending:
-      return { label: "Pending", variant: "secondary" as const };
-    case SubscriptionStatus.OnHold:
-      return { label: "On hold", variant: "secondary" as const };
-    case SubscriptionStatus.Cancelled:
-      return { label: "Cancelled", variant: "secondary" as const };
-    case SubscriptionStatus.Failed:
-      return { label: "Payment failed", variant: "destructive" as const };
-    case SubscriptionStatus.Expired:
-      return { label: "Expired", variant: "outline" as const };
-    default:
-      return { label: String(subscription.status || "Unknown"), variant: "secondary" as const };
-  }
 }
 
 function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {

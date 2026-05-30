@@ -5,9 +5,21 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { CheckCircle, XCircle, AlertCircle, Loader2, ArrowRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { format } from "date-fns";
+import { ar } from "date-fns/locale";
 
-export default async function ReturnPage({ searchParams }: { searchParams: Promise<{ subscription_id: string; status: SubscriptionStatus }> }) {
+export default async function ReturnPage({
+  searchParams,
+  params,
+}: {
+  searchParams: Promise<{ subscription_id: string; status: SubscriptionStatus }>;
+  params: Promise<{ locale: string }>;
+}) {
   const { subscription_id, status } = await searchParams;
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "dashboard.billing" });
+  const dateLocale = locale === "ar" ? ar : undefined;
 
   let subscription = null;
   try {
@@ -36,37 +48,37 @@ export default async function ReturnPage({ searchParams }: { searchParams: Promi
             {!isSuccess && !isPending && !isFailed && <AlertCircle className="h-10 w-10 text-yellow-500" />}
           </div>
           <CardTitle className="text-2xl font-bold">
-            {isSuccess && "Payment Successful!"}
-            {isPending && "Payment Processing"}
-            {isFailed && "Payment Failed"}
-            {!isSuccess && !isPending && !isFailed && "Payment Status Updated"}
+            {isSuccess && t("returnTitleSuccess")}
+            {isPending && t("returnTitlePending")}
+            {isFailed && t("returnTitleFailed")}
+            {!isSuccess && !isPending && !isFailed && t("returnTitleUpdated")}
           </CardTitle>
           <CardDescription>
-            {isSuccess && "Your subscription has been successfully activated. Thank you for your purchase!"}
-            {isPending && "We are currently processing your payment. You will be notified once it's completed."}
-            {isFailed && "There was an issue processing your payment. Please try again or contact support."}
-            {!isSuccess && !isPending && !isFailed && `Your subscription status is ${status}.`}
+            {isSuccess && t("returnDescSuccess")}
+            {isPending && t("returnDescPending")}
+            {isFailed && t("returnDescFailed")}
+            {!isSuccess && !isPending && !isFailed && t("returnDescUpdated", { status })}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           {subscription && (
             <div className="rounded-lg border p-4 text-sm">
               <div className="flex justify-between py-1">
-                <span className="text-muted-foreground">Amount</span>
+                <span className="text-muted-foreground">{t("returnAmount")}</span>
                 <span className="font-medium">{currencyFormatter.format(subscription.recurring_pre_tax_amount / 100)}</span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-muted-foreground">Status</span>
+                <span className="text-muted-foreground">{t("returnStatus")}</span>
                 <span className="capitalize font-medium">{status.replace("_", " ")}</span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-muted-foreground">Billing Period</span>
+                <span className="text-muted-foreground">{t("returnBillingPeriod")}</span>
                 <span className="capitalize font-medium">{subscription.subscription_period_interval}ly</span>
               </div>
               {subscription.next_billing_date && (
                 <div className="flex justify-between py-1">
-                  <span className="text-muted-foreground">Next Billing Date</span>
-                  <span className="font-medium">{new Date(subscription.next_billing_date).toLocaleDateString()}</span>
+                  <span className="text-muted-foreground">{t("returnNextBillingDate")}</span>
+                  <span className="font-medium">{format(new Date(subscription.next_billing_date), "PPP", { locale: dateLocale })}</span>
                 </div>
               )}
             </div>
@@ -75,11 +87,11 @@ export default async function ReturnPage({ searchParams }: { searchParams: Promi
         <div className="flex flex-col gap-2 p-4">
           <Button asChild className="w-full">
             <Link href="/dashboard">
-              Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+              {t("goToDashboard")} <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
           <Button asChild variant="outline" className="w-full">
-            <Link href="/dashboard/billing">View Billing Details</Link>
+            <Link href="/dashboard/billing">{t("viewBillingDetails")}</Link>
           </Button>
         </div>
       </div>

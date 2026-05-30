@@ -24,9 +24,11 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from "@/queries/category.query";
-import { ZCreateCategorySchema, ICreateCategoryProps, ZUpdateCategorySchema } from "@/types/category.type";
+import { ICreateCategoryProps } from "@/types/category.type";
 import { toast } from "sonner";
 import useSubscription from "@/hooks/use-subscription";
+import { useTranslations } from "next-intl";
+import { z } from "zod";
 
 export default function CategoryPage() {
   const { hasAccess } = useSubscription();
@@ -37,11 +39,17 @@ export default function CategoryPage() {
   const createCategory = useCreateCategory();
   const deleteCategory = useDeleteCategory();
   const updateCategory = useUpdateCategory();
+  const t = useTranslations("dashboard.categories");
+  const tc = useTranslations("dashboard.common");
 
   const categories = data?.data || [];
 
+  const createCategorySchema = z.object({
+    name: z.string().min(1, { message: t("categoryNameRequired") }).max(50, { message: t("categoryNameTooLong") }),
+  });
+
   const form = useForm<ICreateCategoryProps>({
-    resolver: zodResolver(ZCreateCategorySchema),
+    resolver: zodResolver(createCategorySchema),
     defaultValues: { name: "" },
   });
 
@@ -55,9 +63,9 @@ export default function CategoryPage() {
     const promise = createCategory.mutateAsync(values);
 
     toast.promise(promise, {
-      loading: "Creating category...",
-      success: "Category added",
-      error: (error) => error.message || "Failed to create category",
+      loading: t("creating"),
+      success: t("created"),
+      error: (error) => error.message || t("createFailed"),
     });
 
     promise.then(() => form.reset({ name: "" }));
@@ -68,9 +76,9 @@ export default function CategoryPage() {
     const promise = deleteCategory.mutateAsync(categoryId);
 
     toast.promise(promise, {
-      loading: "Deleting category...",
-      success: `${categoryName} removed`,
-      error: (error) => error.message || "Failed to delete category",
+      loading: t("deleting"),
+      success: t("removed", { name: categoryName }),
+      error: (error) => error.message || t("deleteFailed"),
     });
 
     promise.finally(() => setDeleteId(null));
@@ -87,18 +95,18 @@ export default function CategoryPage() {
   };
 
   const handleUpdate = (categoryId: string) => {
-    const parsed = ZUpdateCategorySchema.safeParse({ name: editValue });
+    const parsed = createCategorySchema.safeParse({ name: editValue });
     if (!parsed.success) {
-      toast.error("Invalid name");
+      toast.error(t("invalidName"));
       return;
     }
 
     const promise = updateCategory.mutateAsync({ id: categoryId, data: parsed.data });
 
     toast.promise(promise, {
-      loading: "Updating category...",
-      success: "Category updated",
-      error: (error) => error.message || "Failed to update category",
+      loading: t("updating"),
+      success: t("updated"),
+      error: (error) => error.message || t("updateFailed"),
     });
 
     promise.then(() => cancelEditing());
@@ -106,7 +114,7 @@ export default function CategoryPage() {
 
   return (
     <div className="space-y-8 p-4">
-      <PageHeader title="Categories" description="Organize your spending with clear, reusable labels." />
+      <PageHeader title={t("title")} description={t("description")} />
 
       <div className="grid gap-6">
         <section className="rounded-2xl border bg-gradient-to-br from-muted/60 via-background to-background p-5 shadow-sm">
@@ -115,18 +123,18 @@ export default function CategoryPage() {
               <Sparkles className="h-5 w-5" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-xl font-semibold">Create a category</h2>
-              <p className="text-sm text-muted-foreground">Keep your transactions tidy. Short, clear names work best.</p>
+              <h2 className="text-xl font-semibold">{t("createTitle")}</h2>
+              <p className="text-sm text-muted-foreground">{t("createSubtitle")}</p>
             </div>
           </div>
 
           <form onSubmit={form.handleSubmit(handleCreate)} className="mt-6 space-y-4">
             <Field>
-              <FieldLabel htmlFor="name">Category name</FieldLabel>
+              <FieldLabel htmlFor="name">{t("categoryName")}</FieldLabel>
               <FieldContent>
-                <Input id="name" placeholder="e.g. Groceries" {...form.register("name")} disabled={isCreating} />
+                <Input id="name" placeholder={t("categoryNamePlaceholder")} {...form.register("name")} disabled={isCreating} />
                 <FieldError errors={[form.formState.errors.name]} />
-                <FieldDescription>Names are case-insensitive and must be unique.</FieldDescription>
+                <FieldDescription>{t("nameDescription")}</FieldDescription>
               </FieldContent>
             </Field>
 
@@ -143,10 +151,10 @@ export default function CategoryPage() {
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-muted-foreground">Use clear names to improve analytics and filtering.</p>
+              <p className="text-xs text-muted-foreground">{t("clearNamesTip")}</p>
               <Button type="submit" disabled={isCreating || !hasAccess("categories", categories.length + 1)}>
                 {isCreating ? <Spinner className="mr-2" /> : <Plus className="mr-2 h-4 w-4" />}
-                {hasAccess("categories", categories.length + 1) ? "Add Category" : "Upgrade to add more"}
+                {hasAccess("categories", categories.length + 1) ? t("addCategory") : t("upgradeToAddMore")}
               </Button>
             </div>
           </form>
@@ -156,7 +164,7 @@ export default function CategoryPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Tag className="h-4 w-4" />
-              <span>{categories.length} categories</span>
+              <span>{t("countCategories", { count: categories.length })}</span>
             </div>
           </div>
 
@@ -178,11 +186,11 @@ export default function CategoryPage() {
                 <EmptyMedia variant="icon">
                   <Tag className="h-4 w-4" />
                 </EmptyMedia>
-                <EmptyTitle>No categories yet</EmptyTitle>
-                <EmptyDescription>Add your first category to keep expenses organized.</EmptyDescription>
+                <EmptyTitle>{t("noCategoriesYet")}</EmptyTitle>
+                <EmptyDescription>{t("addFirstCategory")}</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
-                <Button onClick={() => form.setFocus("name")}>Start with a name</Button>
+                <Button onClick={() => form.setFocus("name")}>{t("startWithName")}</Button>
               </EmptyContent>
             </Empty>
           ) : (
@@ -198,7 +206,7 @@ export default function CategoryPage() {
                             variant="ghost"
                             size="icon"
                             className="h-9 w-9 text-green-600 hover:text-green-700"
-                            aria-label="Save category name"
+                            aria-label={tc("save")}
                             onClick={() => handleUpdate(category.id)}
                             disabled={isUpdating}>
                             {isUpdating ? <Spinner /> : <Check className="h-4 w-4" />}
@@ -207,7 +215,7 @@ export default function CategoryPage() {
                             variant="ghost"
                             size="icon"
                             className="h-9 w-9 text-muted-foreground"
-                            aria-label="Cancel editing"
+                            aria-label={tc("cancel")}
                             onClick={cancelEditing}
                             disabled={isUpdating}>
                             <X className="h-4 w-4" />
@@ -217,14 +225,14 @@ export default function CategoryPage() {
                         <div className="flex items-start justify-between gap-2">
                           <div className="space-y-1">
                             <p className="font-semibold leading-tight">{category.name}</p>
-                            <p className="text-xs text-muted-foreground">Used across expenses and filters.</p>
+                            <p className="text-xs text-muted-foreground">{t("usedAcrossExpenses")}</p>
                           </div>
                           <div className="flex items-center gap-1">
                             <Button
                               variant="ghost"
                               size="icon"
                               className="h-9 w-9 text-muted-foreground hover:text-primary"
-                              aria-label={`Edit ${category.name}`}
+                              aria-label={`${tc("edit")} ${category.name}`}
                               onClick={() => startEditing(category.id, category.name)}
                               disabled={isUpdating}>
                               <Pencil className="h-4 w-4" />
@@ -235,25 +243,23 @@ export default function CategoryPage() {
                                   variant="ghost"
                                   size="icon"
                                   className="h-9 w-9 text-muted-foreground hover:text-destructive"
-                                  aria-label={`Delete ${category.name}`}
+                                  aria-label={`${tc("delete")} ${category.name}`}
                                   disabled={isDeleting && deleteId === category.id}>
                                   {isDeleting && deleteId === category.id ? <Spinner /> : <Trash2 className="h-4 w-4" />}
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
-                                  <AlertDialogTitle>Delete {category.name}?</AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    This will detach the category from existing transactions. You can add it again later if needed.
-                                  </AlertDialogDescription>
+                                  <AlertDialogTitle>{t("deleteConfirmTitle", { name: category.name })}</AlertDialogTitle>
+                                  <AlertDialogDescription>{t("deleteConfirmDescription")}</AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                                  <AlertDialogCancel disabled={isDeleting}>{tc("cancel")}</AlertDialogCancel>
                                   <AlertDialogAction
                                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                     onClick={() => handleDelete(category.id, category.name)}
                                     disabled={isDeleting && deleteId === category.id}>
-                                    Delete
+                                    {tc("delete")}
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>

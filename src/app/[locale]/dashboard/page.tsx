@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useExpenseOverview } from "@/queries/expense.query";
-import { differenceInDays, format, subDays } from "date-fns";
+import { differenceInDays, subDays } from "date-fns";
 import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, TrendingUpIcon, WalletIcon, ReceiptIcon, TargetIcon } from "lucide-react";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
@@ -17,6 +17,8 @@ import { useSession } from "@/lib/auth-client";
 import { getCurrencySymbol } from "@/lib/currencies";
 import Onboarding from "@/components/blocks/onboarding";
 import useSubscription from "@/hooks/use-subscription";
+import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/lib/date-formatter";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -24,6 +26,9 @@ export default function DashboardPage() {
   const { data: session } = useSession();
   const currencySymbol = getCurrencySymbol(session?.user?.currency);
   const { hasAccess } = useSubscription();
+  const t = useTranslations("dashboard.overview");
+  const tc = useTranslations("dashboard.common");
+  const formatDate = useFormatDate();
 
   const [range, setRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 7),
@@ -44,12 +49,12 @@ export default function DashboardPage() {
 
   return (
     <div className="p-4 space-y-6 relative">
-      <PageHeader title="Overview" description="Summary of your recent activity and statistics">
+      <PageHeader title={t("title")} description={t("description")}>
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline">
               <CalendarIcon />
-              {range?.from && range?.to ? `${format(range.from, "MMM d")} - ${format(range.to, "MMM d, yyyy")}` : "Select date range"}
+              {range?.from && range?.to ? `${formatDate(range.from, "MMM d")} - ${formatDate(range.to, "MMM d, yyyy")}` : t("selectDateRange")}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto overflow-hidden p-0" align="end">
@@ -79,9 +84,9 @@ export default function DashboardPage() {
         </div>
       ) : error || !data?.success ? (
         <div className="flex flex-col items-center justify-center p-12 text-center">
-          <p className="text-muted-foreground">Failed to load overview data</p>
+          <p className="text-muted-foreground">{t("failedToLoad")}</p>
           <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
-            Retry
+            {t("retry")}
           </Button>
         </div>
       ) : (
@@ -91,7 +96,7 @@ export default function DashboardPage() {
             <div className="rounded-lg border bg-card p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Total Spending</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("totalSpending")}</p>
                   <h3 className="mt-2 text-2xl font-bold">
                     {currencySymbol}
                     {overview?.totalSpending.toFixed(2)}
@@ -112,10 +117,12 @@ export default function DashboardPage() {
                     <span className={overview.monthOverMonthChange > 0 ? "text-destructive" : "text-green-500"}>
                       {Math.abs(overview.monthOverMonthChange).toFixed(1)}%
                     </span>
-                    <span className="ml-1 text-muted-foreground">vs last {selectedPeriodDays ?? "N/A"} days</span>
+                    <span className="ml-1 text-muted-foreground">
+                      {selectedPeriodDays ? t("vsLastDays", { days: selectedPeriodDays }) : ""}
+                    </span>
                   </>
                 ) : (
-                  <span className="text-muted-foreground">No previous data</span>
+                  <span className="text-muted-foreground">{t("noPreviousData")}</span>
                 )}
               </div>
             </div>
@@ -123,7 +130,7 @@ export default function DashboardPage() {
             <div className="rounded-lg border bg-card p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Transactions</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("transactions")}</p>
                   <h3 className="mt-2 text-2xl font-bold">{overview?.totalTransactions}</h3>
                 </div>
                 <div className="rounded-full bg-blue-500/10 p-3">
@@ -131,14 +138,14 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="mt-4 flex items-center text-sm text-muted-foreground">
-                <span>Total expense entries</span>
+                <span>{t("totalExpenseEntries")}</span>
               </div>
             </div>
 
             <div className="rounded-lg border bg-card p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Daily Average</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dailyAverage")}</p>
                   <h3 className="mt-2 text-2xl font-bold">
                     {currencySymbol}
                     {overview?.averageDaily.toFixed(2)}
@@ -149,14 +156,14 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="mt-4 flex items-center text-sm text-muted-foreground">
-                <span>Average per day</span>
+                <span>{t("averagePerDay")}</span>
               </div>
             </div>
 
             <div className="rounded-lg border bg-card p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Avg Transaction</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("avgTransaction")}</p>
                   <h3 className="mt-2 text-2xl font-bold">
                     {currencySymbol}
                     {overview?.averageTransaction.toFixed(2)}
@@ -167,7 +174,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="mt-4 flex items-center text-sm text-muted-foreground">
-                <span>Per transaction</span>
+                <span>{t("perTransaction")}</span>
               </div>
             </div>
           </div>
@@ -177,42 +184,44 @@ export default function DashboardPage() {
             {/* Daily Spending Chart */}
             <div className="rounded-lg border bg-card p-6 shadow-sm lg:col-span-4">
               <div className="mb-4">
-                <h3 className="text-lg font-semibold">Daily Spending Trend</h3>
-                <p className="text-sm text-muted-foreground">Your spending pattern over the {selectedPeriodDays ?? "N/A"} days</p>
+                <h3 className="text-lg font-semibold">{t("dailySpendingTrend")}</h3>
+                <p className="text-sm text-muted-foreground">
+                  {selectedPeriodDays ? t("spendingPatternOverDays", { days: selectedPeriodDays }) : ""}
+                </p>
               </div>
               {dailySpending.length > 0 ? (
                 <ChartContainer
                   config={{
                     amount: {
-                      label: "Amount",
+                      label: t("amount"),
                       color: "var(--chart-1)",
                     },
                   }}
                   className="md:h-100 w-full grid grid-cols-1">
                   <AreaChart data={dailySpending}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tickFormatter={(value) => format(new Date(value), "MMM d")} className="text-xs" />
+                    <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
                     <YAxis className="text-xs" />
                     <ChartTooltip content={<ChartTooltipContent formatter={(value) => `${currencySymbol}${Number(value).toFixed(2)}`} />} />
                     <Area type="monotone" dataKey="amount" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.2} />
                   </AreaChart>
                 </ChartContainer>
               ) : (
-                <div className="flex h-64 items-center justify-center text-muted-foreground">No spending data available</div>
+                <div className="flex h-64 items-center justify-center text-muted-foreground">{t("noSpendingData")}</div>
               )}
             </div>
 
             {/* Category Distribution */}
             <div className="rounded-lg border bg-card p-6 shadow-sm lg:col-span-3">
               <div className="mb-4">
-                <h3 className="text-lg font-semibold">Top Categories</h3>
-                <p className="text-sm text-muted-foreground">Spending by category</p>
+                <h3 className="text-lg font-semibold">{t("topCategories")}</h3>
+                <p className="text-sm text-muted-foreground">{t("spendingByCategory")}</p>
               </div>
               {topCategories.length > 0 ? (
                 <ChartContainer
                   config={{
                     value: {
-                      label: "Amount",
+                      label: t("amount"),
                     },
                   }}
                   className="md:h-100 w-full grid grid-cols-1">
@@ -235,7 +244,7 @@ export default function DashboardPage() {
                   </PieChart>
                 </ChartContainer>
               ) : (
-                <div className="flex h-64 items-center justify-center text-muted-foreground">No category data available</div>
+                <div className="flex h-64 items-center justify-center text-muted-foreground">{t("noCategoryData")}</div>
               )}
             </div>
           </div>
@@ -243,8 +252,8 @@ export default function DashboardPage() {
           {/* Recent Transactions */}
           <div className="rounded-lg border bg-card shadow-sm">
             <div className="border-b p-6">
-              <h3 className="text-lg font-semibold">Recent Transactions</h3>
-              <p className="text-sm text-muted-foreground">Your latest expense entries</p>
+              <h3 className="text-lg font-semibold">{t("recentTransactions")}</h3>
+              <p className="text-sm text-muted-foreground">{t("latestExpenseEntries")}</p>
             </div>
             <div className="p-6">
               {recentTransactions.length > 0 ? (
@@ -253,7 +262,7 @@ export default function DashboardPage() {
                     <div key={transaction.id} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-medium">{transaction.description || "No description"}</p>
+                          <p className="font-medium">{transaction.description || t("noDescription")}</p>
                           <Badge variant="outline" className="text-xs">
                             {transaction.category}
                           </Badge>
@@ -264,7 +273,7 @@ export default function DashboardPage() {
                           )}
                         </div>
                         <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                          <span>{format(new Date(transaction.createdAt), "MMM d, yyyy • h:mm a")}</span>
+                          <span>{formatDate(new Date(transaction.createdAt), "MMM d, yyyy • h:mm a")}</span>
                           {transaction.source && (
                             <>
                               <span>•</span>
@@ -285,8 +294,8 @@ export default function DashboardPage() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <p className="text-muted-foreground">No transactions found</p>
-                  <p className="mt-1 text-sm text-muted-foreground">Start tracking your expenses to see them here</p>
+                  <p className="text-muted-foreground">{t("noTransactionsFound")}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{t("startTrackingExpenses")}</p>
                 </div>
               )}
             </div>

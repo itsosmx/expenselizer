@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { useExpenseAnalytics } from "@/queries/expense.query";
-import { endOfMonth, format, startOfMonth, subMonths } from "date-fns";
+import { endOfMonth, startOfMonth, subMonths } from "date-fns";
 import {
   CalendarIcon,
   TrendingDownIcon,
@@ -19,7 +19,6 @@ import {
   PieChartIcon,
   BarChart3Icon,
   LineChartIcon,
-  DownloadIcon,
 } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import {
@@ -42,6 +41,8 @@ import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import { getCurrencySymbol } from "@/lib/currencies";
 import useSubscription from "@/hooks/use-subscription";
+import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/lib/date-formatter";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -49,6 +50,9 @@ export default function AnalyticsPage() {
   const { data: session } = useSession();
   const currencySymbol = getCurrencySymbol(session?.user?.currency);
   const { hasAccess } = useSubscription();
+  const t = useTranslations("dashboard.analytics");
+  const tc = useTranslations("dashboard.common");
+  const formatDate = useFormatDate();
 
   const [range, setRange] = useState<DateRange | undefined>({
     from: startOfMonth(new Date()),
@@ -72,11 +76,6 @@ export default function AnalyticsPage() {
       from: startOfMonth(subMonths(new Date(), months)),
       to: endOfMonth(new Date()),
     });
-  };
-
-  const handleExport = () => {
-    // TODO: Implement export functionality
-    console.log("Export data", { range, summary, categoryDistribution, dailySpending, categoryTrends });
   };
 
   if (isLoading) {
@@ -104,9 +103,9 @@ export default function AnalyticsPage() {
   if (error || !data?.success) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[500px]">
-        <p className="text-muted-foreground">Failed to load analytics data</p>
+        <p className="text-muted-foreground">{t("failedToLoad")}</p>
         <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
-          Retry
+          {t("retry")}
         </Button>
       </div>
     );
@@ -114,13 +113,13 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6 p-4">
-      <PageHeader title="Analytics" description="Detailed insights and trends about your spending patterns">
+      <PageHeader title={t("title")} description={t("description")}>
         <div className="flex gap-2">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline">
                 <CalendarIcon />
-                {range?.from && range?.to ? `${format(range.from, "MMM d, yyyy")} - ${format(range.to, "MMM d, yyyy")}` : "Select date range"}
+                {range?.from && range?.to ? `${formatDate(range.from, "MMM d, yyyy")} - ${formatDate(range.to, "MMM d, yyyy")}` : t("selectDateRange")}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto overflow-hidden p-0" align="end">
@@ -135,26 +134,22 @@ export default function AnalyticsPage() {
               />
             </PopoverContent>
           </Popover>
-          {/* <Button variant="outline" onClick={handleExport}>
-            <DownloadIcon />
-            Export
-          </Button> */}
         </div>
       </PageHeader>
 
       {/* Quick Date Filters */}
       <div className="flex gap-2 flex-wrap items-center justify-center md:justify-start">
         <Button variant="outline" size="sm" onClick={() => handleQuickRange(0)}>
-          This Month
+          {t("thisMonth")}
         </Button>
         <Button variant="outline" size="sm" onClick={() => handleQuickRange(2)} disabled={!hasAccess("history")}>
-          Last 3 Months {!hasAccess("history") && "(Pro)"}
+          {t("last3Months")} {!hasAccess("history") && t("proLabel")}
         </Button>
         <Button variant="outline" size="sm" onClick={() => handleQuickRange(5)} disabled={!hasAccess("history")}>
-          Last 6 Months {!hasAccess("history") && "(Pro)"}
+          {t("last6Months")} {!hasAccess("history") && t("proLabel")}
         </Button>
         <Button variant="outline" size="sm" onClick={() => handleQuickRange(11)} disabled={!hasAccess("history")}>
-          Last Year {!hasAccess("history") && "(Pro)"}
+          {t("lastYear")} {!hasAccess("history") && t("proLabel")}
         </Button>
       </div>
 
@@ -162,7 +157,7 @@ export default function AnalyticsPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">Total Income</p>
+            <p className="text-sm font-medium text-muted-foreground">{t("totalIncome")}</p>
             <h3 className="text-3xl font-bold text-green-600">
               {currencySymbol}
               {summary?.totalIncome.toFixed(2)}
@@ -173,17 +168,17 @@ export default function AnalyticsPage() {
                   {summary.incomeMonthOverMonthChange > 0 ? (
                     <>
                       <ArrowUpIcon className="mr-1 h-4 w-4 text-green-500" />
-                      <span className="text-green-500">{summary.incomeMonthOverMonthChange.toFixed(1)}% from last month</span>
+                      <span className="text-green-500">{summary.incomeMonthOverMonthChange.toFixed(1)}% {t("fromLastMonth")}</span>
                     </>
                   ) : (
                     <>
                       <ArrowDownIcon className="mr-1 h-4 w-4 text-destructive" />
-                      <span className="text-destructive">{Math.abs(summary.incomeMonthOverMonthChange).toFixed(1)}% from last month</span>
+                      <span className="text-destructive">{Math.abs(summary.incomeMonthOverMonthChange).toFixed(1)}% {t("fromLastMonth")}</span>
                     </>
                   )}
                 </>
               ) : (
-                <span className="text-muted-foreground">No change</span>
+                <span className="text-muted-foreground">{t("noChange")}</span>
               )}
             </div>
           </div>
@@ -191,7 +186,7 @@ export default function AnalyticsPage() {
 
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">Total Expenses</p>
+            <p className="text-sm font-medium text-muted-foreground">{t("totalExpenses")}</p>
             <h3 className="text-3xl font-bold text-destructive">
               {currencySymbol}
               {summary?.totalSpending.toFixed(2)}
@@ -202,17 +197,17 @@ export default function AnalyticsPage() {
                   {summary.monthOverMonthChange > 0 ? (
                     <>
                       <ArrowUpIcon className="mr-1 h-4 w-4 text-destructive" />
-                      <span className="text-destructive">{summary.monthOverMonthChange.toFixed(1)}% from last month</span>
+                      <span className="text-destructive">{summary.monthOverMonthChange.toFixed(1)}% {t("fromLastMonth")}</span>
                     </>
                   ) : (
                     <>
                       <ArrowDownIcon className="mr-1 h-4 w-4 text-green-500" />
-                      <span className="text-green-500">{Math.abs(summary.monthOverMonthChange).toFixed(1)}% from last month</span>
+                      <span className="text-green-500">{Math.abs(summary.monthOverMonthChange).toFixed(1)}% {t("fromLastMonth")}</span>
                     </>
                   )}
                 </>
               ) : (
-                <span className="text-muted-foreground">No change</span>
+                <span className="text-muted-foreground">{t("noChange")}</span>
               )}
             </div>
           </div>
@@ -220,25 +215,25 @@ export default function AnalyticsPage() {
 
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">Net Balance</p>
+            <p className="text-sm font-medium text-muted-foreground">{t("netBalance")}</p>
             <h3 className={cn("text-3xl font-bold", (summary?.netBalance ?? 0) >= 0 ? "text-green-600" : "text-destructive")}>
               {currencySymbol}
               {summary?.netBalance.toFixed(2)}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {summary?.incomeTransactions} income · {summary?.expenseTransactions} expenses
+              {t("incomeTransactions", { count: summary?.incomeTransactions ?? 0 })} · {t("expenseTransactions", { count: summary?.expenseTransactions ?? 0 })}
             </p>
           </div>
         </div>
 
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">Avg. Transaction</p>
+            <p className="text-sm font-medium text-muted-foreground">{t("avgTransaction")}</p>
             <h3 className="text-3xl font-bold">
               {currencySymbol}
               {summary?.averageTransaction.toFixed(2)}
             </h3>
-            <p className="text-xs text-muted-foreground">{summary?.totalTransactions} total transactions</p>
+            <p className="text-xs text-muted-foreground">{t("totalTransactions", { count: summary?.totalTransactions ?? 0 })}</p>
           </div>
         </div>
       </div>
@@ -248,40 +243,40 @@ export default function AnalyticsPage() {
         <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-transparent">
           <TabsTrigger value="income-expense">
             <LineChartIcon className="h-4 w-4" />
-            Income vs Expense
+            {t("tabs.incomeExpense")}
           </TabsTrigger>
           <TabsTrigger value="trends">
             <LineChartIcon className="h-4 w-4" />
-            Expense Trends
+            {t("tabs.trends")}
           </TabsTrigger>
           <TabsTrigger value="categories">
             <PieChartIcon className="h-4 w-4" />
-            Categories
+            {t("tabs.categories")}
           </TabsTrigger>
           <TabsTrigger value="comparison">
             <BarChart3Icon className="h-4 w-4" />
-            Comparison
+            {t("tabs.comparison")}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="income-expense" className="space-y-4 grid grid-cols-1">
           <div className="rounded-lg border bg-card p-6 shadow-sm">
             <div className="mb-4">
-              <h3 className="text-lg font-semibold">Income vs Expense</h3>
-              <p className="text-sm text-muted-foreground">Daily income and expense comparison</p>
+              <h3 className="text-lg font-semibold">{t("charts.incomeVsExpense")}</h3>
+              <p className="text-sm text-muted-foreground">{t("charts.dailyIncomeExpenseComparison")}</p>
             </div>
             <ChartContainer
               config={{
                 income: {
-                  label: "Income",
+                  label: tc("income"),
                   color: "var(--chart-2)",
                 },
                 expense: {
-                  label: "Expense",
+                  label: tc("expense"),
                   color: "var(--chart-1)",
                 },
                 net: {
-                  label: "Net",
+                  label: tc("net"),
                   color: "var(--chart-3)",
                 },
               }}
@@ -299,7 +294,7 @@ export default function AnalyticsPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" tickFormatter={(value) => format(new Date(value), "MMM d")} className="text-xs" />
+                  <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
                   <YAxis className="text-xs" />
                   <ChartTooltip
                     content={({ active, payload }) => {
@@ -309,25 +304,25 @@ export default function AnalyticsPage() {
                             <div className="grid gap-2">
                               <div className="flex flex-col">
                                 <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  {format(new Date(payload[0].payload.date), "MMM d, yyyy")}
+                                  {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
                                 </span>
                                 <div className="mt-1 space-y-1">
                                   <div className="flex items-center justify-between gap-4">
-                                    <span className="text-[0.70rem] text-green-600">Income:</span>
+                                    <span className="text-[0.70rem] text-green-600">{tc("income")}</span>
                                     <span className="font-bold text-green-600">
                                       {currencySymbol}
                                       {payload[0].payload.income}
                                     </span>
                                   </div>
                                   <div className="flex items-center justify-between gap-4">
-                                    <span className="text-[0.70rem] text-destructive">Expense:</span>
+                                    <span className="text-[0.70rem] text-destructive">{tc("expense")}</span>
                                     <span className="font-bold text-destructive">
                                       {currencySymbol}
                                       {payload[0].payload.expense}
                                     </span>
                                   </div>
                                   <div className="flex items-center justify-between gap-4 border-t pt-1">
-                                    <span className="text-[0.70rem]">Net:</span>
+                                    <span className="text-[0.70rem]">{tc("net")}</span>
                                     <span className={cn("font-bold", payload[0].payload.net >= 0 ? "text-green-600" : "text-destructive")}>
                                       {currencySymbol}
                                       {payload[0].payload.net}
@@ -343,9 +338,9 @@ export default function AnalyticsPage() {
                     }}
                   />
                   <Legend />
-                  <Line type="monotone" dataKey="income" stroke="var(--chart-2)" strokeWidth={2} name="Income" dot={false} />
-                  <Line type="monotone" dataKey="expense" stroke="var(--chart-1)" strokeWidth={2} name="Expense" dot={false} />
-                  <Line type="monotone" dataKey="net" stroke="var(--chart-3)" strokeWidth={2} strokeDasharray="5 5" name="Net" dot={false} />
+                  <Line type="monotone" dataKey="income" stroke="var(--chart-2)" strokeWidth={2} name={tc("income")} dot={false} />
+                  <Line type="monotone" dataKey="expense" stroke="var(--chart-1)" strokeWidth={2} name={tc("expense")} dot={false} />
+                  <Line type="monotone" dataKey="net" stroke="var(--chart-3)" strokeWidth={2} strokeDasharray="5 5" name={tc("net")} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </ChartContainer>
@@ -355,13 +350,13 @@ export default function AnalyticsPage() {
         <TabsContent value="trends" className="space-y-4">
           <div className="rounded-lg border bg-card p-6 shadow-sm">
             <div className="mb-4">
-              <h3 className="text-lg font-semibold">Spending Trends</h3>
-              <p className="text-sm text-muted-foreground">Daily spending over time</p>
+              <h3 className="text-lg font-semibold">{t("charts.spendingTrends")}</h3>
+              <p className="text-sm text-muted-foreground">{t("charts.dailySpendingOverTime")}</p>
             </div>
             <ChartContainer
               config={{
                 amount: {
-                  label: "Amount",
+                  label: tc("amount"),
                   color: "var(--chart-1)",
                 },
               }}
@@ -375,7 +370,7 @@ export default function AnalyticsPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" tickFormatter={(value) => format(new Date(value), "MMM d")} className="text-xs" />
+                  <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
                   <YAxis className="text-xs" />
                   <ChartTooltip
                     content={({ active, payload }) => {
@@ -385,13 +380,13 @@ export default function AnalyticsPage() {
                             <div className="grid gap-2">
                               <div className="flex flex-col">
                                 <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  {format(new Date(payload[0].payload.date), "MMM d, yyyy")}
+                                  {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
                                 </span>
                                 <span className="font-bold">
                                   {currencySymbol}
                                   {payload[0].value}
                                 </span>
-                                <span className="text-[0.70rem] text-muted-foreground">{payload[0].payload.count} transactions</span>
+                                <span className="text-[0.70rem] text-muted-foreground">{payload[0].payload.count} {tc("count")}</span>
                               </div>
                             </div>
                           </div>
@@ -411,13 +406,13 @@ export default function AnalyticsPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-lg border bg-card p-6 shadow-sm">
               <div className="mb-4">
-                <h3 className="text-lg font-semibold">Category Distribution</h3>
-                <p className="text-sm text-muted-foreground">Spending by category</p>
+                <h3 className="text-lg font-semibold">{t("charts.categoryDistribution")}</h3>
+                <p className="text-sm text-muted-foreground">{t("charts.spendingByCategory")}</p>
               </div>
               <ChartContainer
                 config={{
                   value: {
-                    label: "Amount",
+                    label: tc("amount"),
                   },
                 }}
                 className="md:h-75 w-full">
@@ -448,7 +443,7 @@ export default function AnalyticsPage() {
                                     {currencySymbol}
                                     {payload[0].value}
                                   </span>
-                                  <span className="text-[0.70rem] text-muted-foreground">{payload[0].payload.percentage.toFixed(1)}% of total</span>
+                                  <span className="text-[0.70rem] text-muted-foreground">{payload[0].payload.percentage.toFixed(1)}% {t("charts.ofTotal")}</span>
                                 </div>
                               </div>
                             </div>
@@ -464,8 +459,8 @@ export default function AnalyticsPage() {
 
             <div className="rounded-lg border bg-card p-6 shadow-sm">
               <div className="mb-4">
-                <h3 className="text-lg font-semibold">Top Categories</h3>
-                <p className="text-sm text-muted-foreground">Highest spending categories</p>
+                <h3 className="text-lg font-semibold">{t("charts.topCategories")}</h3>
+                <p className="text-sm text-muted-foreground">{t("charts.highestSpendingCategories")}</p>
               </div>
               <div className="space-y-4">
                 {topCategories.slice(0, 5).map((category, index) => (
@@ -502,17 +497,17 @@ export default function AnalyticsPage() {
         <TabsContent value="comparison" className="space-y-4">
           <div className="rounded-lg border bg-card p-6 shadow-sm">
             <div className="mb-4">
-              <h3 className="text-lg font-semibold">Daily Comparison</h3>
-              <p className="text-sm text-muted-foreground">Transaction amount vs transaction count</p>
+              <h3 className="text-lg font-semibold">{t("charts.dailyComparison")}</h3>
+              <p className="text-sm text-muted-foreground">{t("charts.amountVsCount")}</p>
             </div>
             <ChartContainer
               config={{
                 amount: {
-                  label: "Amount",
+                  label: tc("amount"),
                   color: "var(--chart-1)",
                 },
                 count: {
-                  label: "Count",
+                  label: tc("count"),
                   color: "var(--chart-2)",
                 },
               }}
@@ -520,7 +515,7 @@ export default function AnalyticsPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dailySpending}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" tickFormatter={(value) => format(new Date(value), "MMM d")} className="text-xs" />
+                  <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
                   <YAxis yAxisId="left" className="text-xs" />
                   <YAxis yAxisId="right" orientation="right" className="text-xs" />
                   <ChartTooltip
@@ -531,13 +526,13 @@ export default function AnalyticsPage() {
                             <div className="grid gap-2">
                               <div className="flex flex-col">
                                 <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  {format(new Date(payload[0].payload.date), "MMM d, yyyy")}
+                                  {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
                                 </span>
                                 <span className="font-bold">
                                   {currencySymbol}
                                   {payload[0].value}
                                 </span>
-                                <span className="text-[0.70rem] text-muted-foreground">{payload[1].value} transactions</span>
+                                <span className="text-[0.70rem] text-muted-foreground">{payload[1].value} {tc("count")}</span>
                               </div>
                             </div>
                           </div>
@@ -547,8 +542,8 @@ export default function AnalyticsPage() {
                     }}
                   />
                   <Legend />
-                  <Bar yAxisId="left" dataKey="amount" fill="var(--chart-1)" name="Amount" />
-                  <Bar yAxisId="right" dataKey="count" fill="var(--chart-2)" name="Count" />
+                  <Bar yAxisId="left" dataKey="amount" fill="var(--chart-1)" name={tc("amount")} />
+                  <Bar yAxisId="right" dataKey="count" fill="var(--chart-2)" name={tc("count")} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
@@ -559,8 +554,8 @@ export default function AnalyticsPage() {
       {/* Insights Section */}
       <div className="rounded-lg border bg-card p-6 shadow-sm">
         <div className="mb-4">
-          <h3 className="text-lg font-semibold">Insights</h3>
-          <p className="text-sm text-muted-foreground">Key observations from your spending</p>
+          <h3 className="text-lg font-semibold">{t("insights.title")}</h3>
+          <p className="text-sm text-muted-foreground">{t("insights.keyObservations")}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {summary && summary.netBalance !== 0 && (
@@ -571,13 +566,11 @@ export default function AnalyticsPage() {
                 <TrendingDownIcon className="mt-0.5 h-5 w-5 text-destructive" />
               )}
               <div className="space-y-1">
-                <p className="text-sm font-medium">{summary.netBalance >= 0 ? "Positive Balance" : "Negative Balance"}</p>
+                <p className="text-sm font-medium">{summary.netBalance >= 0 ? t("insights.positiveBalance") : t("insights.negativeBalance")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Your net balance is {currencySymbol}
-                  {Math.abs(summary.netBalance).toFixed(2)}.
                   {summary.netBalance >= 0
-                    ? " You're earning more than you're spending!"
-                    : " You're spending more than you're earning. Consider reviewing your expenses."}
+                    ? t("insights.positiveBalanceDesc", { amount: `${currencySymbol}${Math.abs(summary.netBalance).toFixed(2)}` })
+                    : t("insights.negativeBalanceDesc", { amount: `${currencySymbol}${Math.abs(summary.netBalance).toFixed(2)}` })}
                 </p>
               </div>
             </div>
@@ -590,11 +583,11 @@ export default function AnalyticsPage() {
                 <TrendingDownIcon className="mt-0.5 h-5 w-5 text-green-500" />
               )}
               <div className="space-y-1">
-                <p className="text-sm font-medium">{summary.monthOverMonthChange > 0 ? "Spending Increased" : "Spending Decreased"}</p>
+                <p className="text-sm font-medium">{summary.monthOverMonthChange > 0 ? t("insights.spendingIncreased") : t("insights.spendingDecreased")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Your spending has {summary.monthOverMonthChange > 0 ? "increased" : "decreased"} by{" "}
-                  {Math.abs(summary.monthOverMonthChange).toFixed(1)}% compared to last month.
-                  {summary.monthOverMonthChange > 0 ? " Consider reviewing your budget." : " Great job managing your expenses!"}
+                  {summary.monthOverMonthChange > 0
+                    ? t("insights.spendingIncreasedDesc", { percentage: Math.abs(summary.monthOverMonthChange).toFixed(1) })
+                    : t("insights.spendingDecreasedDesc", { percentage: Math.abs(summary.monthOverMonthChange).toFixed(1) })}
                 </p>
               </div>
             </div>
@@ -603,10 +596,13 @@ export default function AnalyticsPage() {
             <div className="flex items-start gap-3 rounded-lg border p-4">
               <PieChartIcon className="mt-0.5 h-5 w-5 text-primary" />
               <div className="space-y-1">
-                <p className="text-sm font-medium">Top Spending Category</p>
+                <p className="text-sm font-medium">{t("insights.topSpendingCategory")}</p>
                 <p className="text-xs text-muted-foreground">
-                  {topCategories[0].name} accounts for {topCategories[0].percentage.toFixed(1)}% ({currencySymbol}
-                  {topCategories[0].value.toFixed(2)}) of your total spending.
+                  {t("insights.topSpendingCategoryDesc", {
+                    name: topCategories[0].name,
+                    percentage: topCategories[0].percentage.toFixed(1),
+                    amount: `${currencySymbol}${topCategories[0].value.toFixed(2)}`,
+                  })}
                 </p>
               </div>
             </div>
@@ -619,10 +615,11 @@ export default function AnalyticsPage() {
                 <TrendingDownIcon className="mt-0.5 h-5 w-5 text-destructive" />
               )}
               <div className="space-y-1">
-                <p className="text-sm font-medium">{summary.incomeMonthOverMonthChange > 0 ? "Income Increased" : "Income Decreased"}</p>
+                <p className="text-sm font-medium">{summary.incomeMonthOverMonthChange > 0 ? t("insights.incomeIncreased") : t("insights.incomeDecreased")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Your income has {summary.incomeMonthOverMonthChange > 0 ? "increased" : "decreased"} by{" "}
-                  {Math.abs(summary.incomeMonthOverMonthChange).toFixed(1)}% compared to last month.
+                  {summary.incomeMonthOverMonthChange > 0
+                    ? t("insights.incomeIncreasedDesc", { percentage: Math.abs(summary.incomeMonthOverMonthChange).toFixed(1) })
+                    : t("insights.incomeDecreasedDesc", { percentage: Math.abs(summary.incomeMonthOverMonthChange).toFixed(1) })}
                 </p>
               </div>
             </div>
