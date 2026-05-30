@@ -98,7 +98,6 @@ export const auth = betterAuth({
             }
             case "subscription.updated": {
               const subscription = payload.data;
-              console.log("Subscription updated webhook received:", subscription);
               await prisma.user.updateMany({
                 where: { paymentCustomerId: subscription.customer.customer_id },
                 data: {

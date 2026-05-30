@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "siteName": "Expenselizer",
+    "tagline": "Expense Management Simplified",
+    "defaultDescription": "Track, manage, and analyze your expenses efficiently with Expenselizer. Connect your Telegram account to log expenses on the go.",
+    "home": {
+      "title": "Expense Management Simplified | Expenselizer",
+      "description": "Track, manage, and analyze your expenses efficiently with Expenselizer. Connect your Telegram account to log expenses on the go."
+    },
+    "contact": {
+      "title": "Contact Us | Expenselizer",
+      "description": "Get in touch with the Expenselizer team for support, inquiries, or feedback."
+    },
+    "privacy": {
+      "title": "Privacy Policy | Expenselizer",
+      "description": "Learn how Expenselizer collects, uses, and protects your personal and financial data."
+    },
+    "terms": {
+      "title": "Terms and Conditions | Expenselizer",
+      "description": "Read the terms and conditions of using Expenselizer."
+    },
+    "signin": {
+      "title": "Sign In | Expenselizer",
+      "description": "Sign in to your Expenselizer account to track and manage your expenses."
+    },
+    "signup": {
+      "title": "Sign Up | Expenselizer",
+      "description": "Create a free Expenselizer account and start tracking your expenses today."
+    },
+    "dashboard": {
+      "title": "Dashboard | Expenselizer",
+      "description": "View and manage your expenses, transactions, and reports."
+    }
+  },
+  "jsonLd": {
+    "siteDescription": "Expense management simplified with Telegram integration.",
+    "softwareAppDescription": "A modern expense tracker with Telegram bot integration, visual reports, and budget management.",
+    "featureList": [
+      "Telegram Integration",
+      "Expense Tracking",
+      "Financial Reports",
+      "Budget Management"
+    ],
+    "faqName": "Frequently Asked Questions | Expenselizer"
+  }
+}

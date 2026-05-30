@@ -6,7 +6,7 @@ export interface IPricingPlanProps {
     year: { amount: number; productId: string };
   }
   features: {
-    id: "telegram_logging" | "expense_limit" | "advanced_analytics" | "history" | "categories";
+    id: "telegram_logging" | "expense_limit" | "advanced_analytics" | "history" | "categories" | "ai_logging" | "manual_logging";
     name: string;
     description: string;
     value: boolean | number
@@ -26,8 +26,9 @@ export const PricingPlans: IPricingPlanProps[] = [
     features: [
       { value: true, id: "telegram_logging", name: "Telegram Expense Logging", description: "Log expenses instantly using the Expenselizer Telegram bot." },
       { value: 250, id: "expense_limit", name: "Expenses / Month", description: "Track up to 250 expenses every month." },
-      { value: false, id: "history", name: "Expense History", description: "Get a monthly overview of your spending habits.", },
+      { value: false, id: "history", name: "Expense History", description: "Only available for one month.", },
       { value: 10, id: "categories", name: "Expense Categories", description: "Organize your expenses into up to 10 different categories." },
+      // { value: true, id: "manual_logging", name: "Manual Logging", description: "Log expenses manually without AI assistance." }
     ],
     isPopular: false
   },
@@ -55,7 +56,7 @@ export const PricingPlans: IPricingPlanProps[] = [
         value: true
       },
       { value: 100, id: "categories", name: "Expense Categories", description: "Organize your expenses into up to 10 different categories." },
-
+      // { value: true, id: "ai_logging", name: "AI-Powered Logging", description: "Just chat what you spent and let our AI do the rest. Available in English, Spanish, and French." }
     ]
   }
 ] as const;

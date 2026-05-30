@@ -2,45 +2,44 @@ import type { MetadataRoute } from "next";
 
 const baseUrl = process.env.BASE_URL || "https://expenselizer.com";
 
+const pages = [
+  { path: "/", changeFrequency: "weekly" as const, priority: 1 },
+  { path: "/contact", changeFrequency: "monthly" as const, priority: 0.6 },
+  { path: "/privacy-policy", changeFrequency: "yearly" as const, priority: 0.3 },
+  { path: "/terms-and-condition", changeFrequency: "yearly" as const, priority: 0.3 },
+  { path: "/signin", changeFrequency: "monthly" as const, priority: 0.4 },
+  { path: "/signup", changeFrequency: "monthly" as const, priority: 0.4 },
+];
+
+const locales = ["en", "ar"];
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  return [
-    {
-      url: `${baseUrl}/`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6
-    },
-    {
-      url: `${baseUrl}/privacy-policy`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3
-    },
-    {
-      url: `${baseUrl}/terms-and-condition`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3
-    },
-    {
-      url: `${baseUrl}/signin`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4
-    },
-    {
-      url: `${baseUrl}/signup`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4
+  const entries: MetadataRoute.Sitemap = [];
+
+  for (const locale of locales) {
+    for (const page of pages) {
+      const urlPath = locale === "en" ? page.path : `/${locale}${page.path}`;
+      const url = `${baseUrl}${urlPath}`;
+
+      const languages: Record<string, string> = {};
+      for (const altLocale of locales) {
+        const altPath = altLocale === "en" ? page.path : `/${altLocale}${page.path}`;
+        languages[altLocale] = `${baseUrl}${altPath}`;
+      }
+
+      entries.push({
+        url,
+        lastModified: now,
+        changeFrequency: page.changeFrequency,
+        priority: page.priority,
+        alternates: {
+          languages: languages as any,
+        },
+      });
     }
-  ];
+  }
+
+  return entries;
 }
