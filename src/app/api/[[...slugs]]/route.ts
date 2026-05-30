@@ -1,10 +1,9 @@
 import { auth } from '@/lib/auth';
-import { Elysia, t } from 'elysia'
+import { Elysia } from 'elysia'
 import { WebhookRoutes } from './routes/webhooks';
 import { ExpensesRoutes } from './routes/expenses';
 import { UserRoutes } from './routes/user';
 import { SubscriptionRoutes } from './routes/subscription';
-import { rateLimit } from 'elysia-rate-limit'
 import { ContactRoutes } from './routes/contact';
 
 

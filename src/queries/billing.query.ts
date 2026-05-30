@@ -11,9 +11,7 @@ export function useBillingExchangeRatesQuery() {
           signal,
         });
         const data = await response.json();
-        console.log("Exchange Rates Data:", data);
         const geolocation = await getGeolocation();
-        console.log("User Geolocation:", geolocation);
         const rates: Record<string, number> = data.usd;
         return { rates, localCurrency: geolocation.currency };
       } catch (error) {

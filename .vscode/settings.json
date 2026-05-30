@@ -51,5 +51,10 @@
         "copilot/oswe-vscode-prime"
       ]
     }
-  }
+  },
+  "i18n-ally.localesPaths": [
+    "locales",
+    "src/i18n",
+    "src/lib/messages"
+  ]
 }

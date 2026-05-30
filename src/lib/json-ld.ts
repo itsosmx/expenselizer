@@ -20,7 +20,9 @@ export function getSiteJsonLd(locale: string, t: (key: string) => string) {
   };
 }
 
-export function getSoftwareAppJsonLd(locale: string, t: (key: string) => string) {
+type IntlT = ((key: string) => string) & { raw: (key: string) => unknown };
+
+export function getSoftwareAppJsonLd(locale: string, t: IntlT) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -44,7 +46,7 @@ export function getSoftwareAppJsonLd(locale: string, t: (key: string) => string)
         description: locale === "ar" ? "تتبع المصاريف المتقدم والتقارير." : "Advanced expense tracking and reports.",
       },
     ],
-    featureList: t("jsonLd.featureList") as unknown as string[],
+    featureList: t.raw("jsonLd.featureList") as string[],
     description: t("jsonLd.softwareAppDescription"),
     aggregateRating: {
       "@type": "AggregateRating",
