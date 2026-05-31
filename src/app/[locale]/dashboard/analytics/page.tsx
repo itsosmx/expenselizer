@@ -37,9 +37,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { cn } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
-import { getCurrencySymbol } from "@/lib/currencies";
 import useSubscription from "@/hooks/use-subscription";
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
@@ -48,7 +47,7 @@ const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--cha
 
 export default function AnalyticsPage() {
   const { data: session } = useSession();
-  const currencySymbol = getCurrencySymbol(session?.user?.currency);
+  const currency = session?.user?.currency ?? "USD";
   const { hasAccess } = useSubscription();
   const t = useTranslations("dashboard.analytics");
   const tc = useTranslations("dashboard.common");
@@ -159,8 +158,7 @@ export default function AnalyticsPage() {
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">{t("totalIncome")}</p>
             <h3 className="text-3xl font-bold text-green-600">
-              {currencySymbol}
-              {summary?.totalIncome.toFixed(2)}
+              {summary ? money(summary.totalIncome, currency) : "-"}
             </h3>
             <div className="flex items-center text-sm">
               {summary && summary.incomeMonthOverMonthChange !== 0 ? (
@@ -188,8 +186,7 @@ export default function AnalyticsPage() {
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">{t("totalExpenses")}</p>
             <h3 className="text-3xl font-bold text-destructive">
-              {currencySymbol}
-              {summary?.totalSpending.toFixed(2)}
+              {summary ? money(summary.totalSpending, currency) : "-"}
             </h3>
             <div className="flex items-center text-sm">
               {summary && summary.monthOverMonthChange !== 0 ? (
@@ -217,8 +214,7 @@ export default function AnalyticsPage() {
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">{t("netBalance")}</p>
             <h3 className={cn("text-3xl font-bold", (summary?.netBalance ?? 0) >= 0 ? "text-green-600" : "text-destructive")}>
-              {currencySymbol}
-              {summary?.netBalance.toFixed(2)}
+              {summary ? money(summary.netBalance, currency) : "-"}
             </h3>
             <p className="text-xs text-muted-foreground">
               {t("incomeTransactions", { count: summary?.incomeTransactions ?? 0 })} · {t("expenseTransactions", { count: summary?.expenseTransactions ?? 0 })}
@@ -230,8 +226,7 @@ export default function AnalyticsPage() {
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">{t("avgTransaction")}</p>
             <h3 className="text-3xl font-bold">
-              {currencySymbol}
-              {summary?.averageTransaction.toFixed(2)}
+              {summary ? money(summary.averageTransaction, currency) : "-"}
             </h3>
             <p className="text-xs text-muted-foreground">{t("totalTransactions", { count: summary?.totalTransactions ?? 0 })}</p>
           </div>
@@ -310,22 +305,19 @@ export default function AnalyticsPage() {
                                   <div className="flex items-center justify-between gap-4">
                                     <span className="text-[0.70rem] text-green-600">{tc("income")}</span>
                                     <span className="font-bold text-green-600">
-                                      {currencySymbol}
-                                      {payload[0].payload.income}
+                                      {money(payload[0].payload.income, currency)}
                                     </span>
                                   </div>
                                   <div className="flex items-center justify-between gap-4">
                                     <span className="text-[0.70rem] text-destructive">{tc("expense")}</span>
                                     <span className="font-bold text-destructive">
-                                      {currencySymbol}
-                                      {payload[0].payload.expense}
+                                      {money(payload[0].payload.expense, currency)}
                                     </span>
                                   </div>
                                   <div className="flex items-center justify-between gap-4 border-t pt-1">
                                     <span className="text-[0.70rem]">{tc("net")}</span>
                                     <span className={cn("font-bold", payload[0].payload.net >= 0 ? "text-green-600" : "text-destructive")}>
-                                      {currencySymbol}
-                                      {payload[0].payload.net}
+                                      {money(payload[0].payload.net, currency)}
                                     </span>
                                   </div>
                                 </div>
@@ -383,8 +375,7 @@ export default function AnalyticsPage() {
                                   {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
                                 </span>
                                 <span className="font-bold">
-                                  {currencySymbol}
-                                  {payload[0].value}
+                                  {money(Number(payload[0].value), currency)}
                                 </span>
                                 <span className="text-[0.70rem] text-muted-foreground">{payload[0].payload.count} {tc("count")}</span>
                               </div>
@@ -440,8 +431,7 @@ export default function AnalyticsPage() {
                                 <div className="flex flex-col">
                                   <span className="text-[0.70rem] uppercase text-muted-foreground">{payload[0].name}</span>
                                   <span className="font-bold">
-                                    {currencySymbol}
-                                    {payload[0].value}
+                                    {money(Number(payload[0].value), currency)}
                                   </span>
                                   <span className="text-[0.70rem] text-muted-foreground">{payload[0].payload.percentage.toFixed(1)}% {t("charts.ofTotal")}</span>
                                 </div>
@@ -472,8 +462,7 @@ export default function AnalyticsPage() {
                       </div>
                       <div className="text-right">
                         <div className="text-sm font-bold">
-                          {currencySymbol}
-                          {category.value.toFixed(2)}
+                          {money(category.value, currency)}
                         </div>
                         <div className="text-xs text-muted-foreground">{category.percentage.toFixed(1)}%</div>
                       </div>
@@ -529,8 +518,7 @@ export default function AnalyticsPage() {
                                   {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
                                 </span>
                                 <span className="font-bold">
-                                  {currencySymbol}
-                                  {payload[0].value}
+                                  {money(Number(payload[0].value), currency)}
                                 </span>
                                 <span className="text-[0.70rem] text-muted-foreground">{payload[1].value} {tc("count")}</span>
                               </div>
@@ -569,8 +557,8 @@ export default function AnalyticsPage() {
                 <p className="text-sm font-medium">{summary.netBalance >= 0 ? t("insights.positiveBalance") : t("insights.negativeBalance")}</p>
                 <p className="text-xs text-muted-foreground">
                   {summary.netBalance >= 0
-                    ? t("insights.positiveBalanceDesc", { amount: `${currencySymbol}${Math.abs(summary.netBalance).toFixed(2)}` })
-                    : t("insights.negativeBalanceDesc", { amount: `${currencySymbol}${Math.abs(summary.netBalance).toFixed(2)}` })}
+                    ? t("insights.positiveBalanceDesc", { amount: money(Math.abs(summary.netBalance), currency) })
+                    : t("insights.negativeBalanceDesc", { amount: money(Math.abs(summary.netBalance), currency) })}
                 </p>
               </div>
             </div>
@@ -601,7 +589,7 @@ export default function AnalyticsPage() {
                   {t("insights.topSpendingCategoryDesc", {
                     name: topCategories[0].name,
                     percentage: topCategories[0].percentage.toFixed(1),
-                    amount: `${currencySymbol}${topCategories[0].value.toFixed(2)}`,
+                    amount: money(topCategories[0].value, currency),
                   })}
                 </p>
               </div>

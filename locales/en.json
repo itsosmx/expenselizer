@@ -79,12 +79,7 @@
   "jsonLd": {
     "siteDescription": "Expense management simplified with Telegram integration.",
     "softwareAppDescription": "A modern expense tracker with Telegram bot integration, visual reports, and budget management.",
-    "featureList": [
-      "Telegram Integration",
-      "Expense Tracking",
-      "Financial Reports",
-      "Budget Management"
-    ],
+    "featureList": ["Telegram Integration", "Expense Tracking", "Financial Reports", "Budget Management"],
     "faqName": "Frequently Asked Questions | Expenselizer"
   },
   "home": {
@@ -155,12 +150,7 @@
     "checkoutError": "An error occurred during checkout. Please try again.",
     "publicTitle": "Simple, Transparent, <highlight>Empowering.</highlight>",
     "publicSubtitle": "Choose the plan that fits your financial velocity. Start for free, upgrade for power.",
-    "publicFeatures": [
-      "Unlimited Transaction Logging",
-      "Smart Categorization",
-      "Monthly Reports",
-      "Secure Cloud Storage"
-    ],
+    "publicFeatures": ["Unlimited Transaction Logging", "Smart Categorization", "Monthly Reports", "Secure Cloud Storage"],
     "premiumAccess": "Premium Access",
     "freeTrialLabel": "Free",
     "trialPeriod": "/ 7-day trial",
@@ -570,7 +560,8 @@
       "transactions": "Transactions",
       "categories": "Categories",
       "settings": "Settings",
-      "billing": "Billing"
+      "billing": "Billing",
+      "feedback": "Send Feedback"
     },
     "onboarding": {
       "welcomeTitle": "Welcome to Expenselizer!",

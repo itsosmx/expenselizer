@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useInfiniteTransactions, useDeleteTransaction, useUpdateTransaction } from "@/queries/expense.query";
 import { ArrowDownRight, ArrowUpRight, Loader2, Search, X, Plus, Trash2, Pencil } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
@@ -34,7 +34,6 @@ import { useCategories } from "@/queries/category.query";
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
 import { useSession } from "@/lib/auth-client";
-import { getCurrencySymbol } from "@/lib/currencies";
 
 export default function TransactionsPage() {
   const [search, setSearch] = useState("");
@@ -53,7 +52,7 @@ export default function TransactionsPage() {
   const tc = useTranslations("dashboard.common");
   const formatDate = useFormatDate();
   const { data: session } = useSession();
-  const currencySymbol = getCurrencySymbol(session?.user?.currency);
+  const currency = session?.user?.currency ?? "USD";
 
   const editSchema = z.object({
     amount: z.number().positive({ message: tc("amountMustBePositive") }),
@@ -303,7 +302,7 @@ export default function TransactionsPage() {
                 <div className="flex items-center gap-2 shrink-0 ml-4">
                   <div className="text-right">
                     <p className={cn("font-semibold text-lg", isExpense ? "text-destructive" : "text-green-500")}>
-                      {isExpense ? "-" : "+"}{currencySymbol}{transaction.amount.toFixed(2)}
+                      {isExpense ? "-" : "+"}{money(transaction.amount, currency)}
                     </p>
                   </div>
                   <Dialog open={editingTransaction?.id === transaction.id} onOpenChange={(open) => (!open ? closeEdit() : openEdit(transaction))}>

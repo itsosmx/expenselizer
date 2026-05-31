@@ -16,7 +16,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BanknoteIcon, BoxesIcon, LayoutDashboardIcon, PieChartIcon, PlusIcon, ReceiptIcon, SettingsIcon } from "lucide-react";
+import { BanknoteIcon, BoxesIcon, LayoutDashboardIcon, MailCheckIcon, PieChartIcon, PlusIcon, ReceiptIcon, SettingsIcon } from "lucide-react";
 import UserButton from "@/components/blocks/user-button";
 import LocaleSwitcher from "@/components/blocks/locale-switcher";
 import { cn } from "@/lib/utils";
@@ -92,7 +92,7 @@ export default function DashboardSidebar() {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.name}>
                     <SidebarMenuButton isActive={currentPath === item.path} asChild>
-                      <Link href={item.path} className="flex items-center gap-2">
+                      <Link href={item.path}>
                         {cloneElement(item.icon)}
                         <span className="truncate">{item.name}</span>
                       </Link>
@@ -103,6 +103,22 @@ export default function DashboardSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
+        <SidebarGroup>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link
+                  href="https://forms.gle/sHcWfiiCZKwD226q7"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-secondary text-secondary-foreground">
+                  <MailCheckIcon />
+                  <span className="truncate">{t("feedback")}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>

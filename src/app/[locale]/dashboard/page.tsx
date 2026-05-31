@@ -12,9 +12,8 @@ import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, TrendingUpIcon, WalletIcon, R
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { cn } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
-import { getCurrencySymbol } from "@/lib/currencies";
 import Onboarding from "@/components/blocks/onboarding";
 import useSubscription from "@/hooks/use-subscription";
 import { useTranslations } from "next-intl";
@@ -24,7 +23,7 @@ const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--cha
 
 export default function DashboardPage() {
   const { data: session } = useSession();
-  const currencySymbol = getCurrencySymbol(session?.user?.currency);
+  const currency = session?.user?.currency ?? "USD";
   const { hasAccess } = useSubscription();
   const t = useTranslations("dashboard.overview");
   const tc = useTranslations("dashboard.common");
@@ -98,8 +97,7 @@ export default function DashboardPage() {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">{t("totalSpending")}</p>
                   <h3 className="mt-2 text-2xl font-bold">
-                    {currencySymbol}
-                    {overview?.totalSpending.toFixed(2)}
+                    {overview ? money(overview.totalSpending, currency) : "-"}
                   </h3>
                 </div>
                 <div className="rounded-full bg-primary/10 p-3">
@@ -147,8 +145,7 @@ export default function DashboardPage() {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">{t("dailyAverage")}</p>
                   <h3 className="mt-2 text-2xl font-bold">
-                    {currencySymbol}
-                    {overview?.averageDaily.toFixed(2)}
+                    {overview ? money(overview.averageDaily, currency) : "-"}
                   </h3>
                 </div>
                 <div className="rounded-full bg-purple-500/10 p-3">
@@ -165,8 +162,7 @@ export default function DashboardPage() {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">{t("avgTransaction")}</p>
                   <h3 className="mt-2 text-2xl font-bold">
-                    {currencySymbol}
-                    {overview?.averageTransaction.toFixed(2)}
+                    {overview ? money(overview.averageTransaction, currency) : "-"}
                   </h3>
                 </div>
                 <div className="rounded-full bg-orange-500/10 p-3">
@@ -202,7 +198,7 @@ export default function DashboardPage() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
                     <YAxis className="text-xs" />
-                    <ChartTooltip content={<ChartTooltipContent formatter={(value) => `${currencySymbol}${Number(value).toFixed(2)}`} />} />
+                    <ChartTooltip content={<ChartTooltipContent formatter={(value) => money(Number(value), currency)} />} />
                     <Area type="monotone" dataKey="amount" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.2} />
                   </AreaChart>
                 </ChartContainer>
@@ -233,13 +229,13 @@ export default function DashboardPage() {
                       cx="50%"
                       cy="50%"
                       outerRadius={80}
-                      label={(entry) => `${entry.name}: ${currencySymbol}${entry.value.toFixed(0)}`}>
+                      label={(entry) => `${entry.name}: ${money(entry.value, currency)}`}>
                       {topCategories.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
                     <ChartTooltip
-                      content={<ChartTooltipContent formatter={(value, name) => [`${currencySymbol}${Number(value).toFixed(2)}`, name]} />}
+                      content={<ChartTooltipContent formatter={(value, name) => [money(Number(value), currency), name]} />}
                     />
                   </PieChart>
                 </ChartContainer>
@@ -285,8 +281,7 @@ export default function DashboardPage() {
                       <div className="text-right">
                         <p className={cn("text-lg font-semibold", transaction.type === "income" ? "text-green-500" : "text-destructive")}>
                           {transaction.type === "income" ? "+" : "-"}
-                          {currencySymbol}
-                          {transaction.amount.toFixed(2)}
+                          {money(transaction.amount, currency)}
                         </p>
                       </div>
                     </div>

@@ -570,7 +570,8 @@
       "transactions": "المعاملات",
       "categories": "الفئات",
       "settings": "الإعدادات",
-      "billing": "الفواتير"
+      "billing": "الفواتير",
+      "feedback": "إرسال ملاحظات"
     },
     "onboarding": {
       "welcomeTitle": "مرحباً بك في Expenselizer!",
