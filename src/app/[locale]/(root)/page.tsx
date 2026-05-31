@@ -9,11 +9,7 @@ import { getSiteJsonLd, getSoftwareAppJsonLd, getFaqPageJsonLd } from "@/lib/jso
 import PricingCardsPublic from "@/components/blocks/pricing-cards-public";
 import { getTranslations } from "next-intl/server";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
 
@@ -25,11 +21,7 @@ export async function generateMetadata({
   });
 }
 
-export default async function LandingPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
@@ -72,9 +64,7 @@ export default async function LandingPage({
               {t.rich("home.heroTitle", {
                 br: () => <br />,
                 highlight: (chunks) => (
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">
-                    {chunks}
-                  </span>
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">{chunks}</span>
                 ),
               })}
             </h1>
@@ -102,7 +92,7 @@ export default async function LandingPage({
             <div className="mt-16 relative w-full max-w-5xl aspect-video rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/5 backdrop-blur-sm animate-fade-in-up delay-500 group">
               <div className="absolute inset-0 bg-linear-to-br from-white/10 to-transparent opacity-50" />
               <video
-                src="/ExpenselizerIntro.mp4"
+                src="/media/dashboard-demo.mp4"
                 autoPlay
                 loop
                 muted
@@ -122,9 +112,7 @@ export default async function LandingPage({
                 <h2 className="text-3xl md:text-5xl leading-relaxed font-bold bg-clip-text text-transparent bg-linear-to-b from-foreground to-foreground/50">
                   {t("home.featuresTitle")}
                 </h2>
-                <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                  {t("home.featuresSubtitle")}
-                </p>
+                <p className="text-xl text-muted-foreground max-w-2xl mx-auto">{t("home.featuresSubtitle")}</p>
               </div>
 
               <div className="grid md:grid-cols-3 gap-8">
@@ -187,9 +175,7 @@ export default async function LandingPage({
                   br: () => <br />,
                 })}
               </h2>
-              <p className="text-xl text-muted-foreground">
-                {t("home.ctaDescription")}
-              </p>
+              <p className="text-xl text-muted-foreground">{t("home.ctaDescription")}</p>
               <Link href="/signup">
                 <Button
                   size="lg"

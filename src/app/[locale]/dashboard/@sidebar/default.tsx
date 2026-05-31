@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/sidebar";
 import { BanknoteIcon, BoxesIcon, LayoutDashboardIcon, PieChartIcon, PlusIcon, ReceiptIcon, SettingsIcon } from "lucide-react";
 import UserButton from "@/components/blocks/user-button";
+import LocaleSwitcher from "@/components/blocks/locale-switcher";
 import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -47,7 +48,7 @@ export default function DashboardSidebar() {
         ],
       },
     ],
-    [t]
+    [t],
   );
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export default function DashboardSidebar() {
   const locale = useLocale();
 
   return (
-    <Sidebar side={locale === "ar" ? "right" : "left"} collapsible="icon" >
+    <Sidebar side={locale === "ar" ? "right" : "left"} collapsible="icon">
       <SidebarContent>
         <SidebarHeader>
           <SidebarMenu>
@@ -74,7 +75,7 @@ export default function DashboardSidebar() {
                 </Link>
                 <div
                   className={cn("flex-1 text-left text-xs leading-tight hidden", {
-                    "grid": sidebarState !== "collapsed",
+                    grid: sidebarState !== "collapsed",
                   })}>
                   <span className="truncate font-bold text-lg">Expenselizer</span>
                 </div>
@@ -91,9 +92,7 @@ export default function DashboardSidebar() {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.name}>
                     <SidebarMenuButton isActive={currentPath === item.path} asChild>
-                      <Link
-                        href={item.path}
-                        className="flex items-center gap-2">
+                      <Link href={item.path} className="flex items-center gap-2">
                         {cloneElement(item.icon)}
                         <span className="truncate">{item.name}</span>
                       </Link>
@@ -107,6 +106,9 @@ export default function DashboardSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
+          <div className={cn("px-2 pb-2", { hidden: sidebarState === "collapsed" })}>
+            <LocaleSwitcher variant="select" />
+          </div>
           <UserButton extended={sidebarState !== "collapsed"} />
         </SidebarMenu>
       </SidebarFooter>

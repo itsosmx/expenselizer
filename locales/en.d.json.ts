@@ -297,6 +297,7 @@ declare const messages: {
       "noDescription": "No description",
       "noTransactionsFound": "No transactions found",
       "startTrackingExpenses": "Start tracking your expenses to see them here",
+      "amount": "Amount",
       "failedToLoad": "Failed to load overview data",
       "retry": "Retry"
     },

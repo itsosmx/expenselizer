@@ -15,14 +15,11 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
-
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const cairo = Alexandria({ subsets: ["arabic"], variable: "--font-cairo" });
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -47,7 +44,7 @@ export default async function RootLayout({
   const { locale } = await params;
 
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${cairo.variable} antialiased`}>
         <NextIntlClientProvider>
           <DirectionProvider dir={locale === "ar" ? "rtl" : "ltr"}>

@@ -294,6 +294,7 @@
       "noDescription": "لا يوجد وصف",
       "noTransactionsFound": "لم يتم العثور على معاملات",
       "startTrackingExpenses": "ابدأ بتتبع مصاريفك لتراها هنا",
+      "amount": "المبلغ",
       "failedToLoad": "فشل تحميل بيانات النظرة العامة",
       "retry": "إعادة المحاولة"
     },
