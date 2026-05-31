@@ -81,7 +81,8 @@ export const auth = betterAuth({
       paymentId: { type: "string", required: false },
       paymentCustomerId: { type: "string", required: false },
       paymentProductId: { type: "string", required: false },
-      currency: { type: "string", required: false }
+      currency: { type: "string", required: false },
+      isAdmin: { type: "boolean", required: false, default: false }
     }
   },
   plugins: [

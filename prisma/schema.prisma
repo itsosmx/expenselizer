@@ -5,7 +5,7 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
@@ -32,6 +32,7 @@ model User {
   telegramLastName      String?
   categories            Category[]
   token                 String?      @unique
+  dodoCustomerId        String?
   // payment-related fields
   paymentCustomerId     String?
   paymentSubscriptionId String?
@@ -39,6 +40,7 @@ model User {
   paymentId             String?
   paymentProductId      String?
   connections           Connection[]
+  isAdmin               Boolean      @default(false)
 
   @@unique([email])
   @@index([telegramChatId])

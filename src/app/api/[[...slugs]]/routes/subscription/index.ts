@@ -4,6 +4,7 @@ import { dodoPaymentsClient } from '@/lib/dodopayments';
 import { prisma } from '@/lib/prisma';
 import { SubscriptionStatus } from '@/types/billing.type';
 import { PricingPlans } from '@/lib/pricing';
+import { addYears } from 'date-fns';
 
 export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
   .macro({
@@ -21,10 +22,29 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
   })
   .get("/", async ({ user }) => {
     try {
+
+      if (user.isAdmin) {
+        return {
+          data: {
+            status: SubscriptionStatus.Active,
+            product_id: PricingPlans.find(plan => plan.id === "pro")?.prices.month.productId,
+            paymentSubscriptionId: "admin-subscription",
+            cancel_at_next_billing_date: false,
+            current_period_end: addYears(new Date(), 1).toISOString(), // 1 year from now
+            cancelled_at: null,
+            created_at: new Date().toISOString(),
+            next_billing_date: addYears(new Date(), 1).toISOString(), // 1 year from now
+            previous_billing_date: new Date().toISOString(),
+          }
+        }
+      }
+
       if (!user.paymentCustomerId || !user.paymentSubscriptionId) {
         return { data: null }
       };
+
       const subscriptions = await dodoPaymentsClient.subscriptions.retrieve(user.paymentSubscriptionId)
+
 
       return { data: subscriptions };
     } catch (error) {
