@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Send, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,41 +52,56 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
         <main className="flex-1">
           {/* HERO SECTION */}
-          <section className="relative flex flex-col items-center justify-center px-6 py-24 md:py-32 lg:py-40 text-center space-y-8">
+          <section className="relative flex flex-col items-center justify-center px-6 py-24 md:py-32 lg:py-40 max-w-7xl mx-auto">
             {/* Ambient Hero Glow */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-primary/10 to-secondary/10 rounded-full blur-[120px] -z-10" />
 
-            <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary backdrop-blur-sm animate-fade-in-up">
-              <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
-              {t("home.badge")}
-            </div>
+            <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-16 lg:gap-24 w-full">
+              <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left space-y-8">
+                <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary backdrop-blur-sm animate-fade-in-up">
+                  <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
+                  {t("home.badge")}
+                </div>
 
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl leading-[1.1] animate-fade-in-up delay-100">
-              {t.rich("home.heroTitle", {
-                br: () => <br />,
-                highlight: (chunks) => (
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">{chunks}</span>
-                ),
-              })}
-            </h1>
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl leading-[1.1] animate-fade-in-up delay-100">
+                  {t.rich("home.heroTitle", {
+                    br: () => <br />,
+                    highlight: (chunks) => (
+                      <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">{chunks}</span>
+                    ),
+                  })}
+                </h1>
 
-            <p className="max-w-2xl text-lg md:text-xl text-muted-foreground leading-relaxed animate-fade-in-up delay-200">
-              {t("home.heroDescription")}
-            </p>
+                <p className="max-w-2xl text-lg md:text-xl text-muted-foreground leading-relaxed animate-fade-in-up delay-200">
+                  {t("home.heroDescription")}
+                </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 items-center animate-fade-in-up delay-300">
-              <Link href="/signup">
-                <Button
-                  size="lg"
-                  className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 bg-gradient-to-r from-primary to-secondary border-none">
-                  {t("home.startJourney")} <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="#features">
-                <Button variant="ghost" size="lg" className="rounded-full px-8 py-6 text-lg hover:bg-primary/5">
-                  {t("home.exploreFeatures")}
-                </Button>
-              </Link>
+                <div className="flex flex-col sm:flex-row gap-4 items-center animate-fade-in-up delay-300">
+                  <Link href="/signup">
+                    <Button
+                      size="lg"
+                      className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 bg-gradient-to-r from-primary to-secondary border-none">
+                      {t("home.startJourney")} <ArrowRight className="ml-2 h-5 w-5" />
+                    </Button>
+                  </Link>
+                  <Link href="#features">
+                    <Button variant="ghost" size="lg" className="rounded-full px-8 py-6 text-lg hover:bg-primary/5">
+                      {t("home.exploreFeatures")}
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="flex-1 flex justify-center md:justify-end animate-float -rotate-12 delay-500">
+                <Image
+                  src="/bot-demo.png"
+                  alt="Bot demo preview"
+                  width={300}
+                  height={600}
+                  className="w-auto h-auto max-w-[280px] md:max-w-xs lg:max-w-[380px] "
+                  priority
+                />
+              </div>
             </div>
 
             {/* Mockup / Visual Anchor */}

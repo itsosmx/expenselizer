@@ -195,6 +195,8 @@
   }
   html {
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) var(--color-background);
   }
   body {
     @apply bg-background text-foreground font-mono;
@@ -239,3 +241,12 @@
   }
 }
 
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) translateX(5px);
+  }
+  50% {
+    transform: translateY(-10px) translateX(0px);
+  }
+}
