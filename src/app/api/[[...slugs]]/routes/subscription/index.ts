@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import { dodoPaymentsClient } from '@/lib/dodopayments';
 import { prisma } from '@/lib/prisma';
 import { SubscriptionStatus } from '@/types/billing.type';
+import { PricingPlans } from '@/lib/pricing';
 
 export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
   .macro({
@@ -31,7 +32,34 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
       return { message: "Error fetching subscription info" };
     }
   }, { auth: true })
+  .get("/products", async (context) => {
+    try {
+      const currency = context.query?.currency || "USD";
 
+      const products = PricingPlans.map((plan) => plan.prices);
+      let prices: Record<string, number> = {};
+
+      for (const product of products) {
+        for (const period in product) {
+          const productId = product[period as keyof typeof product];
+          const price = await dodoPaymentsClient.checkoutSessions.preview({
+            product_cart: [{ product_id: productId.productId, quantity: 1 }],
+            billing_currency: currency as any,
+            billing_address: {
+              country: "US"
+            }
+          })
+          prices[productId.productId] = price.total_price;
+        }
+      }
+
+      return { data: prices };
+
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      return { message: "Error fetching products" };
+    }
+  })
   .post("/checkout/session", async ({ body, user }) => {
     try {
       const { productId } = body;

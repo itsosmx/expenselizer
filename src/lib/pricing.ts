@@ -20,8 +20,8 @@ export const PricingPlans: IPricingPlanProps[] = [
     id: "basic",
     name: "Basic",
     prices: {
-      month: { amount: 1, productId: process.env.NODE_ENV === "development" ? "pdt_0NfzSsVAACaf2Mo7zMUKF" : "pdt_0NXDJWNj9VPRCQm4fI3eF" },
-      year: { amount: (1 * 12) * 0.8, productId: process.env.NODE_ENV === "development" ? "pdt_0NfzSsVAACaf2Mo7zMUKF" : "pdt_0NXDJckQL0sMGMrWgh8SJ" }
+      month: { amount: 3, productId: process.env.NODE_ENV === "development" ? "pdt_0NfzSsVAACaf2Mo7zMUKF" : "pdt_0NXDJWNj9VPRCQm4fI3eF" },
+      year: { amount: (3 * 12) * 0.8, productId: process.env.NODE_ENV === "development" ? "pdt_0NfzSsVAACaf2Mo7zMUKF" : "pdt_0NXDJckQL0sMGMrWgh8SJ" }
     },
     features: [
       { value: true, id: "telegram_logging", name: "Telegram Expense Logging", description: "Log expenses instantly using the Expenselizer Telegram bot." },
@@ -37,8 +37,8 @@ export const PricingPlans: IPricingPlanProps[] = [
     name: "Pro",
     isPopular: true,
     prices: {
-      month: { amount: 4.99, productId: process.env.NODE_ENV === "development" ? "pdt_0NfzT0Vz0fdCuLgPGFhji" : "pdt_0NXDJg50bdH5K4rgHLFMB" },
-      year: { amount: (4.99 * 12) * 0.8, productId: process.env.NODE_ENV === "development" ? "pdt_0NfzT0Vz0fdCuLgPGFhji" : "pdt_0NXDJjy9MvSK4fQ81GMDj" }
+      month: { amount: 9.99, productId: process.env.NODE_ENV === "development" ? "pdt_0NfzT0Vz0fdCuLgPGFhji" : "pdt_0NXDJg50bdH5K4rgHLFMB" },
+      year: { amount: (9.99 * 12) * 0.8, productId: process.env.NODE_ENV === "development" ? "pdt_0NfzT0Vz0fdCuLgPGFhji" : "pdt_0NXDJjy9MvSK4fQ81GMDj" }
     },
     features: [
       { value: true, id: "telegram_logging", name: "Telegram Expense Logging", description: "Log expenses instantly using the Expenselizer Telegram bot." },

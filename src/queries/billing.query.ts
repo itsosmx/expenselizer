@@ -2,6 +2,26 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { fetcher } from '.';
 import { ISubscriptionProps } from '@/types/billing.type';
 
+
+export function useAdaptivePricingQuery(currency: string = "USD") {
+  return useQuery({
+    queryKey: ["adaptive-pricing", currency],
+    queryFn: async ({ signal }) => {
+      try {
+        const searchParams = new URLSearchParams({ currency });
+        const response = await fetcher<{ data: Record<string, number> }>(`/api/v1/subscription/products?${searchParams.toString()}`, {
+          signal,
+        });
+        return response.data;
+      }
+      catch (error) {
+        console.log("Error fetching adaptive pricing:", error);
+        throw error;
+      }
+    },
+  });
+}
+
 export function useBillingExchangeRatesQuery() {
   return useQuery({
     queryKey: ["billing-exchange-rates"],
@@ -31,7 +51,7 @@ export async function getGeolocation() {
     return data as { currency: string };
   } catch (error) {
     console.error("Error fetching local currency:", error);
-    return { currency: "USD" };
+    return { currency: "EGP" };
   }
 }
 

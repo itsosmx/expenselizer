@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "../ui/button";
 import { PricingPlans } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { useBillingExchangeRatesQuery } from "@/queries/billing.query";
+import { useAdaptivePricingQuery, useBillingExchangeRatesQuery } from "@/queries/billing.query";
 import { Skeleton } from "../ui/skeleton";
 import { useTranslations } from "next-intl";
 
@@ -38,6 +38,7 @@ function getTranslatedFeature(
 export default function PricingCardsPublic() {
   const t = useTranslations("pricing");
   const { data: exchangeRates, isPending } = useBillingExchangeRatesQuery();
+  // const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
 
   const formatPrice = (amount: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
@@ -45,6 +46,7 @@ export default function PricingCardsPublic() {
     );
 
   const publicFeatures = t.raw("publicFeatures") as string[];
+
 
   return (
     <section id="pricing" className="py-24 px-6 relative overflow-hidden">
