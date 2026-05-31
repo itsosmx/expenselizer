@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import PageHeader from "@/components/blocks/page-header";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -10,16 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { useExpenseAnalytics } from "@/queries/expense.query";
 import { endOfMonth, startOfMonth, subMonths } from "date-fns";
-import {
-  CalendarIcon,
-  TrendingDownIcon,
-  TrendingUpIcon,
-  ArrowUpIcon,
-  ArrowDownIcon,
-  PieChartIcon,
-  BarChart3Icon,
-  LineChartIcon,
-} from "lucide-react";
+import { CalendarIcon, TrendingDownIcon, TrendingUpIcon, ArrowUpIcon, ArrowDownIcon, PieChartIcon, BarChart3Icon, LineChartIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import {
   Area,
@@ -40,8 +31,9 @@ import {
 import { cn, money } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import useSubscription from "@/hooks/use-subscription";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
+import { arSA } from "date-fns/locale";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -52,6 +44,7 @@ export default function AnalyticsPage() {
   const t = useTranslations("dashboard.analytics");
   const tc = useTranslations("dashboard.common");
   const formatDate = useFormatDate();
+  const locale = useLocale();
 
   const [range, setRange] = useState<DateRange | undefined>({
     from: startOfMonth(new Date()),
@@ -118,7 +111,9 @@ export default function AnalyticsPage() {
             <PopoverTrigger asChild>
               <Button variant="outline">
                 <CalendarIcon />
-                {range?.from && range?.to ? `${formatDate(range.from, "MMM d, yyyy")} - ${formatDate(range.to, "MMM d, yyyy")}` : t("selectDateRange")}
+                {range?.from && range?.to
+                  ? `${formatDate(range.from, "MMM d, yyyy")} - ${formatDate(range.to, "MMM d, yyyy")}`
+                  : t("selectDateRange")}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto overflow-hidden p-0" align="end">
@@ -127,6 +122,9 @@ export default function AnalyticsPage() {
                 mode="range"
                 defaultMonth={range?.from}
                 selected={range}
+                dir={locale === "ar" ? "rtl" : "ltr"}
+                locale={locale === "ar" ? arSA : undefined}
+                numberOfMonths={2}
                 onSelect={setRange}
                 startMonth={!hasAccess("history") ? range?.from : undefined}
                 disableNavigation={!hasAccess("history")}
@@ -157,21 +155,23 @@ export default function AnalyticsPage() {
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">{t("totalIncome")}</p>
-            <h3 className="text-3xl font-bold text-green-600">
-              {summary ? money(summary.totalIncome, currency) : "-"}
-            </h3>
+            <h3 className="text-3xl font-bold text-green-600">{summary ? money(summary.totalIncome, currency) : "-"}</h3>
             <div className="flex items-center text-sm">
               {summary && summary.incomeMonthOverMonthChange !== 0 ? (
                 <>
                   {summary.incomeMonthOverMonthChange > 0 ? (
                     <>
                       <ArrowUpIcon className="mr-1 h-4 w-4 text-green-500" />
-                      <span className="text-green-500">{summary.incomeMonthOverMonthChange.toFixed(1)}% {t("fromLastMonth")}</span>
+                      <span className="text-green-500">
+                        {summary.incomeMonthOverMonthChange.toFixed(1)}% {t("fromLastMonth")}
+                      </span>
                     </>
                   ) : (
                     <>
                       <ArrowDownIcon className="mr-1 h-4 w-4 text-destructive" />
-                      <span className="text-destructive">{Math.abs(summary.incomeMonthOverMonthChange).toFixed(1)}% {t("fromLastMonth")}</span>
+                      <span className="text-destructive">
+                        {Math.abs(summary.incomeMonthOverMonthChange).toFixed(1)}% {t("fromLastMonth")}
+                      </span>
                     </>
                   )}
                 </>
@@ -185,21 +185,23 @@ export default function AnalyticsPage() {
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">{t("totalExpenses")}</p>
-            <h3 className="text-3xl font-bold text-destructive">
-              {summary ? money(summary.totalSpending, currency) : "-"}
-            </h3>
+            <h3 className="text-3xl font-bold text-destructive">{summary ? money(summary.totalSpending, currency) : "-"}</h3>
             <div className="flex items-center text-sm">
               {summary && summary.monthOverMonthChange !== 0 ? (
                 <>
                   {summary.monthOverMonthChange > 0 ? (
                     <>
                       <ArrowUpIcon className="mr-1 h-4 w-4 text-destructive" />
-                      <span className="text-destructive">{summary.monthOverMonthChange.toFixed(1)}% {t("fromLastMonth")}</span>
+                      <span className="text-destructive">
+                        {summary.monthOverMonthChange.toFixed(1)}% {t("fromLastMonth")}
+                      </span>
                     </>
                   ) : (
                     <>
                       <ArrowDownIcon className="mr-1 h-4 w-4 text-green-500" />
-                      <span className="text-green-500">{Math.abs(summary.monthOverMonthChange).toFixed(1)}% {t("fromLastMonth")}</span>
+                      <span className="text-green-500">
+                        {Math.abs(summary.monthOverMonthChange).toFixed(1)}% {t("fromLastMonth")}
+                      </span>
                     </>
                   )}
                 </>
@@ -217,7 +219,8 @@ export default function AnalyticsPage() {
               {summary ? money(summary.netBalance, currency) : "-"}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {t("incomeTransactions", { count: summary?.incomeTransactions ?? 0 })} · {t("expenseTransactions", { count: summary?.expenseTransactions ?? 0 })}
+              {t("incomeTransactions", { count: summary?.incomeTransactions ?? 0 })} ·{" "}
+              {t("expenseTransactions", { count: summary?.expenseTransactions ?? 0 })}
             </p>
           </div>
         </div>
@@ -225,9 +228,7 @@ export default function AnalyticsPage() {
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">{t("avgTransaction")}</p>
-            <h3 className="text-3xl font-bold">
-              {summary ? money(summary.averageTransaction, currency) : "-"}
-            </h3>
+            <h3 className="text-3xl font-bold">{summary ? money(summary.averageTransaction, currency) : "-"}</h3>
             <p className="text-xs text-muted-foreground">{t("totalTransactions", { count: summary?.totalTransactions ?? 0 })}</p>
           </div>
         </div>
@@ -235,7 +236,7 @@ export default function AnalyticsPage() {
 
       {/* Charts */}
       <Tabs defaultValue="income-expense" className="space-y-8">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-transparent">
+        <TabsList className="w-full">
           <TabsTrigger value="income-expense">
             <LineChartIcon className="h-4 w-4" />
             {t("tabs.incomeExpense")}
@@ -304,15 +305,11 @@ export default function AnalyticsPage() {
                                 <div className="mt-1 space-y-1">
                                   <div className="flex items-center justify-between gap-4">
                                     <span className="text-[0.70rem] text-green-600">{tc("income")}</span>
-                                    <span className="font-bold text-green-600">
-                                      {money(payload[0].payload.income, currency)}
-                                    </span>
+                                    <span className="font-bold text-green-600">{money(payload[0].payload.income, currency)}</span>
                                   </div>
                                   <div className="flex items-center justify-between gap-4">
                                     <span className="text-[0.70rem] text-destructive">{tc("expense")}</span>
-                                    <span className="font-bold text-destructive">
-                                      {money(payload[0].payload.expense, currency)}
-                                    </span>
+                                    <span className="font-bold text-destructive">{money(payload[0].payload.expense, currency)}</span>
                                   </div>
                                   <div className="flex items-center justify-between gap-4 border-t pt-1">
                                     <span className="text-[0.70rem]">{tc("net")}</span>
@@ -374,10 +371,10 @@ export default function AnalyticsPage() {
                                 <span className="text-[0.70rem] uppercase text-muted-foreground">
                                   {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
                                 </span>
-                                <span className="font-bold">
-                                  {money(Number(payload[0].value), currency)}
+                                <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
+                                <span className="text-[0.70rem] text-muted-foreground">
+                                  {payload[0].payload.count} {tc("count")}
                                 </span>
-                                <span className="text-[0.70rem] text-muted-foreground">{payload[0].payload.count} {tc("count")}</span>
                               </div>
                             </div>
                           </div>
@@ -430,10 +427,10 @@ export default function AnalyticsPage() {
                               <div className="grid gap-2">
                                 <div className="flex flex-col">
                                   <span className="text-[0.70rem] uppercase text-muted-foreground">{payload[0].name}</span>
-                                  <span className="font-bold">
-                                    {money(Number(payload[0].value), currency)}
+                                  <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
+                                  <span className="text-[0.70rem] text-muted-foreground">
+                                    {payload[0].payload.percentage.toFixed(1)}% {t("charts.ofTotal")}
                                   </span>
-                                  <span className="text-[0.70rem] text-muted-foreground">{payload[0].payload.percentage.toFixed(1)}% {t("charts.ofTotal")}</span>
                                 </div>
                               </div>
                             </div>
@@ -461,9 +458,7 @@ export default function AnalyticsPage() {
                         <span className="text-sm font-medium">{category.name}</span>
                       </div>
                       <div className="text-right">
-                        <div className="text-sm font-bold">
-                          {money(category.value, currency)}
-                        </div>
+                        <div className="text-sm font-bold">{money(category.value, currency)}</div>
                         <div className="text-xs text-muted-foreground">{category.percentage.toFixed(1)}%</div>
                       </div>
                     </div>
@@ -517,10 +512,10 @@ export default function AnalyticsPage() {
                                 <span className="text-[0.70rem] uppercase text-muted-foreground">
                                   {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
                                 </span>
-                                <span className="font-bold">
-                                  {money(Number(payload[0].value), currency)}
+                                <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
+                                <span className="text-[0.70rem] text-muted-foreground">
+                                  {payload[1].value} {tc("count")}
                                 </span>
-                                <span className="text-[0.70rem] text-muted-foreground">{payload[1].value} {tc("count")}</span>
                               </div>
                             </div>
                           </div>
@@ -571,7 +566,9 @@ export default function AnalyticsPage() {
                 <TrendingDownIcon className="mt-0.5 h-5 w-5 text-green-500" />
               )}
               <div className="space-y-1">
-                <p className="text-sm font-medium">{summary.monthOverMonthChange > 0 ? t("insights.spendingIncreased") : t("insights.spendingDecreased")}</p>
+                <p className="text-sm font-medium">
+                  {summary.monthOverMonthChange > 0 ? t("insights.spendingIncreased") : t("insights.spendingDecreased")}
+                </p>
                 <p className="text-xs text-muted-foreground">
                   {summary.monthOverMonthChange > 0
                     ? t("insights.spendingIncreasedDesc", { percentage: Math.abs(summary.monthOverMonthChange).toFixed(1) })
@@ -603,7 +600,9 @@ export default function AnalyticsPage() {
                 <TrendingDownIcon className="mt-0.5 h-5 w-5 text-destructive" />
               )}
               <div className="space-y-1">
-                <p className="text-sm font-medium">{summary.incomeMonthOverMonthChange > 0 ? t("insights.incomeIncreased") : t("insights.incomeDecreased")}</p>
+                <p className="text-sm font-medium">
+                  {summary.incomeMonthOverMonthChange > 0 ? t("insights.incomeIncreased") : t("insights.incomeDecreased")}
+                </p>
                 <p className="text-xs text-muted-foreground">
                   {summary.incomeMonthOverMonthChange > 0
                     ? t("insights.incomeIncreasedDesc", { percentage: Math.abs(summary.incomeMonthOverMonthChange).toFixed(1) })

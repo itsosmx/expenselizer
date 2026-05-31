@@ -16,8 +16,9 @@ import { cn, money } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import Onboarding from "@/components/blocks/onboarding";
 import useSubscription from "@/hooks/use-subscription";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
+import { arSA } from "date-fns/locale";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -28,6 +29,7 @@ export default function DashboardPage() {
   const t = useTranslations("dashboard.overview");
   const tc = useTranslations("dashboard.common");
   const formatDate = useFormatDate();
+  const locale = useLocale();
 
   const [range, setRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 7),
@@ -65,6 +67,9 @@ export default function DashboardPage() {
               onSelect={setRange}
               startMonth={!hasAccess("history") ? range?.from : undefined}
               disableNavigation={!hasAccess("history")}
+              dir={locale === "ar" ? "rtl" : "ltr"}
+              locale={locale === "ar" ? arSA : undefined}
+              numberOfMonths={2}
             />
           </PopoverContent>
         </Popover>

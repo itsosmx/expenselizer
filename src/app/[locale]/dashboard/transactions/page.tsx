@@ -31,7 +31,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ZUpdateExpenseSchema } from "@/types/expense.type";
 import { useCategories } from "@/queries/category.query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
 import { useSession } from "@/lib/auth-client";
 
@@ -96,7 +96,7 @@ export default function TransactionsPage() {
           fetchNextPage();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     const currentTarget = observerTarget.current;
@@ -230,12 +230,7 @@ export default function TransactionsPage() {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder={t("searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 pr-9"
-          />
+          <Input placeholder={t("searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 pr-9" />
           {search && (
             <Button variant="ghost" size="sm" className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0" onClick={() => setSearch("")}>
               <X className="h-4 w-4" />
@@ -271,7 +266,7 @@ export default function TransactionsPage() {
                   <div
                     className={cn(
                       "flex items-center justify-center h-10 w-10 rounded-full shrink-0",
-                      isExpense ? "bg-destructive/10 text-destructive" : "bg-green-500/10 text-green-500"
+                      isExpense ? "bg-destructive/10 text-destructive" : "bg-green-500/10 text-green-500",
                     )}>
                     {isExpense ? <ArrowDownRight className="h-5 w-5" /> : <ArrowUpRight className="h-5 w-5" />}
                   </div>
@@ -302,7 +297,8 @@ export default function TransactionsPage() {
                 <div className="flex items-center gap-2 shrink-0 ml-4">
                   <div className="text-right">
                     <p className={cn("font-semibold text-lg", isExpense ? "text-destructive" : "text-green-500")}>
-                      {isExpense ? "-" : "+"}{money(transaction.amount, currency)}
+                      {isExpense ? "-" : "+"}
+                      {money(transaction.amount, currency)}
                     </p>
                   </div>
                   <Dialog open={editingTransaction?.id === transaction.id} onOpenChange={(open) => (!open ? closeEdit() : openEdit(transaction))}>
