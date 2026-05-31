@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Outfit, Inter, Cairo, Alexandria } from "next/font/google";
 // @ts-ignore
-import "./globals.css";
+import "../globals.css";
 import { Providers } from "@/components/providers";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { constructMetadata } from "@/lib/metadata";
