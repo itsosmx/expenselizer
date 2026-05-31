@@ -24,7 +24,6 @@ import { useLocale, useTranslations } from "next-intl";
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
-  const currentPath = pathname.slice(3);
   const { isMobile, setOpenMobile, setOpen, state: sidebarState } = useSidebar();
   const t = useTranslations("dashboard.sidebar");
 
@@ -91,7 +90,7 @@ export default function DashboardSidebar() {
               <SidebarMenu>
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.name}>
-                    <SidebarMenuButton isActive={currentPath === item.path} asChild>
+                    <SidebarMenuButton isActive={pathname === item.path} asChild className="data-active:bg-primary data-active:text-primary-foreground">
                       <Link href={item.path}>
                         {cloneElement(item.icon)}
                         <span className="truncate">{item.name}</span>
