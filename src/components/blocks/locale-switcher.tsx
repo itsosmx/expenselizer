@@ -14,6 +14,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface LocaleSwitcherProps {
   variant: "select" | "submenu" | "compact";
@@ -25,6 +26,7 @@ export default function LocaleSwitcher({ variant }: LocaleSwitcherProps) {
   const params = useParams();
   const currentLocale = (params.locale as string) || routing.defaultLocale;
   const t = useTranslations();
+  const isMobile = useIsMobile();
 
   const handleLocaleChange = (locale: string) => {
     if (locale === currentLocale) return;
@@ -61,7 +63,7 @@ export default function LocaleSwitcher({ variant }: LocaleSwitcherProps) {
       <Select value={currentLocale} onValueChange={handleLocaleChange}>
         <SelectTrigger className="h-8 md:w-[110px] text-xs gap-1">
           <Globe className="h-3.5 w-3.5" />
-          {/* <SelectValue className="hidden md:inline" /> */}
+          {!isMobile && <SelectValue />}
         </SelectTrigger>
         <SelectContent>
           {localeOptions.map((option) => (
