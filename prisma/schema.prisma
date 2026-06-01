@@ -15,23 +15,23 @@ datasource db {
 }
 
 model User {
-  id                    String       @id @default(auto()) @map("_id") @db.ObjectId
+  id                    String            @id @default(auto()) @map("_id") @db.ObjectId
   name                  String
   email                 String
-  emailVerified         Boolean      @default(false)
+  emailVerified         Boolean           @default(false)
   image                 String?
-  createdAt             DateTime     @default(now())
-  updatedAt             DateTime     @updatedAt
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
   sessions              Session[]
   accounts              Account[]
-  currency              String?      @default("USD")
+  currency              String?           @default("USD")
   expenses              Expense[]
   telegramChatId        String?
   telegramUsername      String?
   telegramFirstName     String?
   telegramLastName      String?
   categories            Category[]
-  token                 String?      @unique
+  token                 String?           @unique
   dodoCustomerId        String?
   // payment-related fields
   paymentCustomerId     String?
@@ -40,7 +40,8 @@ model User {
   paymentId             String?
   paymentProductId      String?
   connections           Connection[]
-  isAdmin               Boolean      @default(false)
+  isAdmin               Boolean           @default(false)
+  telegramMessages      TelegramMessage[]
 
   @@unique([email])
   @@index([telegramChatId])
@@ -142,4 +143,25 @@ model Category {
   @@index([userId])
   @@index([name])
   @@map("category")
+}
+
+model TelegramMessage {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  chatId            String
+  messageId         String
+  text              String
+  entities          String // JSON string of Telegram message entities
+  entriesType       String? // e.g., "expense", "income", etc.
+  entriesCategoryId String? // category ID if the user has selected a category
+  
+  stage             String // e.g., "initial", "awaiting_amount", "awaiting_category", etc.
+  userId            String   @db.ObjectId
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([chatId])
+  @@index([messageId])
+  @@index([userId])
+  @@map("telegram_message")
 }

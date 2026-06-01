@@ -3,13 +3,17 @@ export const TelegramMessages = {
     `🎉 Hi {{name}}
   Your Telegram account has been successfully linked to your Expenselizer account.
   
-  You can now start tracking your expenses directly through Telegram. Use the commands below to get started:
-  - /addexpense - Add a new expense
-  - /addincome - Add a new income
+  You can now start tracking your expenses directly through Telegram. With the following format:
+  Amount, Description (optional)
+  For example:
+    50, Lunch at cafe
+    20, Taxi fare
+    1000, Salary for August
+    200, Freelance project payment
   Happy budgeting! 💰
   `,
   NO_USER_CONNECTION_FOUND:
-  `
+    `
   Hello {{name}} 👋
   To get started with Expenselizer, please sign in or sign up to get your unique link and connect your Telegram account.
 
@@ -30,11 +34,15 @@ export const TelegramMessages = {
   200, Freelance project payment
       `,
   HELP_MESSAGE:
-    `Here are some commands you can use to manage your expenses and incomes:
-  - /addexpense - Add a new expense
-  - /addincome - Add a new income
-  - /help - Show this help message
-  Feel free to reach out if you need any assistance!
+    `
+  You can now start tracking your expenses directly through Telegram. With the following format:
+  Amount, Description (optional)
+  For example:
+    50, Lunch at cafe
+    20, Taxi fare
+    1000, Salary for August
+    200, Freelance project payment
+  Happy budgeting! 💰
           `,
   MAX_EXPENSES_REACHED:
     `⚠️ You have reached the maximum number of expenses allowed for your current plan.

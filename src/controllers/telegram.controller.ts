@@ -23,6 +23,7 @@ export async function sendTelegramMessage(telegramId: string, message: string, l
     console.error("Error sending Telegram message:", error);
   }
 }
+
 export async function sendTelegramCallback(callback_query_id: string, message: string): Promise<void> {
   try {
     const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {

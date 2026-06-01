@@ -1,0 +1,216 @@
+import { sendTelegramMessage } from "@/controllers/telegram.controller";
+import { prisma } from "../prisma";
+import { startOfMonth, subSeconds } from "date-fns";
+import { isFeatureUsageExceeded } from "../pricing";
+import { getTelegramMessageTemplate } from "../messages/telegram.messages";
+
+export class TelegramService {
+
+
+  parseMessage(text: string): { amount: number; description?: string }[] {
+    const INCOME_MESSAGE = /^\s*(\d+(?:\.\d+)?)\s*(?:,\s*(.*))?$/
+    const lines = text.split('\n');
+    const entries: { amount: number; description?: string }[] = [];
+    for (const line of lines) {
+      const cleanedLine = line.trim();
+      const match = cleanedLine.match(INCOME_MESSAGE);
+      if (match) {
+        const amount = Number.parseFloat(match[1]);
+        const description = match?.[2]?.trim();
+        entries.push({ amount, description });
+      }
+    }
+    return entries;
+  }
+
+
+  static async bake(message: string, chatId: string, messageId: string, user: any) {
+    try {
+
+      let telegramEntry = await prisma.telegramMessage.findFirst({
+        where: {
+          messageId: messageId,
+          userId: user.id,
+        }
+      });
+
+      if (!telegramEntry) {
+        telegramEntry = await prisma.telegramMessage.create({
+          data: {
+            chatId,
+            userId: user.id,
+            text: message,
+            entities: JSON.stringify([]),
+            stage: "initial",
+            messageId: messageId // This will be updated after sending the message
+          }
+        });
+      }
+
+
+      switch (telegramEntry?.stage) {
+        case "initial": {
+          const entries = this.prototype.parseMessage(message);
+          if (entries.length === 0) break;
+
+          const count = await prisma.expense.count({
+            where: {
+              userId: user.id,
+              createdAt: { gte: startOfMonth(new Date()) }
+            }
+          });
+
+          if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", count)) {
+            await this.prototype.sendMessage(chatId, getTelegramMessageTemplate("MAX_EXPENSES_REACHED"));
+            await prisma.telegramMessage.delete({ where: { id: telegramEntry.id } });
+            break;
+          }
+
+          const typeMessage = await this.prototype.askEntriesType(chatId);
+
+          await prisma.telegramMessage.update({
+            where: { id: telegramEntry.id },
+            data: {
+              entities: JSON.stringify(entries),
+              stage: "awaiting_entries_type",
+              messageId: typeMessage?.result?.message_id?.toString() || ""
+            }
+          });
+
+          break;
+        }
+        case "awaiting_entries_type":
+
+          await prisma.telegramMessage.update({
+            where: { id: telegramEntry.id },
+            data: {
+              stage: "awaiting_category",
+              messageId: messageId, // Update with the new message ID if needed
+              entriesType: message
+            }
+          });
+
+          await this.prototype.askCategory(user.id, chatId, telegramEntry.messageId, JSON.parse(telegramEntry.entities));
+
+          break;
+        case "awaiting_category": {
+
+          for (const entry of JSON.parse(telegramEntry.entities)) {
+            await prisma.expense.create({
+              data: {
+                amount: entry.amount,
+                description: entry.description,
+                userId: user.id,
+                type: telegramEntry.entriesType === "expense" ? "expense" : "income",
+                source: "telegram",
+                categoryId: message === "uncategorized" ? null : message
+              }
+            })
+          }
+
+          await this.prototype.editMessage(chatId, telegramEntry.messageId, `✅ Successfully added ${JSON.parse(telegramEntry.entities).length} ${telegramEntry.entriesType}(s).`, []);
+
+          await prisma.telegramMessage.delete({ where: { id: telegramEntry.id } });
+
+          break;
+
+        }
+        default:
+          break;
+      }
+
+
+    } catch (error) {
+      console.error("Failed to send message to Telegram:", error);
+    }
+  }
+
+  async askEntriesType(chatId: string) {
+    try {
+
+      return this.sendMessage(chatId, `How would you like to classify the entries ?
+            `, [[{ text: "Expense", callback_data: "expense" }, { text: "Income", callback_data: "income" }]]);
+
+    } catch (error) {
+      console.error("Failed to ask entries type:", error);
+    }
+  }
+
+  async askCategory(userId: string, chatId: string, messageId: string, entries: { amount: number; description?: string }[]) {
+    try {
+      const categories = await prisma.category.findMany({ where: { userId } });
+      const links = categories?.map((cat: any) => ([{ text: cat.name, callback_data: cat.id }]));
+      links.push([{ text: "Uncategorized", callback_data: "uncategorized" }]);
+
+      const combinedLinks = [];
+      const chunkSize = 2;
+      for (let i = 0; i < links.length; i += chunkSize) {
+        combinedLinks.push(links.slice(i, i + chunkSize).flat());
+      }
+
+      await this.editMessage(chatId, messageId, `
+                      Please select a category for the following entries
+                        ${entries.map(e => `\n- ${e.amount} ${e.description ? `(${e.description})` : ''}`).join('')}
+          `, combinedLinks);
+
+    } catch (error) {
+      console.error("Failed to ask category:", error);
+    }
+  }
+
+
+
+  async sendMessage(chatId: string, message: string, links?: { text: string, url?: string, callback_data?: string }[][]) {
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message,
+          ...(links && {
+            reply_markup: {
+              inline_keyboard: links
+            }
+          })
+        })
+      });
+      const data = await response.json();
+      if (!data.ok) {
+        console.error("Failed to send Telegram message:", data);
+      }
+      return data as { ok: boolean; result: { message_id: string } };
+    } catch (error) {
+      console.error("Error sending Telegram message:", error);
+    }
+  }
+  async editMessage(chatId: string, messageId: string, newText: string, links?: { text: string, url?: string, callback_data?: string }[][]) {
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/editMessageText`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          message_id: messageId,
+          text: newText,
+          ...(links ? {
+            reply_markup: {
+              inline_keyboard: links
+            }
+          } : { reply_markup: { inline_keyboard: [] } })
+        })
+      });
+      const data = await response.json();
+      if (!data.ok) {
+        console.error("Failed to edit Telegram message:", data);
+      }
+      return data as { ok: boolean; result: { message_id: string } };
+    } catch (error) {
+      console.error("Error editing Telegram message:", error);
+    }
+  }
+}
