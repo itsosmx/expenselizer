@@ -7,7 +7,6 @@ import { CheckCircle, XCircle, AlertCircle, Loader2, ArrowRight } from "lucide-r
 import { getTranslations } from "next-intl/server";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import { useEffect, useRef } from "react";
 
 export default async function ReturnPage({
   searchParams,
@@ -20,7 +19,7 @@ export default async function ReturnPage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "dashboard.billing" });
   const dateLocale = locale === "ar" ? ar : undefined;
-  const conversionFired = useRef(false);
+  // const conversionFired = useRef(false);
 
   let subscription = null;
   try {
@@ -38,21 +37,21 @@ export default async function ReturnPage({
     currency: subscription?.currency || "USD",
   });
 
-  useEffect(() => {
-    if (status === SubscriptionStatus.Active && !conversionFired.current) {
-      try {
-        const fbq = (window as any).fbq || function () {};
-        fbq("track", "Subscribe", {
-          subscription_id,
-          currency: subscription?.currency,
-          amount: subscription ? subscription.recurring_pre_tax_amount / 100 : null,
-        });
-        conversionFired.current = true;
-      } catch (error) {
-        console.error("Failed to fire Facebook Pixel event:", error);
-      }
-    }
-  }, [status]);
+  // useEffect(() => {
+  //   if (status === SubscriptionStatus.Active && !conversionFired.current) {
+  //     try {
+  //       const fbq = (window as any).fbq || function () {};
+  //       fbq("track", "Subscribe", {
+  //         subscription_id,
+  //         currency: subscription?.currency,
+  //         amount: subscription ? subscription.recurring_pre_tax_amount / 100 : null,
+  //       });
+  //       conversionFired.current = true;
+  //     } catch (error) {
+  //       console.error("Failed to fire Facebook Pixel event:", error);
+  //     }
+  //   }
+  // }, [status]);
 
   return (
     <div className="flex h-full min-h-[80vh] w-full items-center justify-center p-4">
