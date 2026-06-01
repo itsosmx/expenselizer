@@ -66,6 +66,7 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
           name: true,
           email: true,
           currency: true,
+          locale: true,
           token: true,
           telegramChatId: true,
           telegramFirstName: true,
@@ -91,7 +92,7 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
   .patch("/profile", async (context) => {
     try {
       const userId = context.userId;
-      const { name, currency } = context.body;
+      const { name, currency, locale } = context.body;
 
       console.log("Updating user profile with:", { name, currency });
 
@@ -99,13 +100,15 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
         where: { id: userId },
         data: {
           name,
-          currency
+          currency,
+          locale
         },
         select: {
           id: true,
           name: true,
           email: true,
           currency: true,
+          locale: true,
           token: true,
           updatedAt: true
         }
@@ -120,7 +123,8 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
     auth: true,
     body: t.Object({
       name: t.Optional(t.String({ minLength: 1, maxLength: 100 })),
-      currency: t.Optional(t.String({ minLength: 3, maxLength: 3 }))
+      currency: t.Optional(t.String({ minLength: 3, maxLength: 3 })),
+      locale: t.Optional(t.String({ minLength: 2, maxLength: 5 }))
     })
   })
 

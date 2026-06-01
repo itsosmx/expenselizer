@@ -21,7 +21,8 @@ export const authClient = createAuthClient({
         token: {
           type: "string", required: false
         },
-        currency: { type: "string", required: false }
+        currency: { type: "string", required: false },
+        locale: { type: "string", required: false }
       }
     }),
     nextCookies()

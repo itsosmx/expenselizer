@@ -8,6 +8,7 @@ export interface IUserProfile {
   name: string;
   email: string;
   currency: string | null;
+  locale: string | null;
   token: string | null;
   telegramChatId: string | null;
   telegramFirstName: string | null;
@@ -20,6 +21,7 @@ export interface IUserProfile {
 export interface IUpdateProfilePayload {
   name?: string;
   currency?: string;
+  locale?: string;
 }
 
 

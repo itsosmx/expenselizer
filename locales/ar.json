@@ -569,6 +569,12 @@
     "onboarding": {
       "welcomeTitle": "مرحباً بك في إكسبنسليزر!",
       "welcomeSubtitle": "لنربط حسابك على تيليجرام لتبدأ بتتبع المصاريف بسهولة",
+      "preferencesTitle": "حدد تفضيلاتك",
+      "preferencesDescription": "اختر لغتك وعملتك الافتراضية قبل ربط تيليجرام",
+      "languageLabel": "اللغة",
+      "currencyLabel": "العملة",
+      "preferencesUpdated": "تم تحديث التفضيلات بنجاح",
+      "preferencesUpdateFailed": "فشل تحديث التفضيلات",
       "step1Title": "افتح بوت تيليجرام",
       "step1Description": "انقر على الزر أدناه لفتح تيليجرام وبدء محادثة مع بوت إكسبنسليزر",
       "openTelegramBot": "افتح بوت تيليجرام",

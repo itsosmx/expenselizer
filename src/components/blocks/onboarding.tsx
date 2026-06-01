@@ -2,19 +2,29 @@
 import { useSession } from "@/lib/auth-client";
 import Link from "next/link";
 import React from "react";
-import { Send, Copy, Check, Sparkles } from "lucide-react";
+import { Send, Copy, Check, Sparkles, Globe, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
-import { useUserConnections } from "@/queries/user.query";
+import { useUserConnections, useUpdateUserProfile } from "@/queries/user.query";
 import { useTranslations } from "next-intl";
 import { Card, CardDescription } from "../ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CURRENCIES } from "@/lib/currencies";
+import { useRouter, usePathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 
 export default function Onboarding({ children }: { children: React.ReactNode }) {
-  const { data: session, isPending } = useSession();
+  const { data: session, isPending, refetch } = useSession();
   const [copied, setCopied] = React.useState(false);
   const { data: connections, isPending: connectionsPending } = useUserConnections();
+  const { mutateAsync: updateUserProfile } = useUpdateUserProfile();
   const t = useTranslations("dashboard.onboarding");
+  const tRoot = useTranslations();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const currentLocale = session?.user?.locale || routing.defaultLocale;
 
   const copyToken = async () => {
     if (session?.user.token) {
@@ -22,6 +32,28 @@ export default function Onboarding({ children }: { children: React.ReactNode }) 
       setCopied(true);
       toast.success(t("copied"));
       setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleCurrencyChange = async (currency: string) => {
+    try {
+      await updateUserProfile({ currency });
+      await refetch();
+      toast.success(t("preferencesUpdated"));
+    } catch {
+      toast.error(t("preferencesUpdateFailed"));
+    }
+  };
+
+  const handleLocaleChange = async (locale: string) => {
+    if (locale === currentLocale) return;
+    try {
+      await updateUserProfile({ locale });
+      await refetch();
+      router.replace(pathname, { locale });
+      toast.success(t("preferencesUpdated"));
+    } catch {
+      toast.error(t("preferencesUpdateFailed"));
     }
   };
 
@@ -38,6 +70,65 @@ export default function Onboarding({ children }: { children: React.ReactNode }) 
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{t("welcomeTitle")}</h1>
           </div>
           <p className="text-muted-foreground text-lg">{t("welcomeSubtitle")}</p>
+        </div>
+
+        {/* Preferences Step */}
+        <div className="relative border rounded-lg p-6 space-y-4 bg-card hover:shadow-md transition-shadow">
+          <div className="flex items-start gap-4">
+            <div className="shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div className="flex-1 space-y-4">
+              <div>
+                <h3 className="font-semibold text-lg">{t("preferencesTitle")}</h3>
+                <p className="text-sm text-muted-foreground">{t("preferencesDescription")}</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Language */}
+                <div className="space-y-2">
+                  <label htmlFor="onboarding-locale" className="text-sm font-medium flex items-center gap-2">
+                    <Globe className="w-4 h-4" />
+                    {t("languageLabel")}
+                  </label>
+                  <Select value={currentLocale} onValueChange={handleLocaleChange}>
+                    <SelectTrigger id="onboarding-locale" className="w-full">
+                      <SelectValue placeholder={t("languageLabel")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {routing.locales.map((locale) => (
+                        <SelectItem key={locale} value={locale}>
+                          {tRoot(`locale.${locale}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Currency */}
+                <div className="space-y-2">
+                  <label htmlFor="onboarding-currency" className="text-sm font-medium flex items-center gap-2">
+                    <DollarSign className="w-4 h-4" />
+                    {t("currencyLabel")}
+                  </label>
+                  <Select
+                    value={session?.user?.currency || "USD"}
+                    onValueChange={handleCurrencyChange}
+                  >
+                    <SelectTrigger id="onboarding-currency" className="w-full">
+                      <SelectValue placeholder={t("currencyLabel")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CURRENCIES.map((curr) => (
+                        <SelectItem key={curr.value} value={curr.value}>
+                          {curr.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Steps */}

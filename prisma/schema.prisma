@@ -25,6 +25,7 @@ model User {
   sessions              Session[]
   accounts              Account[]
   currency              String?           @default("USD")
+  locale                String?           @default("en")
   expenses              Expense[]
   telegramChatId        String?
   telegramUsername      String?

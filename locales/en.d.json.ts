@@ -572,6 +572,12 @@ declare const messages: {
     "onboarding": {
       "welcomeTitle": "Welcome to Expenselizer!",
       "welcomeSubtitle": "Let's connect your Telegram account to start tracking expenses effortlessly",
+      "preferencesTitle": "Set Your Preferences",
+      "preferencesDescription": "Choose your language and default currency before connecting Telegram",
+      "languageLabel": "Language",
+      "currencyLabel": "Currency",
+      "preferencesUpdated": "Preferences updated successfully",
+      "preferencesUpdateFailed": "Failed to update preferences",
       "step1Title": "Open Telegram Bot",
       "step1Description": "Click the button below to open Telegram and start a chat with Expenselizer Bot",
       "openTelegramBot": "Open Telegram Bot",
