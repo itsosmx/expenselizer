@@ -16,7 +16,17 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BanknoteIcon, BoxesIcon, LayoutDashboardIcon, MailCheckIcon, PieChartIcon, PlusIcon, ReceiptIcon, SettingsIcon } from "lucide-react";
+import {
+  BanknoteIcon,
+  BoxesIcon,
+  LayoutDashboardIcon,
+  MailCheckIcon,
+  PieChartIcon,
+  PlusIcon,
+  ReceiptIcon,
+  SendIcon,
+  SettingsIcon,
+} from "lucide-react";
 import UserButton from "@/components/blocks/user-button";
 import LocaleSwitcher from "@/components/blocks/locale-switcher";
 import { cn } from "@/lib/utils";
@@ -90,7 +100,10 @@ export default function DashboardSidebar() {
               <SidebarMenu>
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.name}>
-                    <SidebarMenuButton isActive={pathname === item.path} asChild className="data-active:bg-primary data-active:text-primary-foreground">
+                    <SidebarMenuButton
+                      isActive={pathname === item.path}
+                      asChild
+                      className="data-active:bg-primary data-active:text-primary-foreground">
                       <Link href={item.path}>
                         {cloneElement(item.icon)}
                         <span className="truncate">{item.name}</span>
@@ -106,13 +119,17 @@ export default function DashboardSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link
-                  href="https://forms.gle/sHcWfiiCZKwD226q7"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-secondary text-secondary-foreground">
+                <Link href="https://forms.gle/sHcWfiiCZKwD226q7" target="_blank" rel="noopener noreferrer">
                   <MailCheckIcon />
                   <span className="truncate">{t("feedback")}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer">
+                  <SendIcon />
+                  <span className="truncate">{t("bot")}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

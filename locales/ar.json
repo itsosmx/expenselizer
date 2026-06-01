@@ -563,7 +563,8 @@
       "categories": "الفئات",
       "settings": "الإعدادات",
       "billing": "الفواتير",
-      "feedback": "إرسال ملاحظات"
+      "feedback": "إرسال ملاحظات",
+      "bot": "بوت تيليجرام"
     },
     "onboarding": {
       "welcomeTitle": "مرحباً بك في إكسبنسليزر!",

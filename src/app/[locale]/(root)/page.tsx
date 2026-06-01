@@ -105,17 +105,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </div>
 
             {/* Mockup / Visual Anchor */}
-            <div className="mt-16 relative w-full max-w-5xl aspect-video rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/5 backdrop-blur-sm animate-fade-in-up delay-500 group">
-              <div className="absolute inset-0 bg-linear-to-br from-white/10 to-transparent opacity-50" />
-              <video
-                src="/media/dashboard-demo.mp4"
-                autoPlay
-                loop
-                muted
-                className="w-full h-full object-contain shadow-2xl"
-                style={{
-                  mixBlendMode: "screen",
-                }}>
+            <div className="mt-16 relative w-full aspect-video rounded-2xl overflow-hidden backdrop-blur-sm animate-fade-in-up delay-500 group">
+              <video src="/media/dashboard-demo.mp4" autoPlay loop muted className="w-full h-full object-contain">
                 <track kind="captions" />
               </video>
             </div>

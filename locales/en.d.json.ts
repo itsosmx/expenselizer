@@ -566,6 +566,7 @@ declare const messages: {
       "categories": "Categories",
       "settings": "Settings",
       "billing": "Billing",
+      "bot": "Telegram Bot",
       "feedback": "Send Feedback"
     },
     "onboarding": {
