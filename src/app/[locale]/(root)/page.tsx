@@ -92,13 +92,13 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 </div>
               </div>
 
-              <div className="flex-1 flex justify-center md:justify-end animate-float -rotate-12 delay-500">
+              <div className="flex-1 flex justify-center md:justify-end -rotate-12 delay-500">
                 <Image
-                  src="/bot-demo.png"
-                  alt="Bot demo preview"
+                  src="/telegram-demo.webp"
+                  alt="Expenselizer Telegram Demo"
                   width={300}
                   height={600}
-                  className="w-auto h-auto max-w-[50%] md:max-w-xs lg:max-w-[380px] "
+                  className="w-auto h-auto max-w-[50%] md:max-w-xs animate-float"
                   priority
                 />
               </div>

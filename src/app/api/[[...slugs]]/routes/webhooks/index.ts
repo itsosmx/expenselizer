@@ -48,6 +48,9 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
 
       // const expenses = await prisma.expense.count({ where: { userId: user.id } });
       switch (messageText) {
+        case "/start": {
+          break;
+        }
         case "/help": {
           await sendTelegramMessage(chatId, getTelegramMessageTemplate('HELP_MESSAGE'));
           return;

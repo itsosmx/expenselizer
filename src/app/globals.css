@@ -187,6 +187,7 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --color-destructive-foreground: var(--destructive-foreground);
+  --animate-float: float 3s ease-in-out infinite;
 }
 
 @layer base {
