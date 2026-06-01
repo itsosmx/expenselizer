@@ -23,7 +23,13 @@ export class TelegramService {
     return entries;
   }
 
-
+  static async connections(chatId: string, userId: string) {
+    // const linkedAccounts = await prisma.connection.findMany({ where: { userId } });
+    // if (linkedAccounts.length === 0) {
+    //   await sendTelegramMessage(chatId, getTelegramMessageTemplate('NO_CONNECTIONS'));
+    //   return;
+    // }
+  }
   static async bake(message: string, chatId: string, messageId: string, user: any) {
     try {
 

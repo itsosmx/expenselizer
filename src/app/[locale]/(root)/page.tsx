@@ -50,7 +50,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           <div className="absolute top-[40%] left-[30%] h-[400px] w-[400px] rounded-full bg-emerald-500/10 blur-[90px] opacity-30 mix-blend-screen" />
         </div>
 
-        <main className="flex-1">
+        <main className="flex-1 overflow-x-hidden">
           {/* HERO SECTION */}
           <section className="relative flex flex-col items-center justify-center px-6 py-24 md:py-32 lg:py-40 max-w-7xl mx-auto">
             {/* Ambient Hero Glow */}
@@ -67,7 +67,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   {t.rich("home.heroTitle", {
                     br: () => <br />,
                     highlight: (chunks) => (
-                      <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">{chunks}</span>
+                      <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-primary/50 to-primary">{chunks}</span>
                     ),
                   })}
                 </h1>
@@ -98,7 +98,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   alt="Bot demo preview"
                   width={300}
                   height={600}
-                  className="w-auto h-auto max-w-[280px] md:max-w-xs lg:max-w-[380px] "
+                  className="w-auto h-auto max-w-[50%] md:max-w-xs lg:max-w-[380px] "
                   priority
                 />
               </div>

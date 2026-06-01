@@ -59,9 +59,9 @@ export default function LocaleSwitcher({ variant }: LocaleSwitcherProps) {
   if (variant === "compact") {
     return (
       <Select value={currentLocale} onValueChange={handleLocaleChange}>
-        <SelectTrigger className="h-8 w-[110px] text-xs gap-1">
+        <SelectTrigger className="h-8 md:w-[110px] text-xs gap-1">
           <Globe className="h-3.5 w-3.5" />
-          <SelectValue />
+          <SelectValue className="hidden md:inline" />
         </SelectTrigger>
         <SelectContent>
           {localeOptions.map((option) => (

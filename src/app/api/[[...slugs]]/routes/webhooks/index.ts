@@ -52,6 +52,9 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
           await sendTelegramMessage(chatId, getTelegramMessageTemplate('HELP_MESSAGE'));
           return;
         }
+        case "/connections":
+          await TelegramService.connections(chatId, user.id);
+          break;
         default:
           await TelegramService.bake(messageText, chatId, messageId, user);
           break;

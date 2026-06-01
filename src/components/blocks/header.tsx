@@ -29,7 +29,7 @@ export default function Header() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 font-semibold">
           <Wallet className="h-6 w-6 text-primary" />
-          <span className="text-xl font-bold">Expenselizer</span>
+          <span className="md:text-xl text-md font-bold">Expenselizer</span>
         </Link>
 
         {/* Desktop Navigation */}
