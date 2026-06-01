@@ -13,7 +13,7 @@ export default function Footer() {
       <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="flex items-center gap-2 font-semibold">
           <WalletIcon className="h-6 w-6 text-primary" />
-          <span>Expenselizer</span>
+          <span>{t("brand")}</span>
         </div>
 
         <div className="flex gap-8 text-sm text-muted-foreground">

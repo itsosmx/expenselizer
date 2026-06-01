@@ -202,6 +202,7 @@
     }
   },
   "header": {
+    "brand": "Expenselizer",
     "nav": {
       "features": "Features",
       "pricing": "Pricing",
@@ -254,6 +255,7 @@
     }
   },
   "footer": {
+    "brand": "Expenselizer",
     "privacy": "Privacy",
     "terms": "Terms",
     "contact": "Contact",

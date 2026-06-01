@@ -205,6 +205,7 @@ declare const messages: {
     }
   },
   "header": {
+    "brand": "Expenselizer",
     "nav": {
       "features": "Features",
       "pricing": "Pricing",
@@ -257,6 +258,7 @@ declare const messages: {
     }
   },
   "footer": {
+    "brand": "Expenselizer",
     "privacy": "Privacy",
     "terms": "Terms",
     "contact": "Contact",
