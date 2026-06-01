@@ -40,13 +40,17 @@ export default async function ReturnPage({
 
   useEffect(() => {
     if (status === SubscriptionStatus.Active && !conversionFired.current) {
-      const fbq = (window as any).fbq || function () {};
-      fbq("track", "Subscribe", {
-        subscription_id,
-        currency: subscription?.currency,
-        amount: subscription ? subscription.recurring_pre_tax_amount / 100 : null,
-      });
-      conversionFired.current = true;
+      try {
+        const fbq = (window as any).fbq || function () {};
+        fbq("track", "Subscribe", {
+          subscription_id,
+          currency: subscription?.currency,
+          amount: subscription ? subscription.recurring_pre_tax_amount / 100 : null,
+        });
+        conversionFired.current = true;
+      } catch (error) {
+        console.error("Failed to fire Facebook Pixel event:", error);
+      }
     }
   }, [status]);
 
