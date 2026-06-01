@@ -1,13 +1,13 @@
 import { dodoPaymentsClient } from "@/lib/dodopayments";
 import { SubscriptionStatus } from "@/types/billing.type";
-import React from "react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { CheckCircle, XCircle, AlertCircle, Loader2, ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
+import { useEffect, useRef } from "react";
 
 export default async function ReturnPage({
   searchParams,
@@ -20,6 +20,7 @@ export default async function ReturnPage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "dashboard.billing" });
   const dateLocale = locale === "ar" ? ar : undefined;
+  const conversionFired = useRef(false);
 
   let subscription = null;
   try {
@@ -36,6 +37,18 @@ export default async function ReturnPage({
     style: "currency",
     currency: subscription?.currency || "USD",
   });
+
+  useEffect(() => {
+    if (status === SubscriptionStatus.Active && !conversionFired.current) {
+      const fbq = (window as any).fbq || function () {};
+      fbq("track", "Subscribe", {
+        subscription_id,
+        currency: subscription?.currency,
+        amount: subscription ? subscription.recurring_pre_tax_amount / 100 : null,
+      });
+      conversionFired.current = true;
+    }
+  }, [status]);
 
   return (
     <div className="flex h-full min-h-[80vh] w-full items-center justify-center p-4">
