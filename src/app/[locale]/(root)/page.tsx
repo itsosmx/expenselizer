@@ -56,8 +56,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             {/* Ambient Hero Glow */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-primary/10 to-secondary/10 rounded-full blur-[120px] -z-10" />
 
-            <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-16 lg:gap-24 w-full">
-              <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left space-y-8">
+            <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-16 lg:gap-24 w-full relative">
+              <div className="flex-1 flex flex-col items-center md:items-start space-y-8">
                 <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary backdrop-blur-sm animate-fade-in-up">
                   <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
                   {t("home.badge")}
@@ -97,7 +97,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   src="/telegram-demo.webp"
                   alt="Expenselizer Telegram Demo"
                   width={300}
-                  height={600}
+                  height={100}
                   className="w-auto h-auto max-w-[50%] md:max-w-xs animate-float"
                   priority
                 />
