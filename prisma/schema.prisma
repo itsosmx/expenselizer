@@ -135,6 +135,7 @@ model Expense {
 model Category {
   id        String    @id @default(auto()) @map("_id") @db.ObjectId
   name      String
+  arabicName String?
   userId    String    @db.ObjectId
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime  @default(now())
@@ -147,19 +148,19 @@ model Category {
 }
 
 model TelegramMessage {
-  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
   chatId            String
   messageId         String
   text              String
   entities          String // JSON string of Telegram message entities
   entriesType       String? // e.g., "expense", "income", etc.
   entriesCategoryId String? // category ID if the user has selected a category
-  
-  stage             String // e.g., "initial", "awaiting_amount", "awaiting_category", etc.
-  userId            String   @db.ObjectId
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+
+  stage     String // e.g., "initial", "awaiting_amount", "awaiting_category", etc.
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([chatId])
   @@index([messageId])

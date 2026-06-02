@@ -1,19 +1,18 @@
-import { sendTelegramMessage } from "@/controllers/telegram.controller";
 import { prisma } from "../prisma";
-import { startOfMonth, subSeconds } from "date-fns";
+import { startOfMonth } from "date-fns";
 import { isFeatureUsageExceeded } from "../pricing";
-import { getTelegramMessageTemplate } from "../messages/telegram.messages";
+import { getLocalizedTelegramMessage, getTelegramMessageTemplate } from "../messages/telegram.messages";
 
 export class TelegramService {
 
 
   parseMessage(text: string): { amount: number; description?: string }[] {
-    const INCOME_MESSAGE = /^\s*(\d+(?:\.\d+)?)\s*(?:,\s*(.*))?$/
+    const MESSAGE_REGEX = /^\s*(\d+(?:\.\d+)?)\s*(?:[،,]\s*(.*))?$/;
     const lines = text.split('\n');
     const entries: { amount: number; description?: string }[] = [];
     for (const line of lines) {
       const cleanedLine = line.trim();
-      const match = cleanedLine.match(INCOME_MESSAGE);
+      const match = cleanedLine.match(MESSAGE_REGEX);
       if (match) {
         const amount = Number.parseFloat(match[1]);
         const description = match?.[2]?.trim();
@@ -72,7 +71,7 @@ export class TelegramService {
             break;
           }
 
-          const typeMessage = await this.prototype.askEntriesType(chatId);
+          const typeMessage = await this.prototype.askEntriesType(chatId, user.locale);
 
           await prisma.telegramMessage.update({
             where: { id: telegramEntry.id },
@@ -96,7 +95,7 @@ export class TelegramService {
             }
           });
 
-          await this.prototype.askCategory(user.id, chatId, telegramEntry.messageId, JSON.parse(telegramEntry.entities));
+          await this.prototype.askCategory(user.id, chatId, telegramEntry.messageId, user.locale, JSON.parse(telegramEntry.entities));
 
           break;
         case "awaiting_category": {
@@ -113,8 +112,8 @@ export class TelegramService {
               }
             })
           }
-
-          await this.prototype.editMessage(chatId, telegramEntry.messageId, `✅ Successfully added ${JSON.parse(telegramEntry.entities).length} ${telegramEntry.entriesType}(s).`, []);
+          const successMessage = getLocalizedTelegramMessage("SUCCESSFULLY_ADDED_ENTRIES", user.locale);
+          await this.prototype.editMessage(chatId, telegramEntry.messageId, successMessage, []);
 
           await prisma.telegramMessage.delete({ where: { id: telegramEntry.id } });
 
@@ -131,31 +130,30 @@ export class TelegramService {
     }
   }
 
-  async askEntriesType(chatId: string) {
+  async askEntriesType(chatId: string, locale: "ar" | "en") {
     try {
-
-      return this.sendMessage(chatId, `How would you like to classify the entries ?
-            `, [[{ text: "Expense", callback_data: "expense" }, { text: "Income", callback_data: "income" }]]);
+      const message = getLocalizedTelegramMessage("ENTRIES_TYPE_QUESTION", locale);
+      return this.sendMessage(chatId, message, [[{ text: locale === "ar" ? "مصروف" : "Expense", callback_data: "expense" }, { text: locale === "ar" ? "دخل" : "Income", callback_data: "income" }]]);
 
     } catch (error) {
       console.error("Failed to ask entries type:", error);
     }
   }
 
-  async askCategory(userId: string, chatId: string, messageId: string, entries: { amount: number; description?: string }[]) {
+  async askCategory(userId: string, chatId: string, messageId: string, locale: "ar" | "en", entries: { amount: number; description?: string }[]) {
     try {
       const categories = await prisma.category.findMany({ where: { userId } });
-      const links = categories?.map((cat: any) => ([{ text: cat.name, callback_data: cat.id }]));
-      links.push([{ text: "Uncategorized", callback_data: "uncategorized" }]);
+      const links = categories?.map((cat: any) => ([{ text: locale === "ar" && cat.arabicName ? cat.arabicName : cat.name, callback_data: cat.id }]));
+      links.push([{ text: locale === "ar" ? "غير مصنف" : "Uncategorized", callback_data: "uncategorized" }]);
 
       const combinedLinks = [];
       const chunkSize = 2;
       for (let i = 0; i < links.length; i += chunkSize) {
         combinedLinks.push(links.slice(i, i + chunkSize).flat());
       }
-
+      const message = getLocalizedTelegramMessage("SELECT_CATEGORY_PROMPT", locale);
       await this.editMessage(chatId, messageId, `
-                      Please select a category for the following entries
+                      ${message}
                         ${entries.map(e => `\n- ${e.amount} ${e.description ? `(${e.description})` : ''}`).join('')}
           `, combinedLinks);
 

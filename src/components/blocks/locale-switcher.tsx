@@ -18,9 +18,10 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 interface LocaleSwitcherProps {
   variant: "select" | "submenu" | "compact";
+  onChange?: (locale: string) => void;
 }
 
-export default function LocaleSwitcher({ variant }: LocaleSwitcherProps) {
+export default function LocaleSwitcher({ variant, onChange }: LocaleSwitcherProps) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
@@ -31,6 +32,7 @@ export default function LocaleSwitcher({ variant }: LocaleSwitcherProps) {
   const handleLocaleChange = (locale: string) => {
     if (locale === currentLocale) return;
     router.replace(pathname, { locale });
+    onChange?.(locale);
   };
 
   const localeOptions = routing.locales.map((locale) => ({

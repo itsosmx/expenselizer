@@ -51,9 +51,62 @@ export const TelegramMessages = {
   `,
 }
 
+export const LocalizedTelegramMessages = {
+  ENTRIES_TYPE_QUESTION: {
+    en: "How would you like to classify the entries ?",
+    ar: "كيف تود تصنيف الإدخالات ؟"
+  },
+  CONNECTION_SUCCESSFUL: {
+    en: `🎉 Hi {{name}}
+Your Telegram account has been successfully linked to your Expenselizer account.
+
+You can now start tracking your expenses directly through Telegram. With the following format:
+Amount, Description (optional)
+For example:
+  50, Lunch at cafe
+  20, Taxi fare
+  1000, Salary for August
+  200, Freelance project payment
+Happy budgeting! 💰
+`,
+    ar: `🎉 مرحباً {{name}}
+تم ربط حساب Telegram الخاص بك بنجاح بحساب Expenselizer الخاص بك.
+يمكنك الآن البدء في تتبع نفقاتك مباشرة من خلال Telegram. بالتنسيق التالي:
+المبلغ، الوصف (اختياري)
+على سبيل المثال:
+  50، غداء في المقهى
+  20، أجرة تاكسي
+  1000، راتب شهر أغسطس
+  200، دفعة مشروع حر
+  `
+  },
+  SELECT_CATEGORY_PROMPT: {
+    en: `
+Please select a category for the following entries
+`,
+    ar: `
+يرجى اختيار فئة للإدخالات التالية
+`
+  },
+  SUCCESSFULLY_ADDED_ENTRIES: {
+    en: `✅ Successfully added`,
+    ar: `✅ تم إضافة`
+  }
+}
+
 
 export function getTelegramMessageTemplate(id: keyof typeof TelegramMessages, args?: Record<string, string>): string {
   let template = TelegramMessages[id];
+  if (!args) return template;
+  for (const [key, value] of Object.entries(args || {})) {
+    const placeholder = `{{${key}}}`;
+    template = template.replaceAll(new RegExp(placeholder, 'g'), value);
+  }
+  return template;
+}
+
+export function getLocalizedTelegramMessage(id: keyof typeof LocalizedTelegramMessages, locale: "en" | "ar", args?: Record<string, string>): string {
+  let template = LocalizedTelegramMessages[id][locale];
   if (!args) return template;
   for (const [key, value] of Object.entries(args || {})) {
     const placeholder = `{{${key}}}`;

@@ -48,9 +48,10 @@ export async function addExpenseEntry({ amount, description, userId, categoryId,
 export async function initBaseCategoriesForUser(userId: string) {
   try {
     const BASE_CATEGORIES = ["Food", "Transport", "Utilities", "Entertainment", "Health", "Education", "Shopping", "Travel", "Miscellaneous"];
+    const BASE_CATEGORIES_AR = ["طعام", "مواصلات", "فواتير", "ترفيه", "صحة", "تعليم", "تسوق", "سفر", "متفرقات"];
 
     await prisma.category.createMany({
-      data: BASE_CATEGORIES.map((name) => ({ name, userId })),
+      data: BASE_CATEGORIES.map((name, index) => ({ name, arabicName: BASE_CATEGORIES_AR[index], userId })),
     })
 
   } catch (error) {

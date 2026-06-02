@@ -46,7 +46,10 @@ export default function SettingsPage() {
   const tc = useTranslations("dashboard.common");
 
   const profileSchema = z.object({
-    name: z.string().min(1, { message: t("validation.nameRequired") }).max(100, { message: t("validation.nameTooLong") }),
+    name: z
+      .string()
+      .min(1, { message: t("validation.nameRequired") })
+      .max(100, { message: t("validation.nameTooLong") }),
     currency: z.string().min(3, { message: t("validation.selectCurrency") }),
   });
 
@@ -121,6 +124,16 @@ export default function SettingsPage() {
         <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
+  }
+
+  async function handleUpdateUserLocale(locale: string): Promise<void> {
+    try {
+      if (locale === session?.user?.locale) return;
+      await updateUserProfile({ locale });
+      await refetch();
+    } catch (error) {
+      console.error("Failed to update user locale:", error);
+    }
   }
 
   return (
@@ -205,7 +218,7 @@ export default function SettingsPage() {
           </FieldGroup>
         </form>
 
-        <LocaleSwitcher variant="select" />
+        <LocaleSwitcher variant="select" onChange={handleUpdateUserLocale} />
       </section>
 
       {/* Connection Token Section */}
@@ -254,9 +267,13 @@ export default function SettingsPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold capitalize">{connection.provider}</span>
-                        <span className="text-xs text-muted-foreground">{t("connectionToken.providerId")}: {connection.providerId}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {t("connectionToken.providerId")}: {connection.providerId}
+                        </span>
                       </div>
-                      <p className="text-xs text-muted-foreground">{t("connectionToken.username")}: {connection.providerUsername || "N/A"}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t("connectionToken.username")}: {connection.providerUsername || "N/A"}
+                      </p>
                     </div>
                     <Button
                       variant="ghost"
@@ -290,9 +307,7 @@ export default function SettingsPage() {
         <div className="p-6 rounded-lg border border-destructive/50 bg-destructive/5 space-y-4">
           <div>
             <h3 className="font-semibold text-destructive">{t("dangerZone.deleteAccountTitle")}</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              {t("dangerZone.deleteAccountDescription")}
-            </p>
+            <p className="text-sm text-muted-foreground mt-1">{t("dangerZone.deleteAccountDescription")}</p>
           </div>
           <Button variant="destructive" onClick={() => setShowDeleteDialog(true)} className="gap-2">
             <Trash2 className="w-4 h-4" />
