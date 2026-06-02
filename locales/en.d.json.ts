@@ -70,6 +70,7 @@ declare const messages: {
       "passwordMin": "Password must be at least 8 characters"
     },
     "layout": {
+      "brand": "Expenselizer",
       "heroTitle": "Manage your expenses with ease",
       "heroSubtitle": "Track every penny, set budgets, and achieve your financial goals.",
       "feature1Title": "Telegram Integration",
@@ -557,6 +558,7 @@ declare const messages: {
       "createFailed": "Failed to create transaction"
     },
     "sidebar": {
+      "brand": "Expenselizer",
       "main": "main",
       "account": "account",
       "addExpense": "Add Expense",

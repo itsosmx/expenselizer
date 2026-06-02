@@ -26,6 +26,7 @@ import {
   ReceiptIcon,
   SendIcon,
   SettingsIcon,
+  WalletIcon,
 } from "lucide-react";
 import UserButton from "@/components/blocks/user-button";
 import LocaleSwitcher from "@/components/blocks/locale-switcher";
@@ -80,13 +81,13 @@ export default function DashboardSidebar() {
                   className={cn("hidden aspect-square size-8 items-center justify-center rounded-sm bg-primary text-primary-foreground", {
                     flex: sidebarState !== "collapsed",
                   })}>
-                  <span className="font-bold text-lg">E</span>
+                  <WalletIcon />
                 </Link>
                 <div
-                  className={cn("flex-1 text-left text-xs leading-tight hidden", {
+                  className={cn("flex-1 text-xs leading-tight hidden", {
                     grid: sidebarState !== "collapsed",
                   })}>
-                  <span className="truncate font-bold text-lg">Expenselizer</span>
+                  <span className="truncate font-bold text-lg">{t("brand")}</span>
                 </div>
                 <SidebarTrigger />
               </div>

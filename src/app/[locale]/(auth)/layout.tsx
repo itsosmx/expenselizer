@@ -23,7 +23,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <div className="bg-primary text-primary-foreground p-1 rounded-md">
             <Wallet2Icon size={32} />
           </div>
-          Expenselizer
+          {t("brand")}
         </div>
         <div className="space-y-6">
           <div className="space-y-2">
