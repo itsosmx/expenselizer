@@ -3,6 +3,7 @@ import { z } from "zod";
 export const ZCategorySchema = z.object({
   id: z.string(),
   name: z.string(),
+  arabicName: z.string().optional(),
 });
 
 export type ICategory = z.infer<typeof ZCategorySchema>;

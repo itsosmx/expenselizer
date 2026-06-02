@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("auth.layout");
@@ -15,16 +16,17 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   if (session?.user) {
     return redirect("/");
   }
+  
 
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-2 container mx-auto max-w-7xl">
       <div className="hidden lg:flex flex-col justify-between p-10">
-        <div className="flex items-center gap-2 font-bold text-foreground text-2xl">
+        <Link href="/" className="flex items-center gap-2 font-bold text-foreground text-2xl">
           <div className="bg-primary text-primary-foreground p-1 rounded-md">
             <Wallet2Icon size={32} />
           </div>
           {t("brand")}
-        </div>
+        </Link>
         <div className="space-y-6">
           <div className="space-y-2">
             <h3 className="text-xl font-semibold text-foreground">{t("heroTitle")}</h3>

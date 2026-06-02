@@ -15,6 +15,7 @@ import {
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { authClient } from "@/lib/auth-client";
 
 interface LocaleSwitcherProps {
   variant: "select" | "submenu" | "compact";
@@ -28,11 +29,15 @@ export default function LocaleSwitcher({ variant, onChange }: LocaleSwitcherProp
   const currentLocale = (params.locale as string) || routing.defaultLocale;
   const t = useTranslations();
   const isMobile = useIsMobile();
+  const { data: session } = authClient.useSession();
 
-  const handleLocaleChange = (locale: string) => {
+  const handleLocaleChange = async (locale: string) => {
     if (locale === currentLocale) return;
     router.replace(pathname, { locale });
-    onChange?.(locale);
+
+    if (session && session.user) {
+      await authClient.updateUser({ locale });
+    } else onChange?.(locale);
   };
 
   const localeOptions = routing.locales.map((locale) => ({

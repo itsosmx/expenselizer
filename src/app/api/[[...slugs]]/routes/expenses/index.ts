@@ -19,7 +19,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
     }
   })
 
-  .get("/overview", async ({ query, userId, status }) => {
+  .get("/overview", async ({ query, userId, status, user }) => {
     try {
       const from = query.from ? new Date(query.from) : startOfMonth(new Date());
       const to = query.to ? new Date(query.to) : endOfMonth(new Date());
@@ -69,9 +69,9 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
       const averageTransaction = totalTransactions > 0 ? totalSpending / totalTransactions : 0;
 
       // Category distribution
-      const categoryMap = new Map<string, { name: string; value: number }>();
+      const categoryMap = new Map<string, { name: string; arabicName?: string; value: number }>();
       expenses.forEach((expense) => {
-        const categoryName = expense.category?.name || 'Uncategorized';
+        const categoryName = user.locale === 'ar' ? expense.category?.arabicName || expense.category?.name || 'غير مصنف' : expense.category?.name || 'Uncategorized';
         const existing = categoryMap.get(categoryName) || { name: categoryName, value: 0 };
         categoryMap.set(categoryName, {
           name: categoryName,
@@ -175,7 +175,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
     }),
   })
 
-  .get("/analytics", async ({ query, userId, status }) => {
+  .get("/analytics", async ({ query, userId, status, user }) => {
     try {
       const from = query.from ? new Date(query.from) : startOfMonth(subMonths(new Date(), 2));
       const to = query.to ? new Date(query.to) : endOfMonth(new Date());
@@ -256,7 +256,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
       // Category distribution
       const categoryMap = new Map<string, { name: string; value: number }>();
       expenses.forEach((expense) => {
-        const categoryName = expense.category?.name || 'Uncategorized';
+        const categoryName = user.locale === 'ar' ? expense.category?.arabicName || expense.category?.name || 'غير مصنف' : expense.category?.name || 'Uncategorized';
         const existing = categoryMap.get(categoryName) || { name: categoryName, value: 0 };
         categoryMap.set(categoryName, {
           name: categoryName,
@@ -341,7 +341,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
 
       const previousCategoryMap = new Map<string, number>();
       previousPeriodExpenses.forEach((expense) => {
-        const categoryName = expense.category?.name || 'Uncategorized';
+        const categoryName = user.locale === 'ar' ? expense.category?.arabicName || expense.category?.name || 'غير مصنف' : expense.category?.name || 'Uncategorized';
         previousCategoryMap.set(
           categoryName,
           (previousCategoryMap.get(categoryName) || 0) + expense.amount

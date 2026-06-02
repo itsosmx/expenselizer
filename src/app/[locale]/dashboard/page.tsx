@@ -101,9 +101,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">{t("totalSpending")}</p>
-                  <h3 className="mt-2 text-2xl font-bold">
-                    {overview ? money(overview.totalSpending, currency) : "-"}
-                  </h3>
+                  <h3 className="mt-2 text-2xl font-bold">{overview ? money(overview.totalSpending, currency) : "-"}</h3>
                 </div>
                 <div className="rounded-full bg-primary/10 p-3">
                   <WalletIcon className="h-5 w-5 text-primary" />
@@ -120,9 +118,7 @@ export default function DashboardPage() {
                     <span className={overview.monthOverMonthChange > 0 ? "text-destructive" : "text-green-500"}>
                       {Math.abs(overview.monthOverMonthChange).toFixed(1)}%
                     </span>
-                    <span className="ml-1 text-muted-foreground">
-                      {selectedPeriodDays ? t("vsLastDays", { days: selectedPeriodDays }) : ""}
-                    </span>
+                    <span className="ml-1 text-muted-foreground">{selectedPeriodDays ? t("vsLastDays", { days: selectedPeriodDays }) : ""}</span>
                   </>
                 ) : (
                   <span className="text-muted-foreground">{t("noPreviousData")}</span>
@@ -149,9 +145,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">{t("dailyAverage")}</p>
-                  <h3 className="mt-2 text-2xl font-bold">
-                    {overview ? money(overview.averageDaily, currency) : "-"}
-                  </h3>
+                  <h3 className="mt-2 text-2xl font-bold">{overview ? money(overview.averageDaily, currency) : "-"}</h3>
                 </div>
                 <div className="rounded-full bg-purple-500/10 p-3">
                   <TrendingUpIcon className="h-5 w-5 text-purple-500" />
@@ -166,9 +160,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">{t("avgTransaction")}</p>
-                  <h3 className="mt-2 text-2xl font-bold">
-                    {overview ? money(overview.averageTransaction, currency) : "-"}
-                  </h3>
+                  <h3 className="mt-2 text-2xl font-bold">{overview ? money(overview.averageTransaction, currency) : "-"}</h3>
                 </div>
                 <div className="rounded-full bg-orange-500/10 p-3">
                   <TargetIcon className="h-5 w-5 text-orange-500" />
@@ -234,14 +226,13 @@ export default function DashboardPage() {
                       cx="50%"
                       cy="50%"
                       outerRadius={80}
-                      label={(entry) => `${entry.name}: ${money(entry.value, currency)}`}>
+                      label={(entry) => `${entry.name}: ${money(entry.value, currency)}`}
+                    >
                       {topCategories.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <ChartTooltip
-                      content={<ChartTooltipContent formatter={(value, name) => [money(Number(value), currency), name]} />}
-                    />
+                    <ChartTooltip content={<ChartTooltipContent formatter={(value, name) => [money(Number(value), currency), name]} />} />
                   </PieChart>
                 </ChartContainer>
               ) : (
