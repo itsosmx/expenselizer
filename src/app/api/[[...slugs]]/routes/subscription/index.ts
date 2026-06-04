@@ -115,6 +115,9 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
       const checkoutSession = await dodoPaymentsClient.checkoutSessions.create({
         product_cart: [{ product_id: productId, quantity: 1 }],
         customer: { customer_id },
+        discount_codes: [
+          process.env.DISCOUNT_CODE!
+        ],
         return_url: `${process.env.BASE_URL}/dashboard/billing/return`,
       });
 

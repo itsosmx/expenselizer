@@ -6,13 +6,14 @@ import { Button } from "../ui/button";
 import { toast } from "sonner";
 import { useSession } from "@/lib/auth-client";
 import { useBillingExchangeRatesQuery, useChangeSubscriptionPlan, useCreateCheckoutSession, useCurrentSubscription } from "@/queries/billing.query";
-import { Check, Sparkles, X } from "lucide-react";
+import { Check, Sparkles, Tag, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import { SubscriptionStatus } from "@/types/billing.type";
 import { Spinner } from "../ui/spinner";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { SALE_PERCENTAGE } from "@/lib/constants";
 
 function getTranslatedFeature(
   t: ReturnType<typeof useTranslations<"pricing">>,
@@ -31,7 +32,10 @@ function getTranslatedFeature(
   if (feature.id === "expense_limit") {
     return {
       name: t(`features.${feature.id}.name`),
-      description: planId === "basic" && limit !== undefined ? t(`features.${feature.id}.descriptionBasic`, { limit }) : t(`features.${feature.id}.descriptionPro`),
+      description:
+        planId === "basic" && limit !== undefined
+          ? t(`features.${feature.id}.descriptionBasic`, { limit })
+          : t(`features.${feature.id}.descriptionPro`),
     };
   }
 
@@ -49,11 +53,14 @@ export default function PricingCards() {
   const { mutateAsync: changeSubscriptionPlan, isPending: isPendingChangePlan } = useChangeSubscriptionPlan();
   const { data: currentSubscription, isPending: isPendingSubscription } = useCurrentSubscription();
   const { data: exchangeRates } = useBillingExchangeRatesQuery();
+  const locale = useLocale();
+  const applyExchangeRate = (amount: number) =>
+    exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount;
 
   const formatPrice = (amount: number) =>
-    new Intl.NumberFormat("en-US", { style: "currency", currency: exchangeRates?.localCurrency || "USD" }).format(
-      exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount,
-    );
+    new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency || "USD" }).format(applyExchangeRate(amount));
+
+  const getSalePrice = (amount: number) => (SALE_PERCENTAGE !== 0 ? amount * (1 - SALE_PERCENTAGE / 100) : amount);
 
   const queryClient = useQueryClient();
 
@@ -96,7 +103,8 @@ export default function PricingCards() {
 
   function ActionButton({ plan }: { plan: (typeof PricingPlans)[number] }) {
     const isSubscribedToPlan =
-      currentSubscription?.data?.product_id === plan.prices[billingCycle].productId && currentSubscription?.data?.status === SubscriptionStatus.Active;
+      currentSubscription?.data?.product_id === plan.prices[billingCycle].productId &&
+      currentSubscription?.data?.status === SubscriptionStatus.Active;
     const isSubscribed = currentSubscription?.data?.status === SubscriptionStatus.Active;
     let displayText = t("subscribeNow");
     if (isSubscribedToPlan) {
@@ -154,15 +162,32 @@ export default function PricingCards() {
             )}
             <CardHeader className="text-center pb-8">
               <CardTitle className="text-2xl">{t(`plan.${plan.id}`)}</CardTitle>
+              {SALE_PERCENTAGE !== 0 && (
+                <span className="inline-flex items-center justify-center gap-1 rounded-full bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-500">
+                  <Tag className="h-3 w-3" />
+                  {SALE_PERCENTAGE}% OFF — Limited time offer
+                </span>
+              )}
               <div className="mt-4">
                 <div className="flex items-baseline justify-center gap-1">
-                  <span className="text-5xl font-bold tracking-tight">
-                    {billingCycle === "month" ? formatPrice(plan.prices.month.amount) : formatPrice(plan.prices.year.amount / 12)}
-                  </span>
+                  <div className="flex flex-col items-center gap-0.5">
+                    {SALE_PERCENTAGE !== 0 && (
+                      <span className="text-xl font-normal text-red-500 line-through">
+                        {billingCycle === "month" ? formatPrice(plan.prices.month.amount) : formatPrice(plan.prices.year.amount / 12)}
+                      </span>
+                    )}
+                    <span className="text-5xl font-bold tracking-tight">
+                      {billingCycle === "month"
+                        ? formatPrice(getSalePrice(plan.prices.month.amount))
+                        : formatPrice(getSalePrice(plan.prices.year.amount / 12))}
+                    </span>
+                  </div>
                   <span className="text-muted-foreground">/{t("perMonth")}</span>
                 </div>
                 {billingCycle === "year" && plan.prices.year.amount > 0 && (
-                  <p className="mt-2 text-sm text-muted-foreground">{t("billedAnnually", { price: formatPrice(plan.prices.year.amount) })}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {t("billedAnnually", { price: formatPrice(getSalePrice(plan.prices.year.amount)) })}
+                  </p>
                 )}
               </div>
             </CardHeader>

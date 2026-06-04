@@ -1,0 +1,1 @@
+export const SALE_PERCENTAGE: number = parseInt(process.env.NEXT_PUBLIC_DEFAULT_DISCOUNT_PERCENTAGE || "0", 10);

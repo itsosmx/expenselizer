@@ -51,7 +51,7 @@ export default async function RootLayout({
             <Providers>{children}</Providers>
           </DirectionProvider>
         </NextIntlClientProvider>
-        <GoogleAnalytics gaId="G-XPJF4E5P5S" />
+        {process.env.NODE_ENV === "production" && <GoogleAnalytics gaId="G-XPJF4E5P5S" />}
 
         <script
           dangerouslySetInnerHTML={{

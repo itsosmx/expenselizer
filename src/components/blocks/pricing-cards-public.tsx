@@ -1,12 +1,13 @@
 "use client";
-import { CheckCircle2, XIcon } from "lucide-react";
+import { CheckCircle2, Tag, XIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { PricingPlans } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { useAdaptivePricingQuery, useBillingExchangeRatesQuery } from "@/queries/billing.query";
+import { useBillingExchangeRatesQuery } from "@/queries/billing.query";
 import { Skeleton } from "../ui/skeleton";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { SALE_PERCENTAGE } from "@/lib/constants";
 
 function getTranslatedFeature(
   t: ReturnType<typeof useTranslations<"pricing">>,
@@ -25,7 +26,10 @@ function getTranslatedFeature(
   if (feature.id === "expense_limit") {
     return {
       name: t(`features.${feature.id}.name`),
-      description: planId === "basic" && limit !== undefined ? t(`features.${feature.id}.descriptionBasic`, { limit }) : t(`features.${feature.id}.descriptionPro`),
+      description:
+        planId === "basic" && limit !== undefined
+          ? t(`features.${feature.id}.descriptionBasic`, { limit })
+          : t(`features.${feature.id}.descriptionPro`),
     };
   }
 
@@ -40,13 +44,19 @@ export default function PricingCardsPublic() {
   const { data: exchangeRates, isPending } = useBillingExchangeRatesQuery();
   // const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
 
+  const applyExchangeRate = (amount: number) =>
+    exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount;
+
+  const locale = useLocale();
+
   const formatPrice = (amount: number) =>
-    new Intl.NumberFormat("en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
-      exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount,
+    new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
+      applyExchangeRate(amount),
     );
 
-  const publicFeatures = t.raw("publicFeatures") as string[];
+  const getSalePrice = (amount: number) => (SALE_PERCENTAGE !== 0 ? amount * (1 - SALE_PERCENTAGE / 100) : amount);
 
+  const publicFeatures = t.raw("publicFeatures") as string[];
 
   return (
     <section id="pricing" className="py-24 px-6 relative overflow-hidden">
@@ -121,9 +131,26 @@ export default function PricingCardsPublic() {
                 <div>
                   <h3 className="text-xl font-semibold">{t(`plan.${plan.id}`)}</h3>
                   <p className="text-sm text-muted-foreground">{t("freeTrialBadge")}</p>
+                  {SALE_PERCENTAGE !== 0 && (
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-xs font-semibold text-orange-500">
+                      <Tag className="h-3 w-3" />
+                      {SALE_PERCENTAGE}% OFF
+                    </span>
+                  )}
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold">{isPending ? <Skeleton className="h-[30px] w-[100px]"></Skeleton> : formatPrice(plan.prices.month.amount)}</div>
+                  <div className="text-3xl font-bold">
+                    {isPending ? (
+                      <Skeleton className="h-[30px] w-[100px]" />
+                    ) : (
+                      <span className="flex flex-col items-end gap-0.5">
+                        {SALE_PERCENTAGE !== 0 && (
+                          <span className="text-sm font-normal text-red-500 line-through">{formatPrice(plan.prices.month.amount)}</span>
+                        )}
+                        {formatPrice(getSalePrice(plan.prices.month.amount))}
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs text-muted-foreground">/{t("perMonth")}</div>
                 </div>
               </div>
