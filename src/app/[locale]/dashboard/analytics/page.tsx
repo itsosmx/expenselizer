@@ -12,22 +12,7 @@ import { useExpenseAnalytics } from "@/queries/expense.query";
 import { endOfMonth, startOfMonth, subMonths } from "date-fns";
 import { CalendarIcon, TrendingDownIcon, TrendingUpIcon, ArrowUpIcon, ArrowDownIcon, PieChartIcon, BarChart3Icon, LineChartIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { cn, money } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import useSubscription from "@/hooks/use-subscription";
@@ -238,20 +223,20 @@ export default function AnalyticsPage() {
       <Tabs defaultValue="income-expense" className="space-y-8">
         <TabsList className="w-full">
           <TabsTrigger value="income-expense">
-            <LineChartIcon className="h-4 w-4" />
-            {t("tabs.incomeExpense")}
+            <LineChartIcon className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline">{t("tabs.incomeExpense")}</span>
           </TabsTrigger>
           <TabsTrigger value="trends">
-            <LineChartIcon className="h-4 w-4" />
-            {t("tabs.trends")}
+            <LineChartIcon className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline">{t("tabs.trends")}</span>
           </TabsTrigger>
           <TabsTrigger value="categories">
-            <PieChartIcon className="h-4 w-4" />
-            {t("tabs.categories")}
+            <PieChartIcon className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline">{t("tabs.categories")}</span>
           </TabsTrigger>
           <TabsTrigger value="comparison">
-            <BarChart3Icon className="h-4 w-4" />
-            {t("tabs.comparison")}
+            <BarChart3Icon className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline">{t("tabs.comparison")}</span>
           </TabsTrigger>
         </TabsList>
 
@@ -276,67 +261,70 @@ export default function AnalyticsPage() {
                   color: "var(--chart-3)",
                 },
               }}
-              className="md:h-100 w-full grid grid-cols-1">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={dailyData}>
-                  <defs>
-                    <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
-                  <YAxis className="text-xs" />
-                  <ChartTooltip
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        return (
-                          <div className="rounded-lg border bg-background p-2 shadow-sm">
-                            <div className="grid gap-2">
-                              <div className="flex flex-col">
-                                <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
-                                </span>
-                                <div className="mt-1 space-y-1">
-                                  <div className="flex items-center justify-between gap-4">
-                                    <span className="text-[0.70rem] text-green-600">{tc("income")}</span>
-                                    <span className="font-bold text-green-600">{money(payload[0].payload.income, currency)}</span>
-                                  </div>
-                                  <div className="flex items-center justify-between gap-4">
-                                    <span className="text-[0.70rem] text-destructive">{tc("expense")}</span>
-                                    <span className="font-bold text-destructive">{money(payload[0].payload.expense, currency)}</span>
-                                  </div>
-                                  <div className="flex items-center justify-between gap-4 border-t pt-1">
-                                    <span className="text-[0.70rem]">{tc("net")}</span>
-                                    <span className={cn("font-bold", payload[0].payload.net >= 0 ? "text-green-600" : "text-destructive")}>
-                                      {money(payload[0].payload.net, currency)}
-                                    </span>
-                                  </div>
+              className="h-[280px] md:h-[400px] w-full">
+              <LineChart data={dailyData} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+                <defs>
+                  <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(value) => formatDate(new Date(value), "MMM d")}
+                  className="text-xs"
+                  interval="preserveStartEnd"
+                />
+                <YAxis className="text-xs" width={55} />
+                <ChartTooltip
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="rounded-lg border bg-background p-2 shadow-sm">
+                          <div className="grid gap-2">
+                            <div className="flex flex-col">
+                              <span className="text-[0.70rem] uppercase text-muted-foreground">
+                                {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
+                              </span>
+                              <div className="mt-1 space-y-1">
+                                <div className="flex items-center justify-between gap-4">
+                                  <span className="text-[0.70rem] text-green-600">{tc("income")}</span>
+                                  <span className="font-bold text-green-600">{money(payload[0].payload.income, currency)}</span>
+                                </div>
+                                <div className="flex items-center justify-between gap-4">
+                                  <span className="text-[0.70rem] text-destructive">{tc("expense")}</span>
+                                  <span className="font-bold text-destructive">{money(payload[0].payload.expense, currency)}</span>
+                                </div>
+                                <div className="flex items-center justify-between gap-4 border-t pt-1">
+                                  <span className="text-[0.70rem]">{tc("net")}</span>
+                                  <span className={cn("font-bold", payload[0].payload.net >= 0 ? "text-green-600" : "text-destructive")}>
+                                    {money(payload[0].payload.net, currency)}
+                                  </span>
                                 </div>
                               </div>
                             </div>
                           </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                  <Legend />
-                  <Line type="monotone" dataKey="income" stroke="var(--chart-2)" strokeWidth={2} name={tc("income")} dot={false} />
-                  <Line type="monotone" dataKey="expense" stroke="var(--chart-1)" strokeWidth={2} name={tc("expense")} dot={false} />
-                  <Line type="monotone" dataKey="net" stroke="var(--chart-3)" strokeWidth={2} strokeDasharray="5 5" name={tc("net")} dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Legend />
+                <Line type="monotone" dataKey="income" stroke="var(--chart-2)" strokeWidth={2} name={tc("income")} dot={false} />
+                <Line type="monotone" dataKey="expense" stroke="var(--chart-1)" strokeWidth={2} name={tc("expense")} dot={false} />
+                <Line type="monotone" dataKey="net" stroke="var(--chart-3)" strokeWidth={2} strokeDasharray="5 5" name={tc("net")} dot={false} />
+              </LineChart>
             </ChartContainer>
           </div>
         </TabsContent>
 
-        <TabsContent value="trends" className="space-y-4">
+        <TabsContent value="trends" className="space-y-4 grid grid-cols-1">
           <div className="rounded-lg border bg-card p-6 shadow-sm">
             <div className="mb-4">
               <h3 className="text-lg font-semibold">{t("charts.spendingTrends")}</h3>
@@ -349,48 +337,51 @@ export default function AnalyticsPage() {
                   color: "var(--chart-1)",
                 },
               }}
-              className="md:h-100 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={dailySpending}>
-                  <defs>
-                    <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
-                  <YAxis className="text-xs" />
-                  <ChartTooltip
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        return (
-                          <div className="rounded-lg border bg-background p-2 shadow-sm">
-                            <div className="grid gap-2">
-                              <div className="flex flex-col">
-                                <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
-                                </span>
-                                <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
-                                <span className="text-[0.70rem] text-muted-foreground">
-                                  {payload[0].payload.count} {tc("count")}
-                                </span>
-                              </div>
+              className="h-[280px] md:h-[400px] w-full">
+              <AreaChart data={dailySpending} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+                <defs>
+                  <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(value) => formatDate(new Date(value), "MMM d")}
+                  className="text-xs"
+                  interval="preserveStartEnd"
+                />
+                <YAxis className="text-xs" width={55} />
+                <ChartTooltip
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="rounded-lg border bg-background p-2 shadow-sm">
+                          <div className="grid gap-2">
+                            <div className="flex flex-col">
+                              <span className="text-[0.70rem] uppercase text-muted-foreground">
+                                {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
+                              </span>
+                              <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
+                              <span className="text-[0.70rem] text-muted-foreground">
+                                {payload[0].payload.count} {tc("count")}
+                              </span>
                             </div>
                           </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                  <Area type="monotone" dataKey="amount" stroke="var(--chart-1)" fillOpacity={1} fill="url(#colorAmount)" />
-                </AreaChart>
-              </ResponsiveContainer>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Area type="monotone" dataKey="amount" stroke="var(--chart-1)" fillOpacity={1} fill="url(#colorAmount)" />
+              </AreaChart>
             </ChartContainer>
           </div>
         </TabsContent>
 
-        <TabsContent value="categories" className="space-y-4">
+        <TabsContent value="categories" className="space-y-4 grid grid-cols-1">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-lg border bg-card p-6 shadow-sm">
               <div className="mb-4">
@@ -403,45 +394,44 @@ export default function AnalyticsPage() {
                     label: tc("amount"),
                   },
                 }}
-                className="md:h-75 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={categoryDistribution}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percentage }) => `${name}: ${percentage.toFixed(1)}%`}
-                      outerRadius={80}
-                      fill="var(--chart-1)"
-                      dataKey="value">
-                      {categoryDistribution.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <ChartTooltip
-                      content={({ active, payload }) => {
-                        if (active && payload && payload.length) {
-                          return (
-                            <div className="rounded-lg border bg-background p-2 shadow-sm">
-                              <div className="grid gap-2">
-                                <div className="flex flex-col">
-                                  <span className="text-[0.70rem] uppercase text-muted-foreground">{payload[0].name}</span>
-                                  <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
-                                  <span className="text-[0.70rem] text-muted-foreground">
-                                    {payload[0].payload.percentage.toFixed(1)}% {t("charts.ofTotal")}
-                                  </span>
-                                </div>
+                className="w-full">
+                <PieChart>
+                  <Pie data={categoryDistribution} cx="50%" cy="50%" labelLine={false} outerRadius="40%" fill="var(--chart-1)" dataKey="value">
+                    {categoryDistribution.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <ChartTooltip
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="rounded-lg border bg-background p-2 shadow-sm">
+                            <div className="grid gap-2">
+                              <div className="flex flex-col">
+                                <span className="text-[0.70rem] uppercase text-muted-foreground">{payload[0].name}</span>
+                                <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
+                                <span className="text-[0.70rem] text-muted-foreground">
+                                  {payload[0].payload.percentage.toFixed(1)}% {t("charts.ofTotal")}
+                                </span>
                               </div>
                             </div>
-                          );
-                        }
-                        return null;
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                </PieChart>
               </ChartContainer>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                {categoryDistribution.map((entry, index) => (
+                  <div key={entry.name} className="flex items-center gap-1.5">
+                    <div className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+                    <span className="text-xs text-muted-foreground">{entry.name}</span>
+                    <span className="text-xs font-medium">{entry.percentage.toFixed(1)}%</span>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="rounded-lg border bg-card p-6 shadow-sm">
@@ -478,7 +468,7 @@ export default function AnalyticsPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="comparison" className="space-y-4">
+        <TabsContent value="comparison" className="space-y-4 grid grid-cols-1">
           <div className="rounded-lg border bg-card p-6 shadow-sm">
             <div className="mb-4">
               <h3 className="text-lg font-semibold">{t("charts.dailyComparison")}</h3>
@@ -495,40 +485,43 @@ export default function AnalyticsPage() {
                   color: "var(--chart-2)",
                 },
               }}
-              className="md:h-100 grid grid-cols-1 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={dailySpending}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
-                  <YAxis yAxisId="left" className="text-xs" />
-                  <YAxis yAxisId="right" orientation="right" className="text-xs" />
-                  <ChartTooltip
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        return (
-                          <div className="rounded-lg border bg-background p-2 shadow-sm">
-                            <div className="grid gap-2">
-                              <div className="flex flex-col">
-                                <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
-                                </span>
-                                <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
-                                <span className="text-[0.70rem] text-muted-foreground">
-                                  {payload[1].value} {tc("count")}
-                                </span>
-                              </div>
+              className="h-[280px] md:h-[400px] w-full">
+              <BarChart data={dailySpending} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(value) => formatDate(new Date(value), "MMM d")}
+                  className="text-xs"
+                  interval="preserveStartEnd"
+                />
+                <YAxis yAxisId="left" className="text-xs" width={55} />
+                <YAxis yAxisId="right" orientation="right" className="text-xs" width={30} />
+                <ChartTooltip
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="rounded-lg border bg-background p-2 shadow-sm">
+                          <div className="grid gap-2">
+                            <div className="flex flex-col">
+                              <span className="text-[0.70rem] uppercase text-muted-foreground">
+                                {formatDate(new Date(payload[0].payload.date), "MMM d, yyyy")}
+                              </span>
+                              <span className="font-bold">{money(Number(payload[0].value), currency)}</span>
+                              <span className="text-[0.70rem] text-muted-foreground">
+                                {payload[1].value} {tc("count")}
+                              </span>
                             </div>
                           </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                  <Legend />
-                  <Bar yAxisId="left" dataKey="amount" fill="var(--chart-1)" name={tc("amount")} />
-                  <Bar yAxisId="right" dataKey="count" fill="var(--chart-2)" name={tc("count")} />
-                </BarChart>
-              </ResponsiveContainer>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Legend />
+                <Bar yAxisId="left" dataKey="amount" fill="var(--chart-1)" name={tc("amount")} />
+                <Bar yAxisId="right" dataKey="count" fill="var(--chart-2)" name={tc("count")} />
+              </BarChart>
             </ChartContainer>
           </div>
         </TabsContent>
