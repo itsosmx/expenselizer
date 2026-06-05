@@ -22,7 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { CURRENCIES } from "@/lib/currencies";
+import { getLocalizedCurrencies } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
 import { authClient, useSession } from "@/lib/auth-client";
 import { useDeleteAccount, useDeleteConnection, useUpdateUserProfile, useUserConnections } from "@/queries/user.query";
@@ -44,6 +44,8 @@ export default function SettingsPage() {
 
   const t = useTranslations("dashboard.settings");
   const tc = useTranslations("dashboard.common");
+  const locale = session?.user?.locale || "en";
+  const localizedCurrencies = getLocalizedCurrencies(locale);
 
   const profileSchema = z.object({
     name: z
@@ -195,7 +197,7 @@ export default function SettingsPage() {
                       <SelectValue placeholder={t("profile.currency")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {CURRENCIES.map((curr) => (
+                      {localizedCurrencies.map((curr) => (
                         <SelectItem key={curr.value} value={curr.value}>
                           {curr.label}
                         </SelectItem>

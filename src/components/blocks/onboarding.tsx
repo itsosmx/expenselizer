@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 import { useUserConnections, useUpdateUserProfile } from "@/queries/user.query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Card, CardDescription } from "../ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CURRENCIES } from "@/lib/currencies";
+import { getLocalizedCurrencies } from "@/lib/currencies";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
@@ -23,8 +23,9 @@ export default function Onboarding({ children }: { children: React.ReactNode }) 
   const tRoot = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
+  const currentLocale = useLocale();
 
-  const currentLocale = session?.user?.locale || routing.defaultLocale;
+  const localizedCurrencies = getLocalizedCurrencies(currentLocale);
 
   const copyToken = async () => {
     if (session?.user.token) {
@@ -110,15 +111,12 @@ export default function Onboarding({ children }: { children: React.ReactNode }) 
                     <DollarSign className="w-4 h-4" />
                     {t("currencyLabel")}
                   </label>
-                  <Select
-                    value={session?.user?.currency || "USD"}
-                    onValueChange={handleCurrencyChange}
-                  >
+                  <Select value={session?.user?.currency || "USD"} onValueChange={handleCurrencyChange}>
                     <SelectTrigger id="onboarding-currency" className="w-full">
                       <SelectValue placeholder={t("currencyLabel")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {CURRENCIES.map((curr) => (
+                      {localizedCurrencies.map((curr) => (
                         <SelectItem key={curr.value} value={curr.value}>
                           {curr.label}
                         </SelectItem>
@@ -137,25 +135,6 @@ export default function Onboarding({ children }: { children: React.ReactNode }) 
           <div className="relative border rounded-lg p-6 space-y-3 bg-card hover:shadow-md transition-shadow">
             <div className="flex items-start gap-4">
               <div className="shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">1</div>
-              <div className="flex-1 space-y-3">
-                <h3 className="font-semibold text-lg">{t("step1Title")}</h3>
-                <p className="text-sm text-muted-foreground">{t("step1Description")}</p>
-                <div className="flex items-center gap-4">
-                  <Button asChild>
-                    <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer">
-                      <Send />
-                      {t("openTelegramBot")}
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Step 2 */}
-          <div className="relative border rounded-lg p-6 space-y-3 bg-card hover:shadow-md transition-shadow">
-            <div className="flex items-start gap-4">
-              <div className="shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">2</div>
               <div className="flex-1 space-y-3">
                 <h3 className="font-semibold text-lg">{t("step2Title")}</h3>
                 <p className="text-sm text-muted-foreground">{t("step2Description")}</p>
@@ -180,6 +159,26 @@ export default function Onboarding({ children }: { children: React.ReactNode }) 
               </div>
             </div>
           </div>
+
+          <div className="relative border rounded-lg p-6 space-y-3 bg-card hover:shadow-md transition-shadow">
+            <div className="flex items-start gap-4">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">2</div>
+              <div className="flex-1 space-y-3">
+                <h3 className="font-semibold text-lg">{t("step1Title")}</h3>
+                <p className="text-sm text-muted-foreground">{t("step1Description")}</p>
+                <div className="flex items-center gap-4">
+                  <Button asChild>
+                    <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer">
+                      <Send />
+                      {t("openTelegramBot")}
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Step 2 */}
 
           {/* Step 3 */}
           <div className="relative border rounded-lg p-6 space-y-3 bg-card hover:shadow-md transition-shadow">

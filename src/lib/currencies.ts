@@ -38,3 +38,25 @@ export function getCurrencySymbol(currencyCode: string | null | undefined): stri
   const currency = CURRENCIES.find(c => c.value === currencyCode);
   return currency?.symbol || '$';
 }
+
+export function getLocalizedCurrencies(locale: string) {
+  let displayNames: Intl.DisplayNames | null = null;
+  try {
+    displayNames = new Intl.DisplayNames([locale], { type: 'currency' });
+  } catch {
+    displayNames = new Intl.DisplayNames(['en'], { type: 'currency' });
+  }
+
+  return CURRENCIES.map((curr) => {
+    let name: string;
+    try {
+      name = displayNames!.of(curr.value) ?? curr.label;
+    } catch {
+      name = curr.label;
+    }
+    return {
+      ...curr,
+      label: `${curr.value} - ${name}`,
+    };
+  });
+}
