@@ -23,6 +23,7 @@ interface ISignInValues {
 export default function SignInPage() {
   const t = useTranslations("auth.signIn");
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
@@ -69,6 +70,7 @@ export default function SignInPage() {
   }
 
   async function handleGoogleSignIn() {
+    setIsGoogleLoading(true);
     await signIn.social({
       provider: "google",
       callbackURL: "/dashboard",
@@ -125,8 +127,9 @@ export default function SignInPage() {
           </div>
         </div>
 
-        <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
-          {t("continueWithGoogle")}
+        <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isGoogleLoading}>
+          {isGoogleLoading && <LoaderCircleIcon className="mr-2 h-4 w-4 animate-spin" />}
+          {isGoogleLoading ? t("googleRedirecting") : t("continueWithGoogle")}
         </Button>
       </CardContent>
       <CardFooter className="px-0 justify-center">

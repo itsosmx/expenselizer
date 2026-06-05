@@ -46,6 +46,7 @@ declare const messages: {
       "signInButton": "Sign In",
       "orContinueWith": "Or continue with",
       "continueWithGoogle": "Continue with Google",
+      "googleRedirecting": "Redirecting to Google...",
       "noAccount": "Don't have an account?",
       "signUpLink": "Sign up",
       "invalidEmail": "Invalid email address",
@@ -63,6 +64,7 @@ declare const messages: {
       "signUpButton": "Sign Up",
       "orContinueWith": "Or continue with",
       "continueWithGoogle": "Continue with Google",
+      "googleRedirecting": "Redirecting to Google...",
       "haveAccount": "Already have an account?",
       "signInLink": "Sign in",
       "nameMin": "Name must be at least 2 characters",
@@ -363,6 +365,7 @@ declare const messages: {
         "highestSpendingCategories": "Highest spending categories",
         "dailyComparison": "Daily Comparison",
         "amountVsCount": "Transaction amount vs transaction count",
+        "spendingByCategory": "Spending by category",
         "ofTotal": "of total"
       },
       "insights": {

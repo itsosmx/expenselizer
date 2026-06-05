@@ -558,7 +558,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
     }),
   })
 
-  .get("/categories", async ({ userId, status }) => {
+  .get("/categories", async ({ userId, status, user }) => {
     try {
       const categories = await prisma.category.findMany({
         where: {
@@ -569,11 +569,13 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
         },
       });
 
+      const locale = user.locale || 'en';
+
       return {
         success: true,
         data: categories.map((cat) => ({
           id: cat.id,
-          name: cat.name,
+          name: locale === 'ar' && cat.arabicName ? cat.arabicName : cat.name,
         })),
       };
     } catch (error) {

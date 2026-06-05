@@ -34,13 +34,15 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
         });
 
         if (linkedUser) {
-          await sendTelegramMessage(chatId, getTelegramMessageTemplate('CONNECTION_SUCCESSFUL', { name: payload.message.from.first_name || 'there' }));
+          const localizedMessage = getTelegramMessageTemplate('CONNECTION_SUCCESSFUL', { name: payload.message.from.first_name || 'there' });
+          await sendTelegramMessage(chatId, localizedMessage);
           return;
         }
       }
 
       if (!user) {
-        await sendTelegramMessage(chatId, getTelegramMessageTemplate('NO_USER_CONNECTION_FOUND', { name: payload.message.from.first_name || 'there' }),
+        const localizedMessage = getTelegramMessageTemplate('NO_USER_CONNECTION_FOUND', { name: payload.message.from.first_name || 'there' });
+        await sendTelegramMessage(chatId, localizedMessage,
           [[{ text: "Sign In", url: `${process.env.BASE_URL}/signin` }, { text: "Sign Up", url: `${process.env.BASE_URL}/signup` }, { text: "Dashboard", url: `${process.env.BASE_URL}/dashboard` }]]
         );
         return;

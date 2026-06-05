@@ -43,6 +43,7 @@
       "signInButton": "تسجيل الدخول",
       "orContinueWith": "أو تابع باستخدام",
       "continueWithGoogle": "Google",
+      "googleRedirecting": "جارٍ التوجيه إلى Google...",
       "noAccount": "ليس لديك حساب؟",
       "signUpLink": "إنشاء حساب",
       "invalidEmail": "عنوان البريد الإلكتروني غير صالح",
@@ -60,6 +61,7 @@
       "signUpButton": "إنشاء حساب",
       "orContinueWith": "أو تابع باستخدام",
       "continueWithGoogle": "Google",
+      "googleRedirecting": "جارٍ التوجيه إلى Google...",
       "haveAccount": "لديك حساب بالفعل؟",
       "signInLink": "تسجيل الدخول",
       "nameMin": "يجب أن يكون الاسم مكوناً من حرفين على الأقل",
@@ -360,6 +362,7 @@
         "highestSpendingCategories": "أعلى فئات الإنفاق",
         "dailyComparison": "المقارنة اليومية",
         "amountVsCount": "مبلغ المعاملة مقابل عدد المعاملات",
+        "spendingByCategory": "الإنفاق حسب الفئة",
         "ofTotal": "من الإجمالي"
       },
       "insights": {

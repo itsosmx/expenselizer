@@ -91,6 +91,20 @@ Please select a category for the following entries
   SUCCESSFULLY_ADDED_ENTRIES: {
     en: `✅ Successfully added`,
     ar: `✅ تم إضافة`
+  },
+  NO_USER_CONNECTION_FOUND: {
+    en: `
+Hello {{name}} 👋
+To get started with Expenselizer, please sign in or sign up to get your unique link and connect your Telegram account.
+
+Happy budgeting! 🎉
+    `,
+    ar: `
+مرحباً {{name}} 👋
+لبدء استخدام Expenselizer، يرجى تسجيل الدخول أو التسجيل للحصول على رابطك الفريد وربط حساب Telegram الخاص بك.
+
+ميزانية سعيدة! 🎉
+    `
   }
 }
 
