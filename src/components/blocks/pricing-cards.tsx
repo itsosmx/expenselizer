@@ -45,7 +45,7 @@ function getTranslatedFeature(
   };
 }
 
-export default function PricingCards() {
+export default function PricingCards({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("pricing");
   const [billingCycle, setBillingCycle] = React.useState<"month" | "year">("month");
   const { mutateAsync: createCheckoutSession } = useCreateCheckoutSession();
@@ -117,9 +117,9 @@ export default function PricingCards() {
     }
 
     return (
-      <Button
+        <Button
         disabled={isSubscribedToPlan || isPendingSubscription || !session || isPendingChangePlan}
-        size="lg"
+        size={compact ? "default" : "lg"}
         className="w-full"
         variant={isSubscribedToPlan ? "outline" : "default"}
         onClick={() => handleCheckout(plan.id)}>
@@ -130,22 +130,24 @@ export default function PricingCards() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className={cn("space-y-8", compact && "space-y-4")}>
       {/* Billing Cycle Toggle */}
-      <div className="flex items-center justify-center gap-4">
-        <Button variant={billingCycle === "month" ? "default" : "outline"} onClick={() => setBillingCycle("month")} className="min-w-30">
-          {t("monthly")}
-        </Button>
-        <Button variant={billingCycle === "year" ? "default" : "outline"} onClick={() => setBillingCycle("year")} className="min-w-30">
-          {t("yearly")}
-          <Badge variant="secondary" className="ml-2">
-            {t("savePercent")}
-          </Badge>
-        </Button>
-      </div>
+      {!compact && (
+        <div className="flex items-center justify-center gap-4">
+          <Button variant={billingCycle === "month" ? "default" : "outline"} onClick={() => setBillingCycle("month")} className="min-w-30">
+            {t("monthly")}
+          </Button>
+          <Button variant={billingCycle === "year" ? "default" : "outline"} onClick={() => setBillingCycle("year")} className="min-w-30">
+            {t("yearly")}
+            <Badge variant="secondary" className="ml-2">
+              {t("savePercent")}
+            </Badge>
+          </Button>
+        </div>
+      )}
 
       {/* Pricing Cards */}
-      <div className="grid gap-6 lg:grid-cols-2" id="pricing">
+      <div className={cn("grid gap-6 lg:grid-cols-2", compact && "gap-4")} id="pricing">
         {PricingPlans.map((plan) => (
           <Card
             key={plan.id}
@@ -160,8 +162,8 @@ export default function PricingCards() {
                 </Badge>
               </div>
             )}
-            <CardHeader className="text-center pb-8">
-              <CardTitle className="text-2xl">{t(`plan.${plan.id}`)}</CardTitle>
+            <CardHeader className={cn("text-center", compact ? "pb-4" : "pb-8")}>
+              <CardTitle className={cn(compact ? "text-lg" : "text-2xl")}>{t(`plan.${plan.id}`)}</CardTitle>
               {SALE_PERCENTAGE !== 0 && (
                 <span className="inline-flex items-center justify-center gap-1 rounded-full bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-500">
                   <Tag className="h-3 w-3" />
@@ -171,12 +173,12 @@ export default function PricingCards() {
               <div className="mt-4">
                 <div className="flex items-baseline justify-center gap-1">
                   <div className="flex flex-col items-center gap-0.5">
-                    {SALE_PERCENTAGE !== 0 && (
-                      <span className="text-xl font-normal text-red-500 line-through">
+                      {SALE_PERCENTAGE !== 0 && (
+                      <span className={cn("font-normal text-red-500 line-through", compact ? "text-base" : "text-xl")}>
                         {billingCycle === "month" ? formatPrice(plan.prices.month.amount) : formatPrice(plan.prices.year.amount / 12)}
                       </span>
                     )}
-                    <span className="text-5xl font-bold tracking-tight">
+                    <span className={cn("font-bold tracking-tight", compact ? "text-3xl" : "text-5xl")}>
                       {billingCycle === "month"
                         ? formatPrice(getSalePrice(plan.prices.month.amount))
                         : formatPrice(getSalePrice(plan.prices.year.amount / 12))}
@@ -193,7 +195,7 @@ export default function PricingCards() {
             </CardHeader>
 
             <CardContent className="flex-1">
-              <ul className="space-y-3">
+              <ul className={cn(compact ? "space-y-2" : "space-y-3")}>
                 {plan.features.map((feature) => {
                   const { name, description } = getTranslatedFeature(t, feature, plan.id);
                   return (

@@ -14,7 +14,6 @@ import { DateRange } from "react-day-picker";
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { cn, money } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
-import Onboarding from "@/components/blocks/onboarding";
 import useSubscription from "@/hooks/use-subscription";
 import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";

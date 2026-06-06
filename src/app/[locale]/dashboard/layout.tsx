@@ -1,4 +1,3 @@
-import Onboarding from "@/components/blocks/onboarding";
 import SubscriptionProvider from "@/components/providers/subscription.provider";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { constructMetadata } from "@/lib/metadata";
@@ -42,13 +41,17 @@ export default async function DashboardLayout({
     return redirect("/signin");
   }
 
+  if (!session.user.onboardingCompleted) {
+    return redirect("/onboarding");
+  }
+
   return (
     <SubscriptionProvider>
       <SidebarProvider>
         {newExpenseModal}
         {sidebar}
         <main className="flex-1 min-h-screen h-screen">
-          <Onboarding>{children}</Onboarding>
+          {children}
         </main>
       </SidebarProvider>
     </SubscriptionProvider>

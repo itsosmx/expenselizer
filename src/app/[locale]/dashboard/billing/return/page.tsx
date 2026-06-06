@@ -1,4 +1,6 @@
 import { dodoPaymentsClient } from "@/lib/dodopayments";
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 import { SubscriptionStatus } from "@/types/billing.type";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,6 +9,7 @@ import { CheckCircle, XCircle, AlertCircle, Loader2, ArrowRight } from "lucide-r
 import { getTranslations } from "next-intl/server";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
+import { headers } from "next/headers";
 
 export default async function ReturnPage({
   searchParams,
@@ -29,6 +32,20 @@ export default async function ReturnPage({
   }
 
   const isSuccess = status === SubscriptionStatus.Active;
+
+  if (isSuccess) {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (session?.user?.id) {
+      try {
+        await prisma.user.update({
+          where: { id: session.user.id },
+          data: { onboardingCompleted: true },
+        });
+      } catch (err) {
+        console.error("Failed to update onboarding status on return:", err);
+      }
+    }
+  }
   const isPending = status === SubscriptionStatus.Pending;
   const isFailed = status === SubscriptionStatus.Failed || status === SubscriptionStatus.Expired || status === SubscriptionStatus.Cancelled;
 

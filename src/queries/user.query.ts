@@ -14,6 +14,8 @@ export interface IUserProfile {
   telegramFirstName: string | null;
   telegramLastName: string | null;
   telegramUsername: string | null;
+  onboardingStep: number;
+  onboardingCompleted: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -24,7 +26,10 @@ export interface IUpdateProfilePayload {
   locale?: string;
 }
 
-
+export interface IUpdateOnboardingPayload {
+  onboardingStep?: number;
+  onboardingCompleted?: boolean;
+}
 
 // Delete account mutation
 export const useDeleteAccount = () => {
@@ -54,6 +59,7 @@ export const useDeleteAccount = () => {
 export function useUserConnections() {
   return useQuery({
     queryKey: ['user-connections'],
+    refetchInterval: 3000, // Refetch every 3 seconds to keep connections updated
     queryFn: async (): Promise<{ id: string; provider: string; providerId: string; providerUsername: string | null; createdAt: string; updatedAt: string }[]> => {
       const response = await fetcher('/api/v1/user/connections', {
         method: 'GET',
@@ -87,5 +93,22 @@ export function useUpdateUserProfile() {
       });
       return response as IUserProfile;
     }
+  });
+}
+
+export function useUpdateOnboarding() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: IUpdateOnboardingPayload): Promise<IUserProfile> => {
+      const response = await fetcher('/api/v1/user/onboarding', {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      return response as IUserProfile;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+    },
   });
 }

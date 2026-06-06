@@ -22,7 +22,9 @@ export const authClient = createAuthClient({
           type: "string", required: false
         },
         currency: { type: "string", required: false },
-        locale: { type: "string", required: false }
+        locale: { type: "string", required: false },
+        onboardingStep: { type: "number", required: false },
+        onboardingCompleted: { type: "boolean", required: false }
       }
     }),
     nextCookies()

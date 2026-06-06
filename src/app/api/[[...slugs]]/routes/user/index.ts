@@ -72,6 +72,8 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
           telegramFirstName: true,
           telegramLastName: true,
           telegramUsername: true,
+          onboardingStep: true,
+          onboardingCompleted: true,
           createdAt: true,
           updatedAt: true
         }
@@ -94,8 +96,6 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
       const userId = context.userId;
       const { name, currency, locale } = context.body;
 
-      console.log("Updating user profile with:", { name, currency });
-
       const updatedUser = await prisma.user.update({
         where: { id: userId },
         data: {
@@ -110,6 +110,8 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
           currency: true,
           locale: true,
           token: true,
+          onboardingStep: true,
+          onboardingCompleted: true,
           updatedAt: true
         }
       });
@@ -125,6 +127,37 @@ export const UserRoutes = new Elysia({ prefix: "/user" })
       name: t.Optional(t.String({ minLength: 1, maxLength: 100 })),
       currency: t.Optional(t.String({ minLength: 3, maxLength: 3 })),
       locale: t.Optional(t.String({ minLength: 2, maxLength: 5 }))
+    })
+  })
+  .patch("/onboarding", async (context) => {
+    try {
+      const userId = context.userId;
+      const { onboardingStep, onboardingCompleted } = context.body;
+
+      const updatedUser = await prisma.user.update({
+        where: { id: userId },
+        data: {
+          ...(onboardingStep !== undefined ? { onboardingStep } : {}),
+          ...(onboardingCompleted !== undefined ? { onboardingCompleted } : {}),
+        },
+        select: {
+          id: true,
+          onboardingStep: true,
+          onboardingCompleted: true,
+          updatedAt: true
+        }
+      });
+
+      return updatedUser;
+    } catch (error) {
+      console.error("Error updating onboarding progress:", error);
+      return context.status(500);
+    }
+  }, {
+    auth: true,
+    body: t.Object({
+      onboardingStep: t.Optional(t.Number({ minimum: 1, maximum: 3 })),
+      onboardingCompleted: t.Optional(t.Boolean())
     })
   })
 

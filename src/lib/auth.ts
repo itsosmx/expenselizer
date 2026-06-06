@@ -45,7 +45,9 @@ export const auth = betterAuth({
           return {
             data: {
               ...user,
-              token: `conn-verification:${token}`
+              token: `conn-verification:${token}`,
+              onboardingStep: 1,
+              onboardingCompleted: false
             }
           }
         },
@@ -83,7 +85,9 @@ export const auth = betterAuth({
       paymentProductId: { type: "string", required: false },
       currency: { type: "string", required: false },
       locale: { type: "string", required: false },
-      isAdmin: { type: "boolean", required: false, default: false }
+      isAdmin: { type: "boolean", required: false, default: false },
+      onboardingStep: { type: "number", required: false, default: 1 },
+      onboardingCompleted: { type: "boolean", required: false, default: false }
     }
   },
   plugins: [
@@ -102,7 +106,8 @@ export const auth = betterAuth({
                   paymentSubscriptionId: payment.subscription_id,
                   paymentId: payment.payment_id,
                   paymentStatus: payment.status,
-                  paymentProductId: payment.product_cart?.[0].product_id
+                  paymentProductId: payment.product_cart?.[0].product_id,
+                  onboardingCompleted: true
                 }
               });
               break;

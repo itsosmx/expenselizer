@@ -43,6 +43,8 @@ model User {
   connections           Connection[]
   isAdmin               Boolean           @default(false)
   telegramMessages      TelegramMessage[]
+  onboardingStep        Int               @default(1)
+  onboardingCompleted   Boolean           @default(false)
 
   @@unique([email])
   @@index([telegramChatId])
