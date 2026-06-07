@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "seed:expenses": "tsx src/seed/expense.seed.ts"
+    "seed:expenses": "tsx src/seed/expense.seed.ar.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",

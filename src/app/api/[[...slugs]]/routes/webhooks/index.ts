@@ -2,7 +2,7 @@ import { addExpenseEntry, extractExpenseEntries } from '@/controllers/expenses.c
 import { editTelegramMessage, sendTelegramCallback, sendTelegramMessage } from '@/controllers/telegram.controller';
 import { getUserByTelegramId, linkUserTelegramAccount } from '@/controllers/user.controller';
 import { formatExpenseRequest } from '@/lib/ai';
-import { getTelegramMessageTemplate } from '@/lib/messages/telegram.messages';
+import { getLocalizedTelegramMessage, getTelegramMessageTemplate } from '@/lib/messages/telegram.messages';
 import { isFeatureUsageExceeded } from '@/lib/pricing';
 import { prisma } from '@/lib/prisma';
 import { TelegramService } from '@/lib/services/telegram.service';
@@ -34,14 +34,14 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
         });
 
         if (linkedUser) {
-          const localizedMessage = getTelegramMessageTemplate('CONNECTION_SUCCESSFUL', { name: payload.message.from.first_name || 'there' });
+          const localizedMessage = getLocalizedTelegramMessage('CONNECTION_SUCCESSFUL', linkedUser.locale as any ?? "en", { name: payload.message.from.first_name || 'there' });
           await sendTelegramMessage(chatId, localizedMessage);
           return;
         }
       }
 
       if (!user) {
-        const localizedMessage = getTelegramMessageTemplate('NO_USER_CONNECTION_FOUND', { name: payload.message.from.first_name || 'there' });
+        const localizedMessage = getLocalizedTelegramMessage('NO_USER_CONNECTION_FOUND', "ar", { name: payload.message.from.first_name || 'there' });
         await sendTelegramMessage(chatId, localizedMessage,
           [[{ text: "Sign In", url: `${process.env.BASE_URL}/signin` }, { text: "Sign Up", url: `${process.env.BASE_URL}/signup` }, { text: "Dashboard", url: `${process.env.BASE_URL}/dashboard` }]]
         );

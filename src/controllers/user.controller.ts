@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { IUserProfile } from "@/queries/user.query";
 
 export async function getUserByTelegramId(telegramId: string) {
   try {
@@ -29,14 +30,14 @@ export async function linkUserTelegramAccount(token: string, {
   username
 }: {
   telegramChatId: string; firstName: string; lastName: string; username: string
-}): Promise<boolean> {
+}): Promise<IUserProfile | null> {
   try {
     const user = await prisma.user.findUnique({
       where: { token }
     });
 
     if (!user) {
-      return false;
+      return null;
     }
 
     await prisma.connection.create({
@@ -52,9 +53,9 @@ export async function linkUserTelegramAccount(token: string, {
     //   data: { telegramChatId, telegramFirstName: firstName, telegramLastName: lastName, telegramUsername: username }
     // });
 
-    return true;
+    return user;
   } catch (error) {
     console.error("Error linking Telegram account to user:", error);
-    return false;
+    return null;
   }
 }
