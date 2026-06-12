@@ -8,6 +8,7 @@ import { constructMetadata } from "@/lib/metadata";
 import { getTranslations } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { DirectionProvider } from "@/components/ui/direction";
+import TiktokPixel from "@/components/blocks/tiktok-pixel";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -71,6 +72,8 @@ fbq('track', 'PageView');
         <noscript>
           <img height="1" width="1" style={{ display: "none" }} src="https://www.facebook.com/tr?id=1337983011587607&ev=PageView&noscript=1" />
         </noscript>
+        <TiktokPixel />
+        
       </body>
     </html>
   );

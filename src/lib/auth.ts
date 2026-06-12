@@ -11,6 +11,7 @@ import { nextCookies } from "better-auth/next-js";
 import crypto from "node:crypto";
 import { initBaseCategoriesForUser } from "@/controllers/expenses.controller";
 import { resendClient, sendTemplateEmail } from "./email";
+import { sendTiktokConversionEvent } from "@/lib/services/payment.service";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -100,7 +101,7 @@ export const auth = betterAuth({
           switch (payload.type) {
             case "payment.succeeded": {
               const payment = payload.data;
-              await prisma.user.update({
+              const updatedUser = await prisma.user.update({
                 where: { email: payment.customer.email },
                 data: {
                   paymentSubscriptionId: payment.subscription_id,
@@ -110,6 +111,17 @@ export const auth = betterAuth({
                   onboardingCompleted: true
                 }
               });
+
+              try {
+                await sendTiktokConversionEvent(
+                  updatedUser.id,
+                  payment.total_amount / 100,
+                  payment.currency,
+                  payment.customer.email
+                );
+              } catch (error) {
+                console.error("Error sending TikTok conversion event:", error);
+              }
               break;
             }
             case "subscription.updated": {
