@@ -60,17 +60,6 @@ export const auth = betterAuth({
               await resendClient.contacts.create({
                 email: user.email,
                 firstName: user.name,
-                segments: [
-                  {
-                    id: "1fe5ee7a-ae91-48f3-89b7-47a1be024680"
-                  }
-                ],
-                topics: [
-                  {
-                    id: "a0ad4b78-c15b-4fd8-86d2-a8a1caa53d75",
-                    subscription: "opt_in"
-                  }
-                ]
               })
             } catch (error) {
               console.error("Error adding contact to Resend:", error);
