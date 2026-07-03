@@ -34,6 +34,7 @@ import { useCategories } from "@/queries/category.query";
 import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
 import { useSession } from "@/lib/auth-client";
+import { trackExpenseDeleted, trackExpenseEdited, trackSearch, trackCTAClick } from "@/lib/analytics";
 
 export default function TransactionsPage() {
   const [search, setSearch] = useState("");
@@ -72,6 +73,9 @@ export default function TransactionsPage() {
   });
   useEffect(() => {
     const timer = setTimeout(() => {
+      if (search) {
+        trackSearch({ search_term: search, location: "transactions_page" });
+      }
       setDebouncedSearch(search);
     }, 300);
     return () => clearTimeout(timer);
@@ -167,8 +171,9 @@ export default function TransactionsPage() {
     setDateRange(undefined);
   };
 
-  const handleDeleteTransaction = (transactionId: string) => {
+  const handleDeleteTransaction = (transactionId: string, type?: string) => {
     setDeletingId(transactionId);
+    trackExpenseDeleted({ type: type as "expense" | "income" | undefined, location: "transactions_page" });
     const promise = deleteTransaction.mutateAsync(transactionId);
 
     toast.promise(promise, {
@@ -198,6 +203,8 @@ export default function TransactionsPage() {
   const onEditSubmit = (values: z.infer<typeof editSchema>) => {
     if (!editingTransaction) return;
 
+    trackExpenseEdited({ type: values.type, amount: values.amount, category: values.categoryId, location: "transactions_page" });
+
     const payload = {
       amount: values.amount,
       description: values.description?.trim() ?? "",
@@ -219,7 +226,7 @@ export default function TransactionsPage() {
   return (
     <div className="space-y-4 p-4">
       <PageHeader title={t("title")} description={t("description")}>
-        <Link href="/dashboard/expenses/new">
+        <Link href="/dashboard/expenses/new" onClick={() => trackCTAClick("new_transaction", "New Transaction", "transactions_page")}>
           <Button>
             <Plus />
             {t("newTransaction")}
@@ -240,7 +247,10 @@ export default function TransactionsPage() {
         <div className="flex gap-2">
           <DateRangePicker dateRange={dateRange} onDateRangeChange={setDateRange} className="w-full sm:w-auto" />
           {hasActiveFilters && (
-            <Button variant="outline" onClick={clearFilters}>
+            <Button variant="outline" onClick={() => {
+              trackCTAClick("clear_filters", "Clear Filters", "transactions_page");
+              clearFilters();
+            }}>
               {t("clear")}
             </Button>
           )}
@@ -414,9 +424,9 @@ export default function TransactionsPage() {
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel disabled={deleteTransaction.isPending}>{tc("cancel")}</AlertDialogCancel>
-                        <AlertDialogAction
+                          <AlertDialogAction
                           disabled={deleteTransaction.isPending}
-                          onClick={() => handleDeleteTransaction(transaction.id)}
+                          onClick={() => handleDeleteTransaction(transaction.id, transaction.type)}
                           className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                           {tc("delete")}
                         </AlertDialogAction>

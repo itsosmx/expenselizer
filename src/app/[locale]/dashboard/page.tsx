@@ -18,6 +18,7 @@ import useSubscription from "@/hooks/use-subscription";
 import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
 import { arSA } from "date-fns/locale";
+import { trackSelectContent } from "@/lib/analytics";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -63,7 +64,10 @@ export default function DashboardPage() {
               mode="range"
               defaultMonth={range?.from}
               selected={range}
-              onSelect={setRange}
+              onSelect={(range) => {
+                trackSelectContent({ content_type: "date_range", item_id: "dashboard_overview", location: "dashboard" });
+                setRange(range);
+              }}
               startMonth={!hasAccess("history") ? range?.from : undefined}
               disableNavigation={!hasAccess("history")}
               dir={locale === "ar" ? "rtl" : "ltr"}

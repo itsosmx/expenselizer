@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { authClient } from "@/lib/auth-client";
+import { trackLocaleChange } from "@/lib/analytics";
 
 interface LocaleSwitcherProps {
   variant: "select" | "submenu" | "compact";
@@ -33,6 +34,7 @@ export default function LocaleSwitcher({ variant, onChange }: LocaleSwitcherProp
 
   const handleLocaleChange = async (locale: string) => {
     if (locale === currentLocale) return;
+    trackLocaleChange({ locale, location: variant });
     router.replace(pathname, { locale });
 
     if (session && session.user) {

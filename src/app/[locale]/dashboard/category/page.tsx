@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import useSubscription from "@/hooks/use-subscription";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
+import { trackCategoryCreated, trackCategoryEdited, trackCategoryDeleted, trackSelectContent } from "@/lib/analytics";
 
 export default function CategoryPage() {
   const { hasAccess } = useSubscription();
@@ -60,6 +61,7 @@ export default function CategoryPage() {
   const isUpdating = updateCategory.isPending && !!editingId;
 
   const handleCreate = (values: ICreateCategoryProps) => {
+    trackCategoryCreated({ name: values.name, location: "category_page" });
     const promise = createCategory.mutateAsync(values);
 
     toast.promise(promise, {
@@ -73,6 +75,7 @@ export default function CategoryPage() {
 
   const handleDelete = (categoryId: string, categoryName: string) => {
     setDeleteId(categoryId);
+    trackCategoryDeleted({ name: categoryName, location: "category_page" });
     const promise = deleteCategory.mutateAsync(categoryId);
 
     toast.promise(promise, {
@@ -101,6 +104,7 @@ export default function CategoryPage() {
       return;
     }
 
+    trackCategoryEdited({ name: parsed.data.name, location: "category_page" });
     const promise = updateCategory.mutateAsync({ id: categoryId, data: parsed.data });
 
     toast.promise(promise, {
@@ -144,7 +148,10 @@ export default function CategoryPage() {
                   key={item}
                   variant="secondary"
                   className="cursor-pointer"
-                  onClick={() => form.setValue("name", item, { shouldValidate: true })}>
+                  onClick={() => {
+                    trackSelectContent({ content_type: "suggested_category", item_id: item, location: "category_page" });
+                    form.setValue("name", item, { shouldValidate: true });
+                  }}>
                   {item}
                 </Badge>
               ))}

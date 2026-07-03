@@ -14,6 +14,7 @@ import { LoaderCircleIcon } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { useTranslations } from "next-intl";
+import { trackLogin, trackCTAClick } from "@/lib/analytics";
 
 interface ISignInValues {
   email: string;
@@ -47,6 +48,7 @@ export default function SignInPage() {
   async function onSubmit(data: ISignInValues) {
     setIsLoading(true);
     setError(null);
+    trackLogin({ method: "email", location: "signin_page" });
     await signIn.email(
       {
         email: data.email,
@@ -71,6 +73,7 @@ export default function SignInPage() {
 
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
+    trackLogin({ method: "google", location: "signin_page" });
     await signIn.social({
       provider: "google",
       callbackURL: "/dashboard",
@@ -135,7 +138,7 @@ export default function SignInPage() {
       <CardFooter className="px-0 justify-center">
         <p className="text-sm text-muted-foreground">
           {t("noAccount")}{" "}
-          <Link href="/signup" className="text-primary hover:underline">
+          <Link href="/signup" className="text-primary hover:underline" onClick={() => trackCTAClick("switch_to_signup", "Sign Up", "signin_page")}>
             {t("signUpLink")}
           </Link>
         </p>

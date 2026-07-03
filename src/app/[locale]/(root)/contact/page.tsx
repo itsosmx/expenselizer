@@ -17,6 +17,7 @@ import { JsonLd } from "@/components/blocks/json-ld";
 import { getContactPageJsonLd } from "@/lib/json-ld";
 import { useContactMutation } from "@/queries/contact.query";
 import { useParams } from "next/navigation";
+import { trackContact, trackCTAClick } from "@/lib/analytics";
 
 export default function ContactPage() {
   const t = useTranslations("contact");
@@ -44,6 +45,7 @@ export default function ContactPage() {
 
   const onSubmit = async (data: ContactFormValues) => {
     try {
+      trackContact({ method: "form", location: "contact_page" });
       toast.promise(mutateAsync(data), {
         loading: t("toast.sending"),
         success: () => {
@@ -144,7 +146,7 @@ export default function ContactPage() {
                     <div className="space-y-1">
                       <h3 className="font-semibold text-lg">{t("support.emailTitle")}</h3>
                       <p className="text-muted-foreground text-sm">{t("support.emailDescription")}</p>
-                      <Link href="mailto:support@notifications.expenselizer.com" className="text-primary hover:underline font-medium inline-block mt-2">
+                      <Link href="mailto:support@notifications.expenselizer.com" className="text-primary hover:underline font-medium inline-block mt-2" onClick={() => trackCTAClick("contact_email", "Support Email", "contact_page")}>
                         support@notifications.expenselizer.com
                       </Link>
                     </div>

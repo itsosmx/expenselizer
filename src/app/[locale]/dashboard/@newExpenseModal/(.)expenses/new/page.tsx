@@ -22,6 +22,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
 import { z } from "zod";
+import { trackExpenseCreated, trackSelectContent } from "@/lib/analytics";
 
 export default function NewExpensePage() {
   const router = useRouter();
@@ -57,6 +58,7 @@ export default function NewExpensePage() {
   const isSubmitting = form.formState.isSubmitting || isCreating;
 
   async function onSubmit(data: ICreateExpenseProps) {
+    trackExpenseCreated({ type: data.type, amount: data.amount, category: data.categoryId, location: "new_expense_modal" });
     const payload = {
       ...data,
       createdAt: data.createdAt?.toISOString(),
@@ -110,9 +112,12 @@ export default function NewExpensePage() {
                 control={form.control}
                 render={({ field }) => (
                   <div className="grid grid-cols-2 gap-3">
-                    <button
+                      <button
                       type="button"
-                      onClick={() => field.onChange("expense")}
+                      onClick={() => {
+                        trackSelectContent({ content_type: "transaction_type", item_id: "expense", location: "new_expense_modal" });
+                        field.onChange("expense");
+                      }}
                       className={cn(
                         "group relative flex flex-col items-center gap-3 rounded-xl border-2 p-6 transition-all",
                         field.value === "expense"
@@ -141,7 +146,10 @@ export default function NewExpensePage() {
 
                     <button
                       type="button"
-                      onClick={() => field.onChange("income")}
+                      onClick={() => {
+                        trackSelectContent({ content_type: "transaction_type", item_id: "income", location: "new_expense_modal" });
+                        field.onChange("income");
+                      }}
                       className={cn(
                         "group relative flex flex-col items-center gap-3 rounded-xl border-2 p-6 transition-all",
                         field.value === "income"
@@ -281,7 +289,10 @@ export default function NewExpensePage() {
           {/* Footer Actions */}
           <div className="bg-background/95 px-6">
             <div className="flex gap-3">
-              <Button size="lg" type="button" variant="outline" className="flex-1" onClick={() => router.back()} disabled={isSubmitting}>
+              <Button size="lg" type="button" variant="outline" className="flex-1" onClick={() => {
+                trackSelectContent({ content_type: "modal_action", item_id: "cancel", location: "new_expense_modal" });
+                router.back();
+              }} disabled={isSubmitting}>
                 {tc("cancel")}
               </Button>
               <Button

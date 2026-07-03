@@ -4,6 +4,7 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import { WalletIcon } from "lucide-react";
 import LocaleSwitcher from "./locale-switcher";
+import { trackSelectContent } from "@/lib/analytics";
 
 export default function Footer() {
   const t = useTranslations("footer");
@@ -17,13 +18,13 @@ export default function Footer() {
         </div>
 
         <div className="flex gap-8 text-sm text-muted-foreground">
-          <Link href="/privacy-policy" className="hover:text-foreground transition-colors">
+          <Link href="/privacy-policy" className="hover:text-foreground transition-colors" onClick={() => trackSelectContent({ content_type: "footer_link", item_id: "privacy_policy", location: "footer" })}>
             {t("privacy")}
           </Link>
-          <Link href="/terms-and-condition" className="hover:text-foreground transition-colors">
+          <Link href="/terms-and-condition" className="hover:text-foreground transition-colors" onClick={() => trackSelectContent({ content_type: "footer_link", item_id: "terms_and_conditions", location: "footer" })}>
             {t("terms")}
           </Link>
-          <Link href="/contact" className="hover:text-foreground transition-colors">
+          <Link href="/contact" className="hover:text-foreground transition-colors" onClick={() => trackSelectContent({ content_type: "footer_link", item_id: "contact", location: "footer" })}>
             {t("contact")}
           </Link>
         </div>

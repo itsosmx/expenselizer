@@ -32,6 +32,7 @@ import UserButton from "@/components/blocks/user-button";
 import LocaleSwitcher from "@/components/blocks/locale-switcher";
 import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
+import { trackSelectContent, trackCTAClick } from "@/lib/analytics";
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
@@ -105,7 +106,7 @@ export default function DashboardSidebar() {
                       isActive={pathname === item.path}
                       asChild
                       className="data-active:bg-primary data-active:text-primary-foreground">
-                      <Link href={item.path}>
+                      <Link href={item.path} onClick={() => trackSelectContent({ content_type: "sidebar_nav", item_id: item.path, location: "sidebar" })}>
                         {cloneElement(item.icon)}
                         <span className="truncate">{item.name}</span>
                       </Link>
@@ -120,7 +121,7 @@ export default function DashboardSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="https://forms.gle/sHcWfiiCZKwD226q7" target="_blank" rel="noopener noreferrer">
+                <Link href="https://forms.gle/sHcWfiiCZKwD226q7" target="_blank" rel="noopener noreferrer" onClick={() => trackCTAClick("feedback", "Feedback", "sidebar")}>
                   <MailCheckIcon />
                   <span className="truncate">{t("feedback")}</span>
                 </Link>
@@ -128,7 +129,7 @@ export default function DashboardSidebar() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer">
+                <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer" onClick={() => trackCTAClick("open_telegram_bot", "Open Telegram Bot", "sidebar")}>
                   <SendIcon />
                   <span className="truncate">{t("bot")}</span>
                 </Link>

@@ -14,6 +14,7 @@ import { Spinner } from "../ui/spinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { SALE_PERCENTAGE } from "@/lib/constants";
+import { trackBeginCheckout, trackBillingAction, trackSelectContent } from "@/lib/analytics";
 
 function getTranslatedFeature(
   t: ReturnType<typeof useTranslations<"pricing">>,
@@ -74,6 +75,7 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
       const isSubscribed = currentSubscription?.data?.status === SubscriptionStatus.Active;
 
       if (isSubscribed) {
+        trackBillingAction({ action: "change_plan", plan: planId, location: "pricing_cards" });
         toast.promise(changeSubscriptionPlan(productId), {
           loading: t("changingPlan"),
           success: () => {
@@ -85,6 +87,7 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
         return;
       }
 
+      trackBeginCheckout({ plan: planId, interval: billingCycle, location: "pricing_cards" });
       toast.promise(createCheckoutSession(productId), {
         loading: t("creatingCheckout"),
         success: (response) => {
@@ -134,10 +137,16 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
       {/* Billing Cycle Toggle */}
       {!compact && (
         <div className="flex items-center justify-center gap-4">
-          <Button variant={billingCycle === "month" ? "default" : "outline"} onClick={() => setBillingCycle("month")} className="min-w-30">
+          <Button variant={billingCycle === "month" ? "default" : "outline"} onClick={() => {
+            trackSelectContent({ content_type: "billing_cycle", item_id: "month", location: "pricing_cards" });
+            setBillingCycle("month");
+          }} className="min-w-30">
             {t("monthly")}
           </Button>
-          <Button variant={billingCycle === "year" ? "default" : "outline"} onClick={() => setBillingCycle("year")} className="min-w-30">
+          <Button variant={billingCycle === "year" ? "default" : "outline"} onClick={() => {
+            trackSelectContent({ content_type: "billing_cycle", item_id: "year", location: "pricing_cards" });
+            setBillingCycle("year");
+          }} className="min-w-30">
             {t("yearly")}
             <Badge variant="secondary" className="ml-2">
               {t("savePercent")}

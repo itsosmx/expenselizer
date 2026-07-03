@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Spinner } from "../ui/spinner";
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
+import { trackBillingAction } from "@/lib/analytics";
 
 export default function CurrentSubscriptionPlan() {
   const { data, isPending: isPendingCurrent } = useCurrentSubscription();
@@ -92,6 +93,7 @@ export default function CurrentSubscriptionPlan() {
   async function handleCancelling() {
     if (!subscription) return;
 
+    trackBillingAction({ action: "cancel_renewal", plan: planMeta?.plan.id, location: "current_subscription" });
     toast.promise(cancelSubscription(), {
       loading: t("cancelling"),
       success: () => {
@@ -105,6 +107,7 @@ export default function CurrentSubscriptionPlan() {
   async function handleResuming() {
     if (!subscription) return;
 
+    trackBillingAction({ action: "resume_plan", plan: planMeta?.plan.id, location: "current_subscription" });
     toast.promise(reactivateSubscription(), {
       loading: t("resuming"),
       success: () => {

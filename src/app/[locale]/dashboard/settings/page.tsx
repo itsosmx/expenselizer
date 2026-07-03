@@ -29,6 +29,7 @@ import { useDeleteAccount, useDeleteConnection, useUpdateUserProfile, useUserCon
 import PageHeader from "@/components/blocks/page-header";
 import LocaleSwitcher from "@/components/blocks/locale-switcher";
 import { useTranslations } from "next-intl";
+import { trackSettingsUpdated, trackCopyToken, trackDeleteAccount } from "@/lib/analytics";
 
 export default function SettingsPage() {
   const deleteAccount = useDeleteAccount();
@@ -66,6 +67,7 @@ export default function SettingsPage() {
   });
 
   async function onSubmit(data: ProfileValues) {
+    trackSettingsUpdated("profile", { name: data.name, currency: data.currency });
     toast.promise(updateUserProfile(data), {
       loading: t("profile.updating"),
       success: (data) => {
@@ -84,6 +86,7 @@ export default function SettingsPage() {
 
   const handleCopyToken = async () => {
     if (session?.user?.token) {
+      trackCopyToken({ location: "settings_page" });
       await navigator.clipboard.writeText(session.user.token);
       setTokenCopied(true);
       toast.success(t("connectionToken.copied"));
@@ -93,6 +96,7 @@ export default function SettingsPage() {
 
   const handleDeleteConnection = (connectionId: string) => {
     setRemovingConnectionId(connectionId);
+    trackSettingsUpdated("disconnect_connection", { connection_id: connectionId });
     const mutation = deleteConnection.mutateAsync(connectionId);
 
     toast.promise(mutation, {
@@ -110,6 +114,7 @@ export default function SettingsPage() {
       return;
     }
 
+    trackDeleteAccount({ location: "settings_page" });
     toast.promise(deleteAccount.mutateAsync(), {
       loading: t("dangerZone.deleting"),
       success: () => {

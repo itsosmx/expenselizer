@@ -10,6 +10,8 @@ import { getTranslations } from "next-intl/server";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 import { headers } from "next/headers";
+import { TrackPurchase } from "@/components/blocks/track-purchase";
+import { CTATracker } from "@/components/blocks/cta-tracker";
 
 export default async function ReturnPage({
   searchParams,
@@ -71,6 +73,17 @@ export default async function ReturnPage({
   // }, [status]);
 
   return (
+    <>
+      {isSuccess && subscription && (
+        <TrackPurchase
+          transaction_id={subscription_id}
+          value={subscription.recurring_pre_tax_amount / 100}
+          currency={subscription.currency || "USD"}
+          plan={subscription?.product_id || "unknown"}
+          interval={subscription.subscription_period_interval || "month"}
+          status={status}
+        />
+      )}
     <div className="flex h-full min-h-[80vh] w-full items-center justify-center p-4">
       <div className="w-full max-w-md space-y-4">
         <CardHeader className="text-center">
@@ -119,15 +132,20 @@ export default async function ReturnPage({
         </CardContent>
         <div className="flex flex-col gap-2 p-4">
           <Button asChild className="w-full">
-            <Link href="/dashboard">
-              {t("goToDashboard")} <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
+            <CTATracker action="go_to_dashboard" label="Go to Dashboard" location="billing_return">
+              <Link href="/dashboard">
+                {t("goToDashboard")} <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </CTATracker>
           </Button>
           <Button asChild variant="outline" className="w-full">
-            <Link href="/dashboard/billing">{t("viewBillingDetails")}</Link>
+            <CTATracker action="view_billing_details" label="View Billing Details" location="billing_return">
+              <Link href="/dashboard/billing">{t("viewBillingDetails")}</Link>
+            </CTATracker>
           </Button>
         </div>
       </div>
     </div>
+    </>
   );
 }

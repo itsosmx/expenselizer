@@ -19,6 +19,7 @@ import useSubscription from "@/hooks/use-subscription";
 import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
 import { arSA } from "date-fns/locale";
+import { trackSelectContent } from "@/lib/analytics";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -49,6 +50,7 @@ export default function AnalyticsPage() {
   const categoryTrends = data?.data?.categoryTrends || [];
 
   const handleQuickRange = (months: number) => {
+    trackSelectContent({ content_type: "quick_date_range", item_id: `${months}_months`, location: "analytics_page" });
     setRange({
       from: startOfMonth(subMonths(new Date(), months)),
       to: endOfMonth(new Date()),
@@ -110,7 +112,10 @@ export default function AnalyticsPage() {
                 dir={locale === "ar" ? "rtl" : "ltr"}
                 locale={locale === "ar" ? arSA : undefined}
                 numberOfMonths={2}
-                onSelect={setRange}
+                onSelect={(range) => {
+                  trackSelectContent({ content_type: "date_range", item_id: "analytics", location: "analytics_page" });
+                  setRange(range);
+                }}
                 startMonth={!hasAccess("history") ? range?.from : undefined}
                 disableNavigation={!hasAccess("history")}
               />
@@ -220,7 +225,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Charts */}
-      <Tabs defaultValue="income-expense" className="space-y-8">
+      <Tabs defaultValue="income-expense" className="space-y-8" onValueChange={(value) => trackSelectContent({ content_type: "analytics_tab", item_id: value, location: "analytics_page" })}>
         <TabsList className="w-full">
           <TabsTrigger value="income-expense">
             <LineChartIcon className="h-4 w-4 shrink-0" />

@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import LocaleSwitcher from "./locale-switcher";
 import { useTranslations } from "next-intl";
+import { trackSignOut, trackSelectContent } from "@/lib/analytics";
 
 export default function UserButton({ extended, side }: { extended?: boolean; side?: "left" | "right" | "top" | "bottom" }) {
   const { data: session, isPending } = useSession();
@@ -34,6 +35,7 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
   };
 
   const handleSignOut = async () => {
+    trackSignOut({ location: "user_button" });
     await signOut({
       fetchOptions: {
         onSuccess: () => {
@@ -56,10 +58,10 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
     return (
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/signin">{t("signIn")}</Link>
+          <Link href="/signin" onClick={() => trackSelectContent({ content_type: "user_menu", item_id: "sign_in", location: "user_button" })}>{t("signIn")}</Link>
         </Button>
         <Button size="sm" asChild>
-          <Link href="/signup">{t("getStarted")}</Link>
+          <Link href="/signup" onClick={() => trackSelectContent({ content_type: "user_menu", item_id: "get_started", location: "user_button" })}>{t("getStarted")}</Link>
         </Button>
       </div>
     );
@@ -96,19 +98,19 @@ export default function UserButton({ extended, side }: { extended?: boolean; sid
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/dashboard" className="cursor-pointer">
+          <Link href="/dashboard" className="cursor-pointer" onClick={() => trackSelectContent({ content_type: "user_menu", item_id: "dashboard", location: "user_button" })}>
             <ChartPieIcon className="mr-2 h-4 w-4" />
             {t("dashboard")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/dashboard/settings" className="cursor-pointer">
+          <Link href="/dashboard/settings" className="cursor-pointer" onClick={() => trackSelectContent({ content_type: "user_menu", item_id: "settings", location: "user_button" })}>
             <Settings className="mr-2 h-4 w-4" />
             {t("settings")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/dashboard/billing" className="cursor-pointer">
+          <Link href="/dashboard/billing" className="cursor-pointer" onClick={() => trackSelectContent({ content_type: "user_menu", item_id: "billing", location: "user_button" })}>
             <CreditCard className="mr-2 h-4 w-4" />
             {t("billing")}
           </Link>

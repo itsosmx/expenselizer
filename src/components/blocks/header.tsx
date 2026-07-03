@@ -8,6 +8,7 @@ import { useSession } from "@/lib/auth-client";
 import UserButton from "./user-button";
 import LocaleSwitcher from "./locale-switcher";
 import { useTranslations } from "next-intl";
+import { trackSelectContent, trackCTAClick } from "@/lib/analytics";
 
 const navLinks = [
   { href: "#features", key: "features" as const },
@@ -27,7 +28,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container max-w-7xl flex h-16 mx-auto items-center justify-between px-4">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 font-semibold">
+        <Link href="/" className="flex items-center gap-2 font-semibold" onClick={() => trackSelectContent({ content_type: "logo", item_id: "header_logo", location: "header" })}>
           <Wallet className="h-6 w-6 text-primary" />
           <span className="md:text-xl text-md font-bold">
             {t("brand")}
@@ -41,6 +42,7 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
+              onClick={() => trackSelectContent({ content_type: "nav_link", item_id: link.key, location: "header" })}
               className={cn("px-3 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground", {
                 "bg-accent text-accent-foreground": isActive(link.href),
               })}>
@@ -58,10 +60,10 @@ export default function Header() {
             <>
               {/* Unauthenticated state */}
               <Button variant="ghost" asChild className="hidden sm:inline-flex">
-                <Link href="/signin">{t("signIn")}</Link>
+                <Link href="/signin" onClick={() => trackCTAClick("sign_in", "Sign In", "header")}>{t("signIn")}</Link>
               </Button>
               <Button asChild>
-                <Link href="/signup">{t("getStarted")}</Link>
+                <Link href="/signup" onClick={() => trackCTAClick("get_started", "Get Started", "header")}>{t("getStarted")}</Link>
               </Button>
             </>
           )}

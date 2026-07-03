@@ -26,6 +26,7 @@ import { PricingPlans } from "@/lib/pricing";
 import { Copy, Check, Send, Globe, DollarSign, ChevronRight, ChevronLeft, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SALE_PERCENTAGE } from "@/lib/constants";
+import { trackOnboardingStep, trackCopyToken, trackConnectBot, trackPlanSelected, trackBeginCheckout, trackSelectContent } from "@/lib/analytics";
 
 interface IPreferencesForm {
   currency: string;
@@ -99,6 +100,7 @@ export default function OnboardingWizard() {
 
   const copyToken = async () => {
     if (session?.user?.token) {
+      trackCopyToken({ location: "onboarding_step_2" });
       await navigator.clipboard.writeText(session.user.token);
       setCopied(true);
       toast.success(t("copied"));
@@ -109,6 +111,7 @@ export default function OnboardingWizard() {
   const handleStep1Continue = async (data: IPreferencesForm) => {
     try {
       setIsSubmitting(true);
+      trackOnboardingStep(1, "complete", { currency: data.currency, locale: data.locale });
       const updates: { currency?: string; locale?: string } = {};
       if (data.currency !== session?.user?.currency) updates.currency = data.currency;
       if (data.locale !== session?.user?.locale) updates.locale = data.locale;
@@ -134,6 +137,7 @@ export default function OnboardingWizard() {
   const handleStep2Continue = async () => {
     try {
       setIsSubmitting(true);
+      trackOnboardingStep(2, "complete");
       await updateOnboarding({ onboardingStep: 3 });
       setStep(3);
     } finally {
@@ -144,6 +148,7 @@ export default function OnboardingWizard() {
   const handleStep3Back = async () => {
     try {
       setIsSubmitting(true);
+      trackOnboardingStep(3, "start", { direction: "back" });
       await updateOnboarding({ onboardingStep: 2 });
       setStep(2);
     } finally {
@@ -154,6 +159,8 @@ export default function OnboardingWizard() {
   const handleCompleteSetup = async (planId: string) => {
     try {
       setIsSubmitting(true);
+      trackPlanSelected({ plan: planId, interval: billingCycle, location: "onboarding_step_3" });
+      trackBeginCheckout({ plan: planId, interval: billingCycle, location: "onboarding_step_3" });
 
       const plan = PricingPlans.find((p) => p.id === planId);
       if (!plan) return;
@@ -330,7 +337,7 @@ export default function OnboardingWizard() {
               </div>
 
               <Button asChild className="w-full">
-                <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer">
+                <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer" onClick={() => trackConnectBot({ location: "onboarding_step_2" })}>
                   <Send className="mr-2 h-4 w-4" />
                   {t("openTelegramBot")}
                 </Link>
@@ -371,14 +378,20 @@ export default function OnboardingWizard() {
               <div className="flex items-center justify-center gap-3">
                 <Button
                   variant={billingCycle === "month" ? "default" : "outline"}
-                  onClick={() => setBillingCycle("month")}
+                  onClick={() => {
+                    trackSelectContent({ content_type: "billing_cycle", item_id: "month", location: "onboarding_step_3" });
+                    setBillingCycle("month");
+                  }}
                   size="sm"
                 >
                   {tPricing("monthly")}
                 </Button>
                 <Button
                   variant={billingCycle === "year" ? "default" : "outline"}
-                  onClick={() => setBillingCycle("year")}
+                  onClick={() => {
+                    trackSelectContent({ content_type: "billing_cycle", item_id: "year", location: "onboarding_step_3" });
+                    setBillingCycle("year");
+                  }}
                   size="sm"
                 >
                   {tPricing("yearly")}

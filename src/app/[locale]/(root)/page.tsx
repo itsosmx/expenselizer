@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/blocks/json-ld";
 import { getSiteJsonLd, getSoftwareAppJsonLd, getFaqPageJsonLd } from "@/lib/json-ld";
 import PricingCardsPublic from "@/components/blocks/pricing-cards-public";
 import { getTranslations } from "next-intl/server";
+import { CTATracker } from "@/components/blocks/cta-tracker";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -77,18 +78,22 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 items-center animate-fade-in-up delay-300">
-                  <Link href="/signup">
-                    <Button
-                      size="lg"
-                      className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 bg-gradient-to-r from-primary to-secondary border-none">
-                      {t("home.startJourney")} <ArrowRight className="ml-2 h-5 w-5" />
-                    </Button>
-                  </Link>
-                  <Link href="#features">
-                    <Button variant="ghost" size="lg" className="rounded-full px-8 py-6 text-lg hover:bg-primary/5">
-                      {t("home.exploreFeatures")}
-                    </Button>
-                  </Link>
+                  <CTATracker action="start_journey" label="Start Journey" location="landing_hero">
+                    <Link href="/signup">
+                      <Button
+                        size="lg"
+                        className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 bg-gradient-to-r from-primary to-secondary border-none">
+                        {t("home.startJourney")} <ArrowRight className="ml-2 h-5 w-5" />
+                      </Button>
+                    </Link>
+                  </CTATracker>
+                  <CTATracker action="explore_features" label="Explore Features" location="landing_hero">
+                    <Link href="#features">
+                      <Button variant="ghost" size="lg" className="rounded-full px-8 py-6 text-lg hover:bg-primary/5">
+                        {t("home.exploreFeatures")}
+                      </Button>
+                    </Link>
+                  </CTATracker>
                 </div>
               </div>
 
@@ -183,13 +188,15 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 })}
               </h2>
               <p className="text-xl text-muted-foreground">{t("home.ctaDescription")}</p>
-              <Link href="/signup">
-                <Button
-                  size="lg"
-                  className="h-14 px-10 rounded-full text-lg bg-foreground text-background hover:bg-foreground/90 transition-transform hover:scale-105 duration-300">
-                  {t("home.getStartedNow")}
-                </Button>
-              </Link>
+              <CTATracker action="get_started_now" label="Get Started Now" location="landing_cta">
+                <Link href="/signup">
+                  <Button
+                    size="lg"
+                    className="h-14 px-10 rounded-full text-lg bg-foreground text-background hover:bg-foreground/90 transition-transform hover:scale-105 duration-300">
+                    {t("home.getStartedNow")}
+                  </Button>
+                </Link>
+              </CTATracker>
             </div>
           </section>
         </main>

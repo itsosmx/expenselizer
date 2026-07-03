@@ -8,6 +8,7 @@ import { useBillingExchangeRatesQuery } from "@/queries/billing.query";
 import { Skeleton } from "../ui/skeleton";
 import { useLocale, useTranslations } from "next-intl";
 import { SALE_PERCENTAGE } from "@/lib/constants";
+import { trackCTAClick } from "@/lib/analytics";
 
 function getTranslatedFeature(
   t: ReturnType<typeof useTranslations<"pricing">>,
@@ -103,7 +104,7 @@ export default function PricingCardsPublic() {
 
               <p className="text-sm text-muted-foreground mb-8">{t("publicDescription")}</p>
 
-              <Link href="/signup">
+              <Link href="/signup" onClick={() => trackCTAClick("start_free_trial", "Start Free Trial", "pricing_public")}>
                 <Button className="w-full py-6 text-lg rounded-xl shadow-lg hover:shadow-primary/25 transition-all outline-none ring-0">
                   {t("startFreeTrial")}
                 </Button>
@@ -177,7 +178,7 @@ export default function PricingCardsPublic() {
               </div>
 
               <div className="mt-6 flex flex-col gap-2">
-                <Link href="/signup">
+                <Link href="/signup" onClick={() => trackCTAClick("start_free_trial_btn", `${plan.id}_plan`, "pricing_public")}>
                   <Button className="w-full" variant={plan.isPopular ? "default" : "outline"}>
                     {t("startFreeTrialBtn")}
                   </Button>
