@@ -12,7 +12,7 @@ import {
   useCreateCheckoutSession,
   useCurrentSubscription,
 } from "@/queries/billing.query";
-import { Check, Sparkles, Tag, X } from "lucide-react";
+import { Check, LoaderCircle, Sparkles, Tag, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import { SubscriptionStatus } from "@/types/billing.type";
@@ -59,12 +59,16 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
   const { data: session } = useSession();
   const { mutateAsync: changeSubscriptionPlan, isPending: isPendingChangePlan } = useChangeSubscriptionPlan();
   const { data: currentSubscription, isPending: isPendingSubscription } = useCurrentSubscription();
-  const { data: exchangeRates } = useBillingExchangeRatesQuery();
-  const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
+  const { data: exchangeRates, isPending: isPendingExchangeRates } = useBillingExchangeRatesQuery();
+  const { data: adaptivePricing, isPending: isPendingAdaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
 
   const locale = useLocale();
 
   const formatPrice = (productId: string, { sale = false, annual = false }) => {
+    if (isPendingExchangeRates || isPendingAdaptivePricing) {
+      return "...";
+    }
+
     let amount = adaptivePricing?.[productId] || 0;
 
     if (sale) amount = getSalePrice(amount);
