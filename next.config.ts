@@ -17,6 +17,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'eu-west-2.graphassets.com',
+
+      }
+    ]
+  }
   // async headers() {
   //   return [
   //     {

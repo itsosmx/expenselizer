@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "../ui/button";
 import { PricingPlans } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { useBillingExchangeRatesQuery } from "@/queries/billing.query";
+import { useAdaptivePricingQuery, useBillingExchangeRatesQuery } from "@/queries/billing.query";
 import { Skeleton } from "../ui/skeleton";
 import { useLocale, useTranslations } from "next-intl";
 import { SALE_PERCENTAGE } from "@/lib/constants";
@@ -43,17 +43,18 @@ function getTranslatedFeature(
 export default function PricingCardsPublic() {
   const t = useTranslations("pricing");
   const { data: exchangeRates, isPending } = useBillingExchangeRatesQuery();
-  // const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
-
-  const applyExchangeRate = (amount: number) =>
-    exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount;
-
+  const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
   const locale = useLocale();
 
-  const formatPrice = (amount: number) =>
-    new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
-      applyExchangeRate(amount),
+  const formatPrice = (productId: string, sale: boolean = false) => {
+    let amount = adaptivePricing?.[productId] || 0;
+
+    if (sale) amount = getSalePrice(amount);
+
+    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
+      amount / 100,
     );
+  };
 
   const getSalePrice = (amount: number) => (SALE_PERCENTAGE !== 0 ? amount * (1 - SALE_PERCENTAGE / 100) : amount);
 
@@ -146,13 +147,13 @@ export default function PricingCardsPublic() {
                     ) : (
                       <span className="flex flex-col items-end gap-0.5">
                         {SALE_PERCENTAGE !== 0 && (
-                          <span className="text-sm font-normal text-red-500 line-through">{formatPrice(plan.prices.month.amount)}</span>
+                          <span className="text-sm font-normal text-red-500 line-through">{formatPrice(plan.prices.month.productId)}</span>
                         )}
-                        {formatPrice(getSalePrice(plan.prices.month.amount))}
+                        {formatPrice(plan.prices.month.productId, true)}
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-muted-foreground">/{t("perMonth")}</div>
+                  <div className="text-xs text-muted-foreground">{t("perMonth")}</div>
                 </div>
               </div>
 

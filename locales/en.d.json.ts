@@ -33,6 +33,16 @@ declare const messages: {
     "dashboard": {
       "title": "Dashboard | Expenselizer",
       "description": "View and manage your expenses, transactions, and reports."
+    },
+    "blog": {
+      "list": {
+        "title": "Blog | Expenselizer",
+        "description": "Tips, guides, and insights on expense tracking, budgeting, and personal finance management."
+      },
+      "post": {
+        "title": "{title} | Expenselizer Blog",
+        "description": "Read our latest article on expense tracking and financial management."
+      }
     }
   },
   "auth": {

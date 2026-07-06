@@ -145,3 +145,82 @@ export function getFaqPageJsonLd(
     })),
   };
 }
+
+export function getBlogPostingJsonLd(
+  locale: string,
+  post: {
+    title: string;
+    excerpt: string | null;
+    slug: string;
+    publishedAt: string;
+    createdAt: string;
+    thumbnailUrl: string | null;
+  }
+) {
+  const prefix = locale === "en" ? "" : `/${locale}`;
+  const postUrl = `${baseUrl}${prefix}/blog/${post.slug}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt ?? undefined,
+    image: post.thumbnailUrl ?? undefined,
+    datePublished: post.publishedAt,
+    dateModified: post.createdAt,
+    author: {
+      "@type": "Organization",
+      name: "Expenselizer",
+      url: baseUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Expenselizer",
+      url: baseUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${baseUrl}/logo.png`,
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": postUrl,
+    },
+    url: postUrl,
+    inLanguage: locale === "ar" ? "ar" : "en",
+  };
+}
+
+export function getBlogListJsonLd(
+  locale: string,
+  posts: Array<{
+    title: string;
+    slug: string;
+    excerpt: string | null;
+    publishedAt: string;
+    thumbnailUrl: string | null;
+  }>
+) {
+  const prefix = locale === "en" ? "" : `/${locale}`;
+  const blogUrl = `${baseUrl}${prefix}/blog`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: locale === "ar" ? "مدونة إكسبنسليزر" : "Expenselizer Blog",
+    url: blogUrl,
+    description:
+      locale === "ar"
+        ? "نصائح وأدلة ورؤى حول تتبع المصاريف وإدارة الميزانية."
+        : "Tips, guides, and insights on expense tracking and budgeting.",
+    blogPost: posts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.excerpt ?? undefined,
+      url: `${blogUrl}/${post.slug}`,
+      datePublished: post.publishedAt,
+      image: post.thumbnailUrl ?? undefined,
+    })),
+    inLanguage: locale === "ar" ? "ar" : "en",
+  };
+}

@@ -62,6 +62,21 @@ Expenselizer is an expense management web application designed to help users tra
 - Always check the resource belongs to the authenticated user
 - Build UI components mobile-first
 
+### Guidelines for translating to Arabic
+1. Tone & Style:
+  - Professional, modern, and confident yet approachable (suited for a premium SaaS product).
+  - Use Modern Standard Arabic (Fusha - فصحى مبسطة) that is widely understood across the Middle East. Avoid overly poetic, archaic, or stiff vocabulary.
+
+2. Avoid "Literal/Robot" Arabic:
+  - Do not translate English expressions word-for-word. For example, instead of translating "in real-time" literally to "في الوقت الفعلي", use dynamic terms like "لحظة بلحظة", "فوراً", "مباشرة", or "في الوقت الحي" depending on the context.
+  - Eliminate redundant phrasing (e.g., instead of "لوحة تحكم الطلبات تعرض واجهة...", use "لوحة تحكم متكاملة لإدارة الطلبات").
+
+3. Formatting & Clarity:
+  - Keep the microcopy punchy and scannable for websites and app dashboards.
+  - Use action-oriented verbs at the beginning of features where appropriate (e.g., أدر، تتبّع، صمّم، نزّل).
+
+
+
 ### Docs
 Translation: https://next-intl.dev/docs/usage/translations
 Elysia: https://elysiajs.com/at-glance.md

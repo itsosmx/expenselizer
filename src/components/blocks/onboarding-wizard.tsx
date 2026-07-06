@@ -40,6 +40,7 @@ export default function OnboardingWizard() {
   const { mutateAsync: updateOnboarding } = useUpdateOnboarding();
   const { mutateAsync: createCheckoutSession } = useCreateCheckoutSession();
   const { data: exchangeRates } = useBillingExchangeRatesQuery();
+  const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
 
   const router = useRouter();
   const currentLocale = useLocale();
@@ -54,13 +55,19 @@ export default function OnboardingWizard() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [billingCycle, setBillingCycle] = React.useState<"month" | "year">("month");
 
-  const applyExchangeRate = (amount: number) =>
-    exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount;
+  const formatPrice = (productId: string, { sale = false, annual = false }) => {
+    let amount = adaptivePricing?.[productId] || 0;
 
-  const formatPrice = (amount: number) =>
-    new Intl.NumberFormat(currentLocale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency || "USD" }).format(
-      applyExchangeRate(amount),
+    if (sale) amount = getSalePrice(amount);
+
+    if (annual) {
+      amount = amount / 12; // Convert annual price to monthly equivalent
+    }
+
+    return new Intl.NumberFormat(currentLocale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
+      amount / 100,
     );
+  };
 
   const getSalePrice = (amount: number) => (SALE_PERCENTAGE !== 0 ? amount * (1 - SALE_PERCENTAGE / 100) : amount);
 
@@ -337,7 +344,11 @@ export default function OnboardingWizard() {
               </div>
 
               <Button asChild className="w-full">
-                <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer" onClick={() => trackConnectBot({ location: "onboarding_step_2" })}>
+                <Link
+                  href="https://t.me/Expenselizerbot?start=link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackConnectBot({ location: "onboarding_step_2" })}>
                   <Send className="mr-2 h-4 w-4" />
                   {t("openTelegramBot")}
                 </Link>
@@ -382,8 +393,7 @@ export default function OnboardingWizard() {
                     trackSelectContent({ content_type: "billing_cycle", item_id: "month", location: "onboarding_step_3" });
                     setBillingCycle("month");
                   }}
-                  size="sm"
-                >
+                  size="sm">
                   {tPricing("monthly")}
                 </Button>
                 <Button
@@ -392,18 +402,14 @@ export default function OnboardingWizard() {
                     trackSelectContent({ content_type: "billing_cycle", item_id: "year", location: "onboarding_step_3" });
                     setBillingCycle("year");
                   }}
-                  size="sm"
-                >
+                  size="sm">
                   {tPricing("yearly")}
                 </Button>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {PricingPlans.map((plan) => {
-                  const monthlyPrice = plan.prices.month.amount;
-                  const yearlyPrice = plan.prices.year.amount;
                   const isYearly = billingCycle === "year";
-                  const pricePerMonth = isYearly ? yearlyPrice / 12 : monthlyPrice;
 
                   return (
                     <Card
@@ -417,16 +423,14 @@ export default function OnboardingWizard() {
                         <CardTitle className="text-base">{tPricing(`plan.${plan.id}`)}</CardTitle>
                         <CardDescription className="text-lg font-bold">
                           {SALE_PERCENTAGE !== 0 && (
-                            <span className="ml-2 text-sm font-normal text-red-500 line-through">
-                              {formatPrice(pricePerMonth)}
-                            </span>
+                            <span className="ml-2 text-sm font-normal text-red-500 line-through">{formatPrice(plan.prices[billingCycle].productId, {})}</span>
                           )}
-                          <span>{formatPrice(getSalePrice(pricePerMonth))}</span>
+                          <span>{formatPrice(plan.prices[billingCycle].productId, { sale: true })}</span>
                           <span className="text-sm font-normal text-muted-foreground block">{tPricing("perMonth")}</span>
                         </CardDescription>
                         {isYearly && (
                           <p className="text-xs text-muted-foreground">
-                            {tPricing("billedAnnually", { price: formatPrice(getSalePrice(yearlyPrice)) })}
+                            {tPricing("billedAnnually", { price: formatPrice(plan.prices[billingCycle].productId, { sale: true, annual: true }) })}
                           </p>
                         )}
                       </CardHeader>

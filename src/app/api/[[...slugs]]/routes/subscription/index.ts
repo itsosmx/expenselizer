@@ -85,13 +85,17 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
       const { productId } = body;
       let customer_id = user.paymentCustomerId;
 
-      // this is only for safety because i changed the business account on the dodo payments.
       const isCustomerExist = await dodoPaymentsClient.customers.list({
         email: user.email
       });
 
       if (customer_id && !isCustomerExist.items.length) {
         customer_id = null;
+      }
+
+      if (customer_id && isCustomerExist.items.length && customer_id !== isCustomerExist.items[0].customer_id) {
+        customer_id = isCustomerExist.items[0].customer_id;
+        await prisma.user.update({ where: { id: user.id }, data: { paymentCustomerId: customer_id } });
       }
 
       if (!customer_id) {

@@ -5,7 +5,13 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card
 import { Button } from "../ui/button";
 import { toast } from "sonner";
 import { useSession } from "@/lib/auth-client";
-import { useBillingExchangeRatesQuery, useChangeSubscriptionPlan, useCreateCheckoutSession, useCurrentSubscription } from "@/queries/billing.query";
+import {
+  useAdaptivePricingQuery,
+  useBillingExchangeRatesQuery,
+  useChangeSubscriptionPlan,
+  useCreateCheckoutSession,
+  useCurrentSubscription,
+} from "@/queries/billing.query";
 import { Check, Sparkles, Tag, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
@@ -54,12 +60,23 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
   const { mutateAsync: changeSubscriptionPlan, isPending: isPendingChangePlan } = useChangeSubscriptionPlan();
   const { data: currentSubscription, isPending: isPendingSubscription } = useCurrentSubscription();
   const { data: exchangeRates } = useBillingExchangeRatesQuery();
-  const locale = useLocale();
-  const applyExchangeRate = (amount: number) =>
-    exchangeRates ? amount * Math.ceil(exchangeRates.rates[exchangeRates.localCurrency?.toLowerCase()] || 1) : amount;
+  const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
 
-  const formatPrice = (amount: number) =>
-    new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency || "USD" }).format(applyExchangeRate(amount));
+  const locale = useLocale();
+
+  const formatPrice = (productId: string, { sale = false, annual = false }) => {
+    let amount = adaptivePricing?.[productId] || 0;
+
+    if (sale) amount = getSalePrice(amount);
+
+    if (annual) {
+      amount = amount / 12; // Convert annual price to monthly equivalent
+    }
+
+    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
+      amount / 100,
+    );
+  };
 
   const getSalePrice = (amount: number) => (SALE_PERCENTAGE !== 0 ? amount * (1 - SALE_PERCENTAGE / 100) : amount);
 
@@ -120,7 +137,7 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
     }
 
     return (
-        <Button
+      <Button
         disabled={isSubscribedToPlan || isPendingSubscription || !session || isPendingChangePlan}
         size={compact ? "default" : "lg"}
         className="w-full"
@@ -137,16 +154,22 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
       {/* Billing Cycle Toggle */}
       {!compact && (
         <div className="flex items-center justify-center gap-4">
-          <Button variant={billingCycle === "month" ? "default" : "outline"} onClick={() => {
-            trackSelectContent({ content_type: "billing_cycle", item_id: "month", location: "pricing_cards" });
-            setBillingCycle("month");
-          }} className="min-w-30">
+          <Button
+            variant={billingCycle === "month" ? "default" : "outline"}
+            onClick={() => {
+              trackSelectContent({ content_type: "billing_cycle", item_id: "month", location: "pricing_cards" });
+              setBillingCycle("month");
+            }}
+            className="min-w-30">
             {t("monthly")}
           </Button>
-          <Button variant={billingCycle === "year" ? "default" : "outline"} onClick={() => {
-            trackSelectContent({ content_type: "billing_cycle", item_id: "year", location: "pricing_cards" });
-            setBillingCycle("year");
-          }} className="min-w-30">
+          <Button
+            variant={billingCycle === "year" ? "default" : "outline"}
+            onClick={() => {
+              trackSelectContent({ content_type: "billing_cycle", item_id: "year", location: "pricing_cards" });
+              setBillingCycle("year");
+            }}
+            className="min-w-30">
             {t("yearly")}
             <Badge variant="secondary" className="ml-2">
               {t("savePercent")}
@@ -182,23 +205,23 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
               <div className="mt-4">
                 <div className="flex items-baseline justify-center gap-1">
                   <div className="flex flex-col items-center gap-0.5">
-                      {SALE_PERCENTAGE !== 0 && (
+                    {SALE_PERCENTAGE !== 0 && (
                       <span className={cn("font-normal text-red-500 line-through", compact ? "text-base" : "text-xl")}>
-                        {billingCycle === "month" ? formatPrice(plan.prices.month.amount) : formatPrice(plan.prices.year.amount / 12)}
+                        {billingCycle === "month"
+                          ? formatPrice(plan.prices.month.productId, {})
+                          : formatPrice(plan.prices.year.productId, { annual: true })}
                       </span>
                     )}
                     <span className={cn("font-bold tracking-tight", compact ? "text-3xl" : "text-5xl")}>
                       {billingCycle === "month"
-                        ? formatPrice(getSalePrice(plan.prices.month.amount))
-                        : formatPrice(getSalePrice(plan.prices.year.amount / 12))}
+                        ? formatPrice(plan.prices.month.productId, { sale: true })
+                        : formatPrice(plan.prices.year.productId, { sale: true, annual: true })}
                     </span>
                   </div>
                   <span className="text-muted-foreground">/{t("perMonth")}</span>
                 </div>
                 {billingCycle === "year" && plan.prices.year.amount > 0 && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {t("billedAnnually", { price: formatPrice(getSalePrice(plan.prices.year.amount)) })}
-                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{t("billedAnnually", { price: formatPrice(plan.prices.year.productId, {}) })}</p>
                 )}
               </div>
             </CardHeader>
