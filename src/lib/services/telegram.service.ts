@@ -5,13 +5,23 @@ import { getLocalizedTelegramMessage, getTelegramMessageTemplate } from "../mess
 
 export class TelegramService {
 
-
+  private normalizeNumbers(text: string): string {
+    return text
+      // Arabic-Indic digits
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - '٠'.charCodeAt(0)))
+      // Eastern Arabic (Persian) digits
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - '۰'.charCodeAt(0)))
+      // Arabic decimal separator (٫) -> .
+      .replace(/٫/g, '.')
+      // Arabic thousands separator (٬) -> remove
+      .replace(/٬/g, '');
+  }
   parseMessage(text: string): { amount: number; description?: string }[] {
     const MESSAGE_REGEX = /^\s*(\d+(?:\.\d+)?)\s*(?:[،,]\s*(.*))?$/;
     const lines = text.split('\n');
     const entries: { amount: number; description?: string }[] = [];
     for (const line of lines) {
-      const cleanedLine = line.trim();
+      const cleanedLine = this.normalizeNumbers(line.trim());
       const match = cleanedLine.match(MESSAGE_REGEX);
       if (match) {
         const amount = Number.parseFloat(match[1]);
