@@ -174,6 +174,7 @@ export default function OnboardingWizard() {
 
       const productId = plan.prices[billingCycle].productId;
       const response = await createCheckoutSession(productId);
+      if (response.completed) globalThis.location.href = "/dashboard";
       if (response.url) {
         globalThis.location.href = response.url;
       } else {
@@ -423,7 +424,9 @@ export default function OnboardingWizard() {
                         <CardTitle className="text-base">{tPricing(`plan.${plan.id}`)}</CardTitle>
                         <CardDescription className="text-lg font-bold">
                           {SALE_PERCENTAGE !== 0 && (
-                            <span className="ml-2 text-sm font-normal text-red-500 line-through">{formatPrice(plan.prices[billingCycle].productId, {})}</span>
+                            <span className="ml-2 text-sm font-normal text-red-500 line-through">
+                              {formatPrice(plan.prices[billingCycle].productId, {})}
+                            </span>
                           )}
                           <span>{formatPrice(plan.prices[billingCycle].productId, { sale: true })}</span>
                           <span className="text-sm font-normal text-muted-foreground block">{tPricing("perMonth")}</span>

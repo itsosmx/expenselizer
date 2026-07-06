@@ -73,7 +73,7 @@ export default function PricingCards({ compact = false }: { compact?: boolean })
       amount = amount / 12; // Convert annual price to monthly equivalent
     }
 
-    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
+    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency ?? "USD" }).format(
       amount / 100,
     );
   };

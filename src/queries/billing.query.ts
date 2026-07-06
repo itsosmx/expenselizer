@@ -33,7 +33,7 @@ export function useBillingExchangeRatesQuery() {
         const data = await response.json();
         const geolocation = await getGeolocation();
         const rates: Record<string, number> = data.usd;
-        return { rates, localCurrency: geolocation.currency };
+        return { rates, localCurrency: geolocation.currency ?? "USD" };
       } catch (error) {
         console.log("Error fetching exchange rates:", error);
         throw error;
@@ -62,7 +62,7 @@ export function useCreateCheckoutSession() {
         method: 'POST',
         body: JSON.stringify({ productId }),
       });
-      return response as { url: string };
+      return response as { url: string; completed?: boolean};
     }
   });
 }

@@ -116,6 +116,17 @@ export const SubscriptionRoutes = new Elysia({ prefix: "/subscription" })
         await prisma.user.update({ where: { id: user.id }, data: { paymentCustomerId: customer_id } });
       }
 
+      const subscriptions = await dodoPaymentsClient.subscriptions.list({
+        customer_id,
+        status: "active"
+      });
+
+      if (subscriptions.items.length && !user.onboardingCompleted) {
+        await prisma.user.update({ where: { id: user.id }, data: { onboardingCompleted: true } });
+        return { completed: true, message: "Onboarding completed. You already have an active subscription." };
+      }
+
+
       const checkoutSession = await dodoPaymentsClient.checkoutSessions.create({
         product_cart: [{ product_id: productId, quantity: 1 }],
         customer: { customer_id },
