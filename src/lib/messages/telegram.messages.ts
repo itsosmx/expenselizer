@@ -63,17 +63,17 @@ Please visit your dashboard to explore available plans and upgrade options.
 للاطلاع على المخططات المتاحة وخيارات التحويل، يرجى زيارة لوحة تحكم.
 
     `,
-    MAX_EXPENSES_REACHED: {
-      en: `
+  },
+  MAX_EXPENSES_REACHED: {
+    en: `
 ⚠️ You have reached the maximum number of expenses allowed for your current plan.
 Please upgrade your subscription to log more expenses.
 Visit your dashboard to explore available plans and upgrade options.
-      `,
-      ar: `
-        ⚠️ تم الوصول إلى عدد النفقات المسموح به في هذا المخطط الحالي.
-        يرجى التحويل إلى اشتراك جديد لتسجيل المزيد من النفقات.
-      `
-    }
+    `,
+    ar: `
+      ⚠️ تم الوصول إلى عدد النفقات المسموح به في هذا المخطط الحالي.
+      يرجى التحويل إلى اشتراك جديد لتسجيل المزيد من النفقات.
+    `
   }
 }
 
