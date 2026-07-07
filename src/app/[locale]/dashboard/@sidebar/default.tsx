@@ -106,7 +106,9 @@ export default function DashboardSidebar() {
                       isActive={pathname === item.path}
                       asChild
                       className="data-active:bg-primary data-active:text-primary-foreground">
-                      <Link href={item.path} onClick={() => trackSelectContent({ content_type: "sidebar_nav", item_id: item.path, location: "sidebar" })}>
+                      <Link
+                        href={item.path}
+                        onClick={() => trackSelectContent({ content_type: "sidebar_nav", item_id: item.path, location: "sidebar" })}>
                         {cloneElement(item.icon)}
                         <span className="truncate">{item.name}</span>
                       </Link>
@@ -121,7 +123,11 @@ export default function DashboardSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="https://forms.gle/sHcWfiiCZKwD226q7" target="_blank" rel="noopener noreferrer" onClick={() => trackCTAClick("feedback", "Feedback", "sidebar")}>
+                <Link
+                  href="https://forms.gle/sHcWfiiCZKwD226q7"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackCTAClick("feedback", "Feedback", "sidebar")}>
                   <MailCheckIcon />
                   <span className="truncate">{t("feedback")}</span>
                 </Link>
@@ -129,7 +135,11 @@ export default function DashboardSidebar() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="https://t.me/Expenselizerbot?start=link" target="_blank" rel="noopener noreferrer" onClick={() => trackCTAClick("open_telegram_bot", "Open Telegram Bot", "sidebar")}>
+                <Link
+                  href="https://t.me/Expenselizerbot?start=link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackCTAClick("open_telegram_bot", "Open Telegram Bot", "sidebar")}>
                   <SendIcon />
                   <span className="truncate">{t("bot")}</span>
                 </Link>

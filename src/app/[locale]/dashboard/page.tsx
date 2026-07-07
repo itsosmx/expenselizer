@@ -214,30 +214,33 @@ export default function DashboardPage() {
                 <p className="text-sm text-muted-foreground">{t("spendingByCategory")}</p>
               </div>
               {topCategories.length > 0 ? (
-                <ChartContainer
-                  config={{
-                    value: {
-                      label: t("amount"),
-                    },
-                  }}
-                  className="md:h-100 w-full grid grid-cols-1">
-                  <PieChart>
-                    <Pie
-                      data={topCategories}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={80}
-                      label={(entry) => `${entry.name}: ${money(entry.value, currency)}`}
-                    >
-                      {topCategories.map((_, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <ChartTooltip content={<ChartTooltipContent formatter={(value, name) => [money(Number(value), currency), name]} />} />
-                  </PieChart>
-                </ChartContainer>
+                <>
+                  <ChartContainer
+                    config={{
+                      value: {
+                        label: t("amount"),
+                      },
+                    }}
+                    className="md:h-100 w-full grid grid-cols-1">
+                    <PieChart>
+                      <Pie data={topCategories} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80}>
+                        {topCategories.map((_, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <ChartTooltip content={<ChartTooltipContent formatter={(value, name) => [money(Number(value), currency), name]} />} />
+                    </PieChart>
+                  </ChartContainer>
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                    {categoryDistribution.map((entry, index) => (
+                      <div key={entry.name} className="flex items-center gap-1.5">
+                        <div className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+                        <span className="text-xs text-muted-foreground">{entry.name}</span>
+                        <span className="text-xs font-medium">{entry.percentage.toFixed(1)}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
               ) : (
                 <div className="flex h-64 items-center justify-center text-muted-foreground">{t("noCategoryData")}</div>
               )}
