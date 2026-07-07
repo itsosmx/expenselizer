@@ -107,7 +107,7 @@ export async function main(userId: string, count: number = 100) {
       const t = await prisma.expense.createMany({
         data: transactions,
       });
-      console.log(`تم إنشاء ${t.count} معاملة للمستخدم ${userId}.`);
+      console.log(`Added ${t.count} transactions for user ${userId}.`);
     }
   } catch (error) {
     console.error(error);
@@ -117,4 +117,4 @@ export async function main(userId: string, count: number = 100) {
   }
 }
 
-main("6a4d4063db6aa7bab44fc43b", 1000);
+main("69946db8646c04688edc2ebc", 1000);
