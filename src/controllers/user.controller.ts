@@ -40,6 +40,13 @@ export async function linkUserTelegramAccount(token: string, {
       return null;
     }
 
+    await prisma.connection.deleteMany({
+      where: {
+        userId: user.id,
+        provider: 'telegram'
+      }
+    })
+
     await prisma.connection.create({
       data: {
         userId: user.id,
@@ -48,11 +55,7 @@ export async function linkUserTelegramAccount(token: string, {
         providerUsername: username
       }
     })
-    // await prisma.user.update({
-    //   where: { token },
-    //   data: { telegramChatId, telegramFirstName: firstName, telegramLastName: lastName, telegramUsername: username }
-    // });
-
+    
     return user;
   } catch (error) {
     console.error("Error linking Telegram account to user:", error);
