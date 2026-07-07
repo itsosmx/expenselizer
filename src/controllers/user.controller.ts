@@ -25,11 +25,9 @@ export async function getUserByTelegramId(telegramId: string) {
 
 export async function linkUserTelegramAccount(token: string, {
   telegramChatId,
-  firstName,
-  lastName,
   username
 }: {
-  telegramChatId: string; firstName: string; lastName: string; username: string
+  telegramChatId: string; username: string
 }): Promise<IUserProfile | null> {
   try {
     const user = await prisma.user.findUnique({
@@ -55,7 +53,7 @@ export async function linkUserTelegramAccount(token: string, {
         providerUsername: username
       }
     })
-    
+
     return user;
   } catch (error) {
     console.error("Error linking Telegram account to user:", error);

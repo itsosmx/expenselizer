@@ -176,6 +176,7 @@ declare const messages: {
     "cancelAnytime": "Cancel anytime.",
     "freeTrialBadge": "7-day free trial",
     "startFreeTrialBtn": "Start free trial",
+    "then": "then",
     "plan": {
       "basic": "Basic",
       "pro": "Pro"

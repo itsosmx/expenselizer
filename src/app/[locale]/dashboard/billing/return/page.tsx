@@ -84,68 +84,68 @@ export default async function ReturnPage({
           status={status}
         />
       )}
-    <div className="flex h-full min-h-[80vh] w-full items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-4">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-            {isSuccess && <CheckCircle className="h-10 w-10 text-green-500" />}
-            {isPending && <Loader2 className="h-10 w-10 animate-spin text-blue-500" />}
-            {isFailed && <XCircle className="h-10 w-10 text-destructive" />}
-            {!isSuccess && !isPending && !isFailed && <AlertCircle className="h-10 w-10 text-yellow-500" />}
-          </div>
-          <CardTitle className="text-2xl font-bold">
-            {isSuccess && t("returnTitleSuccess")}
-            {isPending && t("returnTitlePending")}
-            {isFailed && t("returnTitleFailed")}
-            {!isSuccess && !isPending && !isFailed && t("returnTitleUpdated")}
-          </CardTitle>
-          <CardDescription>
-            {isSuccess && t("returnDescSuccess")}
-            {isPending && t("returnDescPending")}
-            {isFailed && t("returnDescFailed")}
-            {!isSuccess && !isPending && !isFailed && t("returnDescUpdated", { status })}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          {subscription && (
-            <div className="rounded-lg border p-4 text-sm">
-              <div className="flex justify-between py-1">
-                <span className="text-muted-foreground">{t("returnAmount")}</span>
-                <span className="font-medium">{currencyFormatter.format(subscription.recurring_pre_tax_amount / 100)}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-muted-foreground">{t("returnStatus")}</span>
-                <span className="capitalize font-medium">{status.replace("_", " ")}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-muted-foreground">{t("returnBillingPeriod")}</span>
-                <span className="capitalize font-medium">{subscription.subscription_period_interval}ly</span>
-              </div>
-              {subscription.next_billing_date && (
-                <div className="flex justify-between py-1">
-                  <span className="text-muted-foreground">{t("returnNextBillingDate")}</span>
-                  <span className="font-medium">{format(new Date(subscription.next_billing_date), "PPP", { locale: dateLocale })}</span>
-                </div>
-              )}
+      <div className="flex h-full min-h-[80vh] w-full items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-4">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+              {isSuccess && <CheckCircle className="h-10 w-10 text-green-500" />}
+              {isPending && <Loader2 className="h-10 w-10 animate-spin text-blue-500" />}
+              {isFailed && <XCircle className="h-10 w-10 text-destructive" />}
+              {!isSuccess && !isPending && !isFailed && <AlertCircle className="h-10 w-10 text-yellow-500" />}
             </div>
-          )}
-        </CardContent>
-        <div className="flex flex-col gap-2 p-4">
-          <Button asChild className="w-full">
-            <CTATracker action="go_to_dashboard" label="Go to Dashboard" location="billing_return">
-              <Link href="/dashboard">
-                {t("goToDashboard")} <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </CTATracker>
-          </Button>
-          <Button asChild variant="outline" className="w-full">
-            <CTATracker action="view_billing_details" label="View Billing Details" location="billing_return">
-              <Link href="/dashboard/billing">{t("viewBillingDetails")}</Link>
-            </CTATracker>
-          </Button>
+            <CardTitle className="text-2xl font-bold">
+              {isSuccess && t("returnTitleSuccess")}
+              {isPending && t("returnTitlePending")}
+              {isFailed && t("returnTitleFailed")}
+              {!isSuccess && !isPending && !isFailed && t("returnTitleUpdated")}
+            </CardTitle>
+            <CardDescription>
+              {isSuccess && t("returnDescSuccess")}
+              {isPending && t("returnDescPending")}
+              {isFailed && t("returnDescFailed")}
+              {!isSuccess && !isPending && !isFailed && t("returnDescUpdated", { status })}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {subscription && (
+              <div className="rounded-lg border p-4 text-sm">
+                <div className="flex justify-between py-1">
+                  <span className="text-muted-foreground">{t("returnAmount")}</span>
+                  <span className="font-medium">{currencyFormatter.format(subscription.recurring_pre_tax_amount / 100)}</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-muted-foreground">{t("returnStatus")}</span>
+                  <span className="capitalize font-medium">{status.replace("_", " ")}</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-muted-foreground">{t("returnBillingPeriod")}</span>
+                  <span className="capitalize font-medium">{subscription.subscription_period_interval}ly</span>
+                </div>
+                {subscription.next_billing_date && (
+                  <div className="flex justify-between py-1">
+                    <span className="text-muted-foreground">{t("returnNextBillingDate")}</span>
+                    <span className="font-medium">{format(new Date(subscription.next_billing_date), "PPP", { locale: dateLocale })}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+          <div className="flex flex-col gap-2 p-4">
+              <CTATracker action="go_to_dashboard" label="Go to Dashboard" location="billing_return">
+            <Button asChild className="w-full">
+                <Link href="/dashboard">
+                  {t("goToDashboard")} <ArrowRight className="ml-2 h-4 w-4 rtl:rotate-180" />
+                </Link>
+            </Button>
+              </CTATracker>
+              <CTATracker action="view_billing_details" label="View Billing Details" location="billing_return">
+            <Button asChild variant="outline" className="w-full">
+                <Link href="/dashboard/billing">{t("viewBillingDetails")}</Link>
+            </Button>
+              </CTATracker>
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 }

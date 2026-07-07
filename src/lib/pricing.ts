@@ -28,7 +28,6 @@ export const PricingPlans: IPricingPlanProps[] = [
       { value: 250, id: "expense_limit", name: "Expenses / Month", description: "Track up to 250 expenses every month." },
       { value: false, id: "history", name: "Expense History", description: "Only available for one month.", },
       { value: 10, id: "categories", name: "Expense Categories", description: "Organize your expenses into up to 10 different categories." },
-      // { value: true, id: "manual_logging", name: "Manual Logging", description: "Log expenses manually without AI assistance." }
     ],
     isPopular: false
   },

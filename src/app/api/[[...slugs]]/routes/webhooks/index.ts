@@ -28,8 +28,6 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
       if (messageText?.startsWith('conn-verification:')) {
         const linkedUser = await linkUserTelegramAccount(messageText, {
           telegramChatId: chatId,
-          firstName: payload.message.from.first_name,
-          lastName: payload.message.from.last_name,
           username: payload.message.from.username
         });
 

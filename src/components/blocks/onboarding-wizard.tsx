@@ -39,8 +39,8 @@ export default function OnboardingWizard() {
   const { mutateAsync: updateUserProfile } = useUpdateUserProfile();
   const { mutateAsync: updateOnboarding } = useUpdateOnboarding();
   const { mutateAsync: createCheckoutSession } = useCreateCheckoutSession();
-  const { data: exchangeRates } = useBillingExchangeRatesQuery();
-  const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
+  const { data: exchangeRates, isPending: exchangeRatesPending } = useBillingExchangeRatesQuery();
+  const { data: adaptivePricing, isPending: adaptivePricingPending } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
 
   const router = useRouter();
   const currentLocale = useLocale();
@@ -56,6 +56,7 @@ export default function OnboardingWizard() {
   const [billingCycle, setBillingCycle] = React.useState<"month" | "year">("month");
 
   const formatPrice = (productId: string, { sale = false, annual = false }) => {
+    if (adaptivePricingPending || exchangeRatesPending) return "...";
     let amount = adaptivePricing?.[productId] || 0;
 
     if (sale) amount = getSalePrice(amount);
@@ -303,7 +304,7 @@ export default function OnboardingWizard() {
               <div className="pt-2">
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   {t("continue")}
-                  <ChevronRight className="ml-2 h-4 w-4" />
+                  <ChevronRight className="ml-2 h-4 w-4 rtl:rotate-180" />
                 </Button>
               </div>
             </form>
@@ -367,12 +368,12 @@ export default function OnboardingWizard() {
 
               <div className="flex gap-3 pt-2">
                 <Button variant="outline" className="flex-1" onClick={() => setStep(1)} disabled={isSubmitting}>
-                  <ChevronLeft className="mr-2 h-4 w-4" />
+                  <ChevronLeft className="mr-2 h-4 w-4 rtl:rotate-180" />
                   {t("back")}
                 </Button>
                 <Button className="flex-1" onClick={handleStep2Continue} disabled={isSubmitting || !isBotLinked}>
                   {t("continue")}
-                  <ChevronRight className="ml-2 h-4 w-4" />
+                  <ChevronRight className="ml-2 h-4 w-4 rtl:rotate-180" />
                 </Button>
               </div>
             </div>
@@ -416,20 +417,26 @@ export default function OnboardingWizard() {
                     <Card
                       key={plan.id}
                       className={cn(
-                        "cursor-pointer border-2 transition-all hover:shadow-md",
+                        "border-2 transition-all hover:shadow-md",
                         plan.isPopular ? "border-primary bg-primary/5" : "border-border",
-                      )}
-                      onClick={() => handleCompleteSetup(plan.id)}>
+                      )}>
                       <CardHeader className="pb-2">
                         <CardTitle className="text-base">{tPricing(`plan.${plan.id}`)}</CardTitle>
-                        <CardDescription className="text-lg font-bold">
-                          {SALE_PERCENTAGE !== 0 && (
-                            <span className="ml-2 text-sm font-normal text-red-500 line-through">
-                              {formatPrice(plan.prices[billingCycle].productId, {})}
-                            </span>
-                          )}
-                          <span>{formatPrice(plan.prices[billingCycle].productId, { sale: true })}</span>
-                          <span className="text-sm font-normal text-muted-foreground block">{tPricing("perMonth")}</span>
+                        <CardDescription className="space-y-1">
+                          <div className="flex items-baseline gap-1">
+                            <span className="text-2xl font-bold text-foreground">{tPricing("freeTrialLabel")}</span>
+                            <span className="text-sm font-medium text-muted-foreground">{tPricing("trialPeriod")}</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <span>{tPricing("then")}</span>
+                            {SALE_PERCENTAGE !== 0 && (
+                              <span className="text-xs font-normal text-red-500 line-through">
+                                {formatPrice(plan.prices[billingCycle].productId, {})}
+                              </span>
+                            )}
+                            <span className="font-medium text-foreground">{formatPrice(plan.prices[billingCycle].productId, { sale: true })}</span>
+                            <span>{tPricing("perMonth")}</span>
+                          </div>
                         </CardDescription>
                         {isYearly && (
                           <p className="text-xs text-muted-foreground">
@@ -437,24 +444,37 @@ export default function OnboardingWizard() {
                           </p>
                         )}
                       </CardHeader>
-                      <CardContent className="pb-2">
+                      <CardContent className="pb-4 pt-0">
                         <ul className="space-y-1.5">
                           {plan.features.slice(0, 3).map((feature) => (
                             <li key={feature.id} className="flex items-center gap-2 text-xs">
                               <Check className="h-3 w-3 shrink-0 text-primary" />
-                              <span className="truncate">{tPricing(`features.${feature.id}.name`)}</span>
+                              <span className="truncate">
+                                {feature.id === "history"
+                                  ? tPricing(`features.${feature.id}.${plan.id === "basic" ? "nameBasic" : "namePro"}`)
+                                  : tPricing(`features.${feature.id}.name`)}
+                              </span>
                             </li>
                           ))}
                         </ul>
+                        <Button
+                          className="mt-4 w-full"
+                          variant={plan.isPopular ? "default" : "outline"}
+                          onClick={() => handleCompleteSetup(plan.id)}
+                          disabled={isSubmitting}>
+                          {tPricing("startFreeTrialBtn")}
+                        </Button>
                       </CardContent>
                     </Card>
                   );
                 })}
               </div>
 
+              <p className="text-center text-xs text-muted-foreground">{tPricing("cancelAnytime")}</p>
+
               <div className="pt-2">
                 <Button variant="outline" className="w-full" onClick={handleStep3Back} disabled={isSubmitting}>
-                  <ChevronLeft className="mr-2 h-4 w-4" />
+                  <ChevronLeft className="mr-2 h-4 w-4 rtl:rotate-180" />
                   {t("back")}
                 </Button>
               </div>
