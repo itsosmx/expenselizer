@@ -1,7 +1,8 @@
 import { prisma } from "../prisma";
 import { startOfMonth } from "date-fns";
 import { isFeatureUsageExceeded } from "../pricing";
-import { getLocalizedTelegramMessage, getTelegramMessageTemplate } from "../messages/telegram.messages";
+import { getLocalizedTelegramMessage } from "../messages/telegram.messages";
+import { isActiveSubscription } from "./payment.service";
 
 export class TelegramService {
 
@@ -75,8 +76,16 @@ export class TelegramService {
             }
           });
 
+          const activeSub = await isActiveSubscription(user.id);
+
+          if (!activeSub) {
+            await this.prototype.sendMessage(chatId, getLocalizedTelegramMessage("SUBSCRIPTION_REQUIRED", user.locale));
+            await prisma.telegramMessage.delete({ where: { id: telegramEntry.id } });
+            break;
+          }
+
           if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", count)) {
-            await this.prototype.sendMessage(chatId, getTelegramMessageTemplate("MAX_EXPENSES_REACHED"));
+            await this.prototype.sendMessage(chatId, getLocalizedTelegramMessage("MAX_EXPENSES_REACHED", user.locale));
             await prisma.telegramMessage.delete({ where: { id: telegramEntry.id } });
             break;
           }

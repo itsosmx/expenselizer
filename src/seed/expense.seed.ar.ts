@@ -117,4 +117,4 @@ export async function main(userId: string, count: number = 100) {
   }
 }
 
-main("6a21f990899a475e0797ff53", 1000);
+main("6a4d4063db6aa7bab44fc43b", 1000);

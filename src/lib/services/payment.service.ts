@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { prisma } from "../prisma";
 
 function sha256(value: string): string {
   return crypto.createHash("sha256").update(value).digest("hex");
@@ -58,5 +59,25 @@ export async function sendTiktokConversionEvent(
     }
   } catch (error) {
     // Silently swallow errors to avoid breaking payment flow
+  }
+}
+
+
+export async function isActiveSubscription(userId: string): Promise<boolean> {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+
+    if (!user || !user.paymentSubscriptionId) {
+      return false;
+    }
+
+    if (user.paymentStatus !== "active") {
+      return false;
+    }
+
+    return true;
+
+  } catch (error) {
+    throw new Error("User is not subscribed", { cause: error });
   }
 }

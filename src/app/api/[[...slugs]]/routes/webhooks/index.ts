@@ -1,17 +1,11 @@
-import { addExpenseEntry, extractExpenseEntries } from '@/controllers/expenses.controller';
-import { editTelegramMessage, sendTelegramCallback, sendTelegramMessage } from '@/controllers/telegram.controller';
+import { sendTelegramMessage } from '@/controllers/telegram.controller';
 import { getUserByTelegramId, linkUserTelegramAccount } from '@/controllers/user.controller';
-import { formatExpenseRequest } from '@/lib/ai';
-import { getLocalizedTelegramMessage, getTelegramMessageTemplate } from '@/lib/messages/telegram.messages';
-import { isFeatureUsageExceeded } from '@/lib/pricing';
-import { prisma } from '@/lib/prisma';
+import { getLocalizedTelegramMessage } from '@/lib/messages/telegram.messages';
 import { TelegramService } from '@/lib/services/telegram.service';
 import { ITelegramMessageProps } from '@/types/telegram.type';
 import { Context, Elysia, t } from 'elysia'
 
 type IStatus = "none" | "awaiting_expense_details" | "awaiting_expense_category" | "awaiting_income_details" | "awaiting_income_category";
-const queue = new Map<string, IStatus>();
-const entriesQueue = new Map<string, { amount: number; description?: string }[]>();
 
 export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
   .post("/telegram", async (context: Context) => {
@@ -52,7 +46,9 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
           break;
         }
         case "/help": {
-          await sendTelegramMessage(chatId, getTelegramMessageTemplate('HELP_MESSAGE'));
+          await sendTelegramMessage(chatId, getLocalizedTelegramMessage('CONNECTION_SUCCESSFUL', user?.locale as any, {
+            name: payload.message.from.first_name || 'there'
+          }));
           return;
         }
         case "/connections":

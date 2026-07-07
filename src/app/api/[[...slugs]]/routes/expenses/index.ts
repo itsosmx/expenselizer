@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { Elysia, t } from 'elysia';
 import { startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths, eachDayOfInterval, format } from 'date-fns';
 import { isFeatureUsageExceeded } from '@/lib/pricing';
+import { isActiveSubscription } from '@/lib/services/payment.service';
 
 export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
   .macro({
@@ -503,6 +504,15 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
     try {
       const { amount, description, categoryId, type, createdAt } = body;
 
+      const active = await isActiveSubscription(userId);
+
+      if (!active) {
+        return status(403, {
+          success: false,
+          error: 'You must have an active subscription to log expenses.',
+        });
+      }
+
       // Validate required fields
       if (!amount || amount <= 0) {
         return status(400, {
@@ -513,9 +523,9 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
 
 
       const expenses = await prisma.expense.count({ where: { userId } });
-      console.log(user.paymentProductId, expenses);
+
+
       if (isFeatureUsageExceeded(user.paymentProductId!, "expense_limit", expenses)) {
-        console.log("Expense limit exceeded for user:", userId);
         return status(403, {
           success: false,
           error: 'Expense limit exceeded for your current plan. Please upgrade to log more expenses.',

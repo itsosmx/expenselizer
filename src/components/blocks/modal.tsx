@@ -22,7 +22,7 @@ export function Modal({ children }: { children: React.ReactNode }) {
         onClick={() => router.back()}
         aria-hidden
       />
-      <div className="z-50 w-full max-w-7xl rounded-2xl bg-background shadow-2xl">{children}</div>
+      <div className="z-50 w-full max-w-4xl rounded-2xl bg-background shadow-2xl">{children}</div>
     </div>
   );
 }
