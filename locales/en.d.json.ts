@@ -100,12 +100,12 @@ declare const messages: {
   },
   "home": {
     "badge": "Future of Finance",
-    "heroTitle": "Your Financial Life, <highlight>Seamlessly Orchestrated</highlight>",
-    "heroDescription": "Expenselizer isn't just a tracker. It's a fluid digital environment where your expenses, reports, and insights come together in perfect clarity. Directly from Telegram to a beautiful dashboard.",
+    "heroTitle": "Manage Expenses Without Leaving <highlight>Telegram</highlight>",
+    "heroDescription": "A smart bot that logs, categorizes, and analyzes your spending in real-time. From one message in Telegram to clear reports on your dashboard.",
     "startJourney": "Start Your Journey",
     "exploreFeatures": "Explore Features",
-    "featuresTitle": "Crafted for Momentum",
-    "featuresSubtitle": "Experience a tool that moves as fast as you do, with features designed for fluidity and control.",
+    "featuresTitle": "Built for Your Fast-Paced Life",
+    "featuresSubtitle": "Features designed for simplicity and full control over your budget.",
     "features": [
       {
         "title": "Telegram Integration",
@@ -120,12 +120,31 @@ declare const messages: {
         "description": "Real-time updates across all devices. Your financial reality, always up to date."
       }
     ],
+    "testimonialsTitle": "What Our Users Say",
+    "testimonialsSubtitle": "Join thousands of users who changed the way they track expenses.",
+    "testimonials": [
+      {
+        "name": "Ahmed Al-Munther",
+        "role": "Software Engineer",
+        "quote": "I saved over $200 in just the first month. The bot makes logging expenses easier than sending a WhatsApp message."
+      },
+      {
+        "name": "Nora Al-Saeed",
+        "role": "E-commerce Store Owner",
+        "quote": "Finally, an app that understands I love simplicity. I don't need to open three apps to track my money."
+      },
+      {
+        "name": "Khaled Al-Otaibi",
+        "role": "Financial Accountant",
+        "quote": "The dashboard gives me a complete overview in one second. I recommend it to every friend who complains about monthly bills."
+      }
+    ],
     "faqTitle": "Frequently Asked Questions",
     "faqSubtitle": "Everything you need to know about Expenselizer.",
     "faq": [
       {
         "question": "Is Expenselizer free to use?",
-        "answer": "We offer a 7-day free trial on all plans. After the trial, you can choose between our Basic plan ($1/month) or Premium plan ($5/month). You can cancel anytime without any hidden fees."
+        "answer": "We offer a 7-day free trial on all plans. After the trial, you can choose between our Basic plan or Premium plan. You can cancel anytime without any hidden fees."
       },
       {
         "question": "How does the Telegram integration work?",
@@ -140,9 +159,12 @@ declare const messages: {
         "answer": "Yes! There are no long-term contracts. You can manage or cancel your subscription at any time directly from your dashboard billing settings."
       }
     ],
-    "ctaTitle": "Ready to clarify your financial future?",
-    "ctaDescription": "Join thousands of users who have transformed their expense tracking into a seamless part of their lifestyle.",
-    "getStartedNow": "Get Started Now"
+    "ctaTitle": "Ready to Take Control of Your Budget?",
+    "ctaDescription": "Join thousands of users who turned expense tracking into a seamless daily habit.",
+    "getStartedNow": "Get Started Now",
+    "trustEncrypted": "Encrypted Data",
+    "trustPrivacy": "We Never Sell Your Info",
+    "trustUsers": "Trusted by Thousands"
   },
   "pricing": {
     "monthly": "Monthly",
@@ -176,6 +198,8 @@ declare const messages: {
     "cancelAnytime": "Cancel anytime.",
     "freeTrialBadge": "7-day free trial",
     "startFreeTrialBtn": "Start free trial",
+    "startFreeThen": "then {price}/month",
+    "trialThenPay": "7-day free trial, then:",
     "then": "then",
     "plan": {
       "basic": "Basic",

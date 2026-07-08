@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Send, Zap } from "lucide-react";
+import { ArrowRight, BarChart3, Lock, Send, ShieldCheck, Star, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -39,6 +39,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     { icon: Zap, color: "text-amber-500", gradient: "from-amber-500/10 to-orange-500/10" },
   ];
   const featureTranslations = t.raw("home.features") as Array<{ title: string; description: string }>;
+  const testimonials = t.raw("home.testimonials") as Array<{ name: string; role: string; quote: string }>;
 
   return (
     <>
@@ -64,9 +65,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   {t("home.badge")}
                 </div>
 
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl leading-[1.1] animate-fade-in-up delay-100">
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-5xl leading-tight animate-fade-in-up delay-100">
                   {t.rich("home.heroTitle", {
-                    br: () => <br />,
                     highlight: (chunks) => (
                       <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-primary/50 to-primary">{chunks}</span>
                     ),
@@ -94,6 +94,22 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                       </Button>
                     </Link>
                   </CTATracker>
+                </div>
+
+                {/* Trust Badges */}
+                <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-muted-foreground animate-fade-in-up">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 text-primary" />
+                    <span>{t("home.trustEncrypted")}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-4 w-4 text-primary" />
+                    <span>{t("home.trustPrivacy")}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4 text-primary" />
+                    <span>{t("home.trustUsers")}</span>
+                  </div>
                 </div>
               </div>
 
@@ -154,6 +170,39 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </div>
           </section>
 
+          {/* TESTIMONIALS - "Social Proof" */}
+          <section className="py-24 px-6 relative z-10">
+            <div className="container mx-auto max-w-5xl">
+              <div className="text-center mb-16 space-y-4">
+                <h2 className="text-3xl md:text-5xl font-bold">{t("home.testimonialsTitle")}</h2>
+                <p className="text-xl text-muted-foreground">{t("home.testimonialsSubtitle")}</p>
+              </div>
+              <div className="grid md:grid-cols-3 gap-8">
+                {testimonials.map((item, i) => (
+                  <div
+                    key={i}
+                    className="relative p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors duration-500">
+                    <div className="flex gap-1 mb-4">
+                      {Array.from({ length: 5 }).map((_, j) => (
+                        <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                    <p className="text-lg mb-6 leading-relaxed text-foreground/90">&ldquo;{item.quote}&rdquo;</p>
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-semibold text-sm">
+                        {item.name.charAt(0)}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-sm">{item.name}</p>
+                        <p className="text-xs text-muted-foreground">{item.role}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* TRUST / PRICING - "Trust & Desire" */}
           <PricingCardsPublic />
 
@@ -182,7 +231,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <div className="absolute bottom-0 left-0 right-0 h-[500px] bg-gradient-to-t from-primary/10 to-transparent blur-3xl -z-10" />
 
             <div className="relative z-10 max-w-3xl mx-auto space-y-8">
-              <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
+              <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight">
                 {t.rich("home.ctaTitle", {
                   br: () => <br />,
                 })}

@@ -59,6 +59,7 @@ export default function PricingCardsPublic() {
   const getSalePrice = (amount: number) => (SALE_PERCENTAGE !== 0 ? amount * (1 - SALE_PERCENTAGE / 100) : amount);
 
   const publicFeatures = t.raw("publicFeatures") as string[];
+  const proPlan = PricingPlans.find((p) => p.id === "pro");
 
   return (
     <section id="pricing" className="py-24 px-6 relative overflow-hidden">
@@ -95,9 +96,16 @@ export default function PricingCardsPublic() {
               <div className="flex justify-between items-start mb-8">
                 <div>
                   <h3 className="text-xl font-medium text-muted-foreground">{t("premiumAccess")}</h3>
-                  <div className="mt-2 flex items-baseline gap-1">
-                    <span className="text-4xl font-bold text-foreground">{t("freeTrialLabel")}</span>
-                    <span className="text-sm font-medium text-muted-foreground">{t("trialPeriod")}</span>
+                  <div className="mt-2 flex flex-col">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-4xl font-bold text-foreground">{t("freeTrialLabel")}</span>
+                      <span className="text-sm font-medium text-muted-foreground">{t("trialPeriod")}</span>
+                    </div>
+                    {proPlan && !isPending && (
+                      <span className="text-sm text-muted-foreground mt-1">
+                        {t("startFreeThen", { price: formatPrice(proPlan.prices.month.productId, true) })}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">{t("recommended")}</div>
@@ -124,7 +132,7 @@ export default function PricingCardsPublic() {
                 "border-white/10": !plan.isPopular,
               })}>
               {plan.isPopular ? (
-                <div className="absolute -top-3 right-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow">
+                <div className="absolute -top-3 right-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-lg shadow-primary/30 ring-2 ring-primary/20 animate-pulse">
                   {t("mostPopular")}
                 </div>
               ) : null}
