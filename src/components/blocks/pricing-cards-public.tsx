@@ -43,15 +43,16 @@ function getTranslatedFeature(
 export default function PricingCardsPublic() {
   const t = useTranslations("pricing");
   const { data: exchangeRates, isPending } = useBillingExchangeRatesQuery();
-  const { data: adaptivePricing } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
+  const { data: adaptivePricing, isPending: isAdaptivePricingPending } = useAdaptivePricingQuery(exchangeRates?.localCurrency || "USD");
   const locale = useLocale();
 
   const formatPrice = (productId: string, sale: boolean = false) => {
+    if (isPending || isAdaptivePricingPending) return "...";
     let amount = adaptivePricing?.[productId] || 0;
 
     if (sale) amount = getSalePrice(amount);
 
-    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency }).format(
+    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: exchangeRates?.localCurrency || "USD" }).format(
       amount / 100,
     );
   };
