@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Skip Next.js internals, static files, AND api routes
-    '/((?!_next|monitoring|manifest|sitemap\\.xml|robots\\.txt|api|trpc|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|mp4|gif|svg|mp3|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    '/((?!_next|monitoring|manifest|sitemap\\.xml|robots\\.txt|api|trpc|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|webm|png|mp4|gif|svg|mp3|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
   ],
 }
 

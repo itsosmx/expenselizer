@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Lock, Send, ShieldCheck, Star, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -82,8 +81,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                     <Link href="/signup">
                       <Button
                         size="lg"
-                        className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 bg-gradient-to-r from-primary to-secondary border-none">
-                        {t("home.startJourney")} <ArrowRight className="ml-2 h-5 w-5" />
+                        className="rounded-full px-8 py-6 text-lg shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 border-none">
+                        {t("home.startJourney")} <ArrowRight className="ml-2 h-5 w-5 rlt:rotate-180" />
                       </Button>
                     </Link>
                   </CTATracker>
@@ -113,15 +112,27 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 </div>
               </div>
 
-              <div className="flex-1 flex justify-center md:justify-end -rotate-12 delay-500">
-                <Image
+              <div className="-rotate-12 delay-500 relative">
+                {/* <Image
                   src="/telegram-demo.webp"
                   alt="Expenselizer Telegram Demo"
                   width={300}
                   height={100}
                   className="w-auto h-auto max-w-[50%] md:max-w-xs animate-float"
                   priority
-                />
+                /> */}
+                <video
+                  autoPlay={true}
+                  preload="metadata"
+                  loop={true}
+                  width={720}
+                  height={1480}
+                  
+                  className="h-[70vh] w-full rounded-2xl object-contain animate-float">
+                  <track kind="caption" />
+                  <source src={`/ar-demo.webm`} type="video/webm" />
+                  Your browser does not support the video tag.
+                </video>
               </div>
             </div>
 
