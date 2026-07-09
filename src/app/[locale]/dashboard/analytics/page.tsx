@@ -225,7 +225,10 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Charts */}
-      <Tabs defaultValue="income-expense" className="space-y-8" onValueChange={(value) => trackSelectContent({ content_type: "analytics_tab", item_id: value, location: "analytics_page" })}>
+      <Tabs
+        defaultValue="income-expense"
+        className="space-y-8"
+        onValueChange={(value) => trackSelectContent({ content_type: "analytics_tab", item_id: value, location: "analytics_page" })}>
         <TabsList className="w-full">
           <TabsTrigger value="income-expense">
             <LineChartIcon className="h-4 w-4 shrink-0" />
@@ -286,7 +289,7 @@ export default function AnalyticsPage() {
                   interval="preserveStartEnd"
                   reversed={locale === "ar"}
                 />
-                <YAxis className="text-xs" width={55} orientation={locale === "ar" ? "right" : "left"} />
+                <YAxis className="text-xs" tickMargin={locale === "ar" ? 40 : 0} width={55} orientation={locale === "ar" ? "right" : "left"} />
                 <ChartTooltip
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
@@ -359,7 +362,7 @@ export default function AnalyticsPage() {
                   interval="preserveStartEnd"
                   reversed={locale === "ar"}
                 />
-                <YAxis className="text-xs" width={55} orientation={locale === "ar" ? "right" : "left"} />
+                <YAxis className="text-xs" tickMargin={locale === "ar" ? 40 : 0} width={55} orientation={locale === "ar" ? "right" : "left"} />
                 <ChartTooltip
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
@@ -502,8 +505,20 @@ export default function AnalyticsPage() {
                   interval="preserveStartEnd"
                   reversed={locale === "ar"}
                 />
-                <YAxis yAxisId="left" className="text-xs" width={55} orientation={locale === "ar" ? "right" : "left"} />
-                <YAxis yAxisId="right" orientation={locale === "ar" ? "left" : "right"} className="text-xs" width={30} />
+                <YAxis
+                  yAxisId="left"
+                  className="text-xs"
+                  width={55}
+                  orientation={locale === "ar" ? "right" : "left"}
+                  tickMargin={locale === "ar" ? 40 : 0}
+                />
+                <YAxis
+                  yAxisId="right"
+                  orientation={locale === "ar" ? "left" : "right"}
+                  className="text-xs"
+                  width={30}
+                  tickMargin={locale === "ar" ? 20 : 0}
+                />
                 <ChartTooltip
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {

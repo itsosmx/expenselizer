@@ -11,7 +11,7 @@ import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, TrendingUpIcon, WalletIcon, R
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { money } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import useSubscription from "@/hooks/use-subscription";
 import { useLocale, useTranslations } from "next-intl";
@@ -195,8 +195,13 @@ export default function DashboardPage() {
                   className="md:h-100 w-full grid grid-cols-1">
                   <AreaChart data={dailySpending}>
                     <CartesianGrid strokeDasharray="3 3" orientation={locale === "ar" ? "right" : "left"} />
-                    <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" reversed={locale === "ar"} />
-                    <YAxis className="text-xs" orientation={locale === "ar" ? "right" : "left"} />
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={(value) => formatDate(new Date(value), "MMM d")}
+                      className="text-xs"
+                      reversed={locale === "ar"}
+                    />
+                    <YAxis tickMargin={locale === "ar" ? 40 : 0} className={cn("text-xs")} orientation={locale === "ar" ? "right" : "left"} />
                     <ChartTooltip content={<ChartTooltipContent formatter={(value) => money(Number(value), currency)} />} />
                     <Area type="monotone" dataKey="amount" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.2} />
                   </AreaChart>
@@ -262,6 +267,7 @@ export default function DashboardPage() {
                       variant="list"
                       dateFormat="MMM d, yyyy • h:mm a"
                       location="dashboard"
+                      actions={false}
                     />
                   ))}
                 </div>
