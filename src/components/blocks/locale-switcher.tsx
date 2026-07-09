@@ -103,7 +103,6 @@ export default function LocaleSwitcher({ variant, onChange }: LocaleSwitcherProp
           ))}
         </SelectContent>
       </Select>
-      <p className="text-xs text-muted-foreground">{t("settings.languageDescription")}</p>
     </div>
   );
 }
