@@ -72,9 +72,10 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
       // Category distribution
       const categoryMap = new Map<string, { name: string; arabicName?: string; value: number }>();
       expenses.forEach((expense) => {
+        const key = expense.category?.id || 'Uncategorized';
         const categoryName = user.locale === 'ar' ? expense.category?.arabicName || expense.category?.name || 'غير مصنف' : expense.category?.name || 'Uncategorized';
-        const existing = categoryMap.get(categoryName) || { name: categoryName, value: 0 };
-        categoryMap.set(categoryName, {
+        const existing = categoryMap.get(key) || { name: categoryName, value: 0 };
+        categoryMap.set(key, {
           name: categoryName,
           value: existing.value + expense.amount,
         });

@@ -127,7 +127,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   loop={true}
                   width={720}
                   height={1480}
-                  
                   className="h-[70vh] w-full rounded-2xl object-contain animate-float">
                   <track kind="caption" />
                   <source src={`/ar-demo.webm`} type="video/webm" />

@@ -1,3 +1,4 @@
+import { initBaseCategoriesForUser } from "@/controllers/expenses.controller";
 import { PrismaClient } from "@prisma/client";
 import { addDays, subDays } from "date-fns";
 import "dotenv/config";
@@ -60,32 +61,16 @@ export async function main(userId: string, count: number = 100) {
       throw new Error(`المستخدم ${userId} غير موجود.`);
     }
 
-    const existingCategories = await prisma.category.findMany({ where: { userId } });
-    const existingNames = new Set(existingCategories.map((category) => category.name.toLowerCase()));
+    let categories = await prisma.category.findMany({ where: { userId } });
+    if (!categories.length) {
+      await initBaseCategoriesForUser(user.id);
+      categories = await prisma.category.findMany({ where: { userId } });
+    }
 
-    const categoriesToCreate = BASE_CATEGORIES.filter(
-      (name) => !existingNames.has(name.toLowerCase()),
-    );
-
-    const createdCategories = await Promise.all(
-      categoriesToCreate.map((name) =>
-        prisma.category.create({
-          data: { name, userId },
-        }),
-      ),
-    );
-
-    const categories = [...existingCategories, ...createdCategories];
-
-    const fallbackCategory =
-      categories[0] ||
-      (await prisma.category.create({
-        data: { name: "عام", userId },
-      }));
 
     const transactions = Array.from({ length: Math.max(1, count) }).map((_, index) => {
       const isIncome = index % 8 === 0;
-      const category = categories.length ? pickRandom(categories) : fallbackCategory;
+      const category = categories.length ? pickRandom(categories) : null;
 
       const value = isIncome ? randomBetween(500, 2500) : randomBetween(8, 180);
       const description = isIncome
