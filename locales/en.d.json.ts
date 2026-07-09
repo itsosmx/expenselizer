@@ -369,6 +369,7 @@ declare const messages: {
     "analytics": {
       "title": "Analytics",
       "description": "Detailed insights and trends about your spending patterns",
+      "lastWeek": "Last 7 Days",
       "thisMonth": "This Month",
       "last3Months": "Last 3 Months",
       "last6Months": "Last 6 Months",

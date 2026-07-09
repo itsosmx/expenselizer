@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { useExpenseAnalytics } from "@/queries/expense.query";
-import { endOfMonth, startOfMonth, subMonths } from "date-fns";
+import { endOfDay, endOfMonth, startOfMonth, subMonths, subWeeks } from "date-fns";
 import { CalendarIcon, TrendingDownIcon, TrendingUpIcon, ArrowUpIcon, ArrowDownIcon, PieChartIcon, BarChart3Icon, LineChartIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts";
@@ -54,6 +54,14 @@ export default function AnalyticsPage() {
     setRange({
       from: startOfMonth(subMonths(new Date(), months)),
       to: endOfMonth(new Date()),
+    });
+  };
+
+  const handleQuickWeek = () => {
+    trackSelectContent({ content_type: "quick_date_range", item_id: "last_7_days", location: "analytics_page" });
+    setRange({
+      from: subWeeks(new Date(), 1),
+      to: endOfDay(new Date()),
     });
   };
 
@@ -126,6 +134,9 @@ export default function AnalyticsPage() {
 
       {/* Quick Date Filters */}
       <div className="flex gap-2 flex-wrap items-center justify-center md:justify-start">
+        <Button variant="outline" size="sm" onClick={handleQuickWeek}>
+          {t("lastWeek")}
+        </Button>
         <Button variant="outline" size="sm" onClick={() => handleQuickRange(0)}>
           {t("thisMonth")}
         </Button>
