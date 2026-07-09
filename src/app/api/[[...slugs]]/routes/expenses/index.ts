@@ -135,7 +135,8 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
         id: expense.id,
         amount: expense.amount,
         description: expense.description,
-        category: expense.category?.name || 'Uncategorized',
+        category: user.locale === 'ar' ? expense.category?.arabicName || expense.category?.name || 'غير مصنف' : expense.category?.name || 'Uncategorized',
+        categoryId: expense.categoryId,
         createdAt: expense.createdAt.toISOString(),
         source: expense.source,
         type: expense.type,
@@ -409,7 +410,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
     }),
   })
 
-  .get("/transactions", async ({ query, userId, status }) => {
+  .get("/transactions", async ({ query, userId, user, status }) => {
     try {
       const limit = query.limit || 20;
       const offset = query.offset || 0;
@@ -468,7 +469,7 @@ export const ExpensesRoutes = new Elysia({ prefix: "/expenses" })
         id: expense.id,
         amount: expense.amount,
         description: expense.description,
-        category: expense.category?.name || 'Uncategorized',
+        category: user.locale === 'ar' ? expense.category?.arabicName || expense.category?.name || 'غير مصنف' : expense.category?.name || 'Uncategorized',
         categoryId: expense.categoryId,
         createdAt: expense.createdAt.toISOString(),
         source: expense.source,

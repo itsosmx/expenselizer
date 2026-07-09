@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useExpenseOverview } from "@/queries/expense.query";
 import { differenceInDays, subDays } from "date-fns";
@@ -12,13 +11,14 @@ import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, TrendingUpIcon, WalletIcon, R
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { cn, money } from "@/lib/utils";
+import { money } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import useSubscription from "@/hooks/use-subscription";
 import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/lib/date-formatter";
 import { arSA } from "date-fns/locale";
 import { trackSelectContent } from "@/lib/analytics";
+import TransactionCard from "@/components/blocks/transaction-card";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -27,7 +27,6 @@ export default function DashboardPage() {
   const currency = session?.user?.currency ?? "USD";
   const { hasAccess } = useSubscription();
   const t = useTranslations("dashboard.overview");
-  const tc = useTranslations("dashboard.common");
   const formatDate = useFormatDate();
   const locale = useLocale();
 
@@ -195,9 +194,9 @@ export default function DashboardPage() {
                   }}
                   className="md:h-100 w-full grid grid-cols-1">
                   <AreaChart data={dailySpending}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" />
-                    <YAxis className="text-xs" />
+                    <CartesianGrid strokeDasharray="3 3" orientation={locale === "ar" ? "right" : "left"} />
+                    <XAxis dataKey="date" tickFormatter={(value) => formatDate(new Date(value), "MMM d")} className="text-xs" reversed={locale === "ar"} />
+                    <YAxis className="text-xs" orientation={locale === "ar" ? "right" : "left"} />
                     <ChartTooltip content={<ChartTooltipContent formatter={(value) => money(Number(value), currency)} />} />
                     <Area type="monotone" dataKey="amount" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.2} />
                   </AreaChart>
@@ -257,36 +256,13 @@ export default function DashboardPage() {
               {recentTransactions.length > 0 ? (
                 <div className="space-y-4">
                   {recentTransactions.map((transaction) => (
-                    <div key={transaction.id} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-medium">{transaction.description || t("noDescription")}</p>
-                          <Badge variant="outline" className="text-xs">
-                            {transaction.category}
-                          </Badge>
-                          {transaction.type && (
-                            <Badge variant={transaction.type === "income" ? "default" : "secondary"} className="text-xs capitalize">
-                              {transaction.type}
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                          <span>{formatDate(new Date(transaction.createdAt), "MMM d, yyyy • h:mm a")}</span>
-                          {transaction.source && (
-                            <>
-                              <span>•</span>
-                              <span className="capitalize">{transaction.source}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className={cn("text-lg font-semibold", transaction.type === "income" ? "text-green-500" : "text-destructive")}>
-                          {transaction.type === "income" ? "+" : "-"}
-                          {money(transaction.amount, currency)}
-                        </p>
-                      </div>
-                    </div>
+                    <TransactionCard
+                      key={transaction.id}
+                      transaction={transaction}
+                      variant="list"
+                      dateFormat="MMM d, yyyy • h:mm a"
+                      location="dashboard"
+                    />
                   ))}
                 </div>
               ) : (

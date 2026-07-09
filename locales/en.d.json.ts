@@ -363,7 +363,8 @@ declare const messages: {
       "updating": "Updating transaction...",
       "updated": "Transaction updated",
       "updateFailed": "Failed to update transaction",
-      "tryAgainLater": "Please try again later"
+      "tryAgainLater": "Please try again later",
+      "noDescription": "No description"
     },
     "analytics": {
       "title": "Analytics",

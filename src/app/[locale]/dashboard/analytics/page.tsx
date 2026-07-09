@@ -278,14 +278,15 @@ export default function AnalyticsPage() {
                     <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" orientation={locale === "ar" ? "right" : "left"} />
                 <XAxis
                   dataKey="date"
                   tickFormatter={(value) => formatDate(new Date(value), "MMM d")}
                   className="text-xs"
                   interval="preserveStartEnd"
+                  reversed={locale === "ar"}
                 />
-                <YAxis className="text-xs" width={55} />
+                <YAxis className="text-xs" width={55} orientation={locale === "ar" ? "right" : "left"} />
                 <ChartTooltip
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
@@ -350,14 +351,15 @@ export default function AnalyticsPage() {
                     <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" orientation={locale === "ar" ? "right" : "left"} />
                 <XAxis
                   dataKey="date"
                   tickFormatter={(value) => formatDate(new Date(value), "MMM d")}
                   className="text-xs"
                   interval="preserveStartEnd"
+                  reversed={locale === "ar"}
                 />
-                <YAxis className="text-xs" width={55} />
+                <YAxis className="text-xs" width={55} orientation={locale === "ar" ? "right" : "left"} />
                 <ChartTooltip
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
@@ -492,15 +494,16 @@ export default function AnalyticsPage() {
               }}
               className="h-[280px] md:h-[400px] w-full">
               <BarChart data={dailySpending} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" orientation={locale === "ar" ? "right" : "left"} />
                 <XAxis
                   dataKey="date"
                   tickFormatter={(value) => formatDate(new Date(value), "MMM d")}
                   className="text-xs"
                   interval="preserveStartEnd"
+                  reversed={locale === "ar"}
                 />
-                <YAxis yAxisId="left" className="text-xs" width={55} />
-                <YAxis yAxisId="right" orientation="right" className="text-xs" width={30} />
+                <YAxis yAxisId="left" className="text-xs" width={55} orientation={locale === "ar" ? "right" : "left"} />
+                <YAxis yAxisId="right" orientation={locale === "ar" ? "left" : "right"} className="text-xs" width={30} />
                 <ChartTooltip
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {

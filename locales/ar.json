@@ -360,7 +360,8 @@
       "updating": "جارٍ تحديث المعاملة...",
       "updated": "تم تحديث المعاملة",
       "updateFailed": "فشل تحديث المعاملة",
-      "tryAgainLater": "يرجى المحاولة مرة أخرى لاحقاً"
+      "tryAgainLater": "يرجى المحاولة مرة أخرى لاحقاً",
+      "noDescription": "لا يوجد وصف"
     },
     "analytics": {
       "title": "التحليلات",

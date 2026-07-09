@@ -39,6 +39,7 @@ export const ZRecentTransaction = z.object({
   amount: z.number(),
   description: z.string().nullable(),
   category: z.string(),
+  categoryId: z.string().nullable().optional(),
   createdAt: z.string(),
   source: z.string().nullable(),
   type: z.string(),
