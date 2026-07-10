@@ -4,6 +4,13 @@
  * @see https://developers.google.com/analytics/devguides/collection/ga4/reference/events
  */
 
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 export type GA4EventParams = Record<string, string | number | boolean | undefined>;
 
 export const trackEvent = (event: string, params?: GA4EventParams) => {
@@ -41,6 +48,28 @@ export const trackPurchase = (params?: {
   status?: string;
 }) => {
   trackEvent("purchase", params);
+};
+
+/** Track Meta (Facebook) Pixel Purchase event. */
+export const trackMetaPurchase = (params?: {
+  value?: number;
+  currency?: string;
+  content_ids?: string[];
+  content_type?: string;
+  plan?: string;
+}) => {
+  try {
+    if (typeof window !== "undefined" && window.fbq) {
+      window.fbq("track", "Purchase", {
+        value: params?.value,
+        currency: params?.currency,
+        content_ids: params?.content_ids,
+        content_type: params?.content_type ?? "product",
+      });
+    }
+  } catch {
+    // silently ignore Meta Pixel errors
+  }
 };
 
 /** User clicks generic content (nav links, cards, etc.). */

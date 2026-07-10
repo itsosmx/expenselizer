@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { trackPurchase } from "@/lib/analytics";
+import { trackPurchase, trackMetaPurchase } from "@/lib/analytics";
 
 interface ITrackPurchaseProps {
   transaction_id: string;
@@ -15,6 +15,7 @@ interface ITrackPurchaseProps {
 export function TrackPurchase({ transaction_id, value, currency, plan, interval, status }: ITrackPurchaseProps) {
   useEffect(() => {
     trackPurchase({ transaction_id, value, currency, plan, interval, status });
+    trackMetaPurchase({ value, currency, content_ids: [plan], content_type: "product", plan });
   }, [transaction_id, value, currency, plan, interval, status]);
 
   return null;

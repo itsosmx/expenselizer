@@ -3,20 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { addDays, subDays } from "date-fns";
 import "dotenv/config";
 
-const prisma = new PrismaClient();
-
-const BASE_CATEGORIES = [
-  "بقالة",
-  "مواصلات",
-  "مطاعم",
-  "فواتير",
-  "ترفيه",
-  "صحة",
-  "إيجار",
-  "تعليم",
-  "ادخار",
-  "دخل",
-];
+const prisma = new PrismaClient()
 
 const EXPENSE_DESCRIPTIONS = [
   "تسوق البقالة الأسبوعي",
@@ -49,7 +36,7 @@ const randomDateWithinDays = (days: number) => {
 
 const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 
-export async function main(userId: string, count: number = 100) {
+export async function main(userId: string, count: number = 100, removeOld: boolean = false) {
   try {
     if (!userId) {
       throw new Error("معرف المستخدم مطلوب لإنشاء بيانات المصروفات.");
@@ -59,6 +46,11 @@ export async function main(userId: string, count: number = 100) {
 
     if (!user) {
       throw new Error(`المستخدم ${userId} غير موجود.`);
+    }
+
+    if (removeOld) {
+      await prisma.expense.deleteMany({ where: { userId } });
+      await prisma.category.deleteMany({ where: { userId } });
     }
 
     let categories = await prisma.category.findMany({ where: { userId } });
@@ -102,4 +94,4 @@ export async function main(userId: string, count: number = 100) {
   }
 }
 
-main("69946db8646c04688edc2ebc", 1000);
+main("6a4d4063db6aa7bab44fc43b", 1000, true);

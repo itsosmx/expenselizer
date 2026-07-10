@@ -24,8 +24,6 @@ export default async function ReturnPage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "dashboard.billing" });
   const dateLocale = locale === "ar" ? ar : undefined;
-  // const conversionFired = useRef(false);
-
   let subscription = null;
   try {
     subscription = await dodoPaymentsClient.subscriptions.retrieve(subscription_id);
@@ -55,22 +53,6 @@ export default async function ReturnPage({
     style: "currency",
     currency: subscription?.currency || "USD",
   });
-
-  // useEffect(() => {
-  //   if (status === SubscriptionStatus.Active && !conversionFired.current) {
-  //     try {
-  //       const fbq = (window as any).fbq || function () {};
-  //       fbq("track", "Subscribe", {
-  //         subscription_id,
-  //         currency: subscription?.currency,
-  //         amount: subscription ? subscription.recurring_pre_tax_amount / 100 : null,
-  //       });
-  //       conversionFired.current = true;
-  //     } catch (error) {
-  //       console.error("Failed to fire Facebook Pixel event:", error);
-  //     }
-  //   }
-  // }, [status]);
 
   return (
     <>
