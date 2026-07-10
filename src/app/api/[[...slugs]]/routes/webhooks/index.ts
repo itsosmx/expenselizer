@@ -5,8 +5,6 @@ import { TelegramService } from '@/lib/services/telegram.service';
 import { ITelegramMessageProps } from '@/types/telegram.type';
 import { Context, Elysia, t } from 'elysia'
 
-type IStatus = "none" | "awaiting_expense_details" | "awaiting_expense_category" | "awaiting_income_details" | "awaiting_income_category";
-
 export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
   .post("/telegram", async (context: Context) => {
     try {
@@ -26,8 +24,11 @@ export const WebhookRoutes = new Elysia({ prefix: "/webhooks" })
         });
 
         if (linkedUser) {
-          const localizedMessage = getLocalizedTelegramMessage('CONNECTION_SUCCESSFUL', linkedUser.locale as any ?? "en", { name: payload.message.from.first_name || 'there' });
-          await sendTelegramMessage(chatId, localizedMessage);
+          const locale = (linkedUser.locale as "en" | "ar") ?? "en";
+          const name = payload.message.from.first_name || 'there';
+          const localizedMessage = getLocalizedTelegramMessage('CONNECTION_SUCCESSFUL_ONBOARDING', locale, { name });
+          const buttonLabel = locale === 'ar' ? 'إكمال الإعداد' : 'Complete Setup';
+          await sendTelegramMessage(chatId, localizedMessage, [[{ text: buttonLabel, url: `${process.env.BASE_URL}/onboarding` }]]);
           return;
         }
       }

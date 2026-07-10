@@ -27,6 +27,16 @@ Happy budgeting! 💰
   200، دفعة مشروع حر
   `
   },
+  CONNECTION_SUCCESSFUL_ONBOARDING: {
+    en: `🎉 Hi {{name}}
+Your Telegram account has been successfully linked to Expenselizer.
+
+Head back to the app to finish setup and pick your plan.`,
+    ar: `🎉 مرحباً {{name}}
+تم ربط حساب Telegram بنجاح في Expenselizer.
+
+ارجع إلى التطبيق لإكمال إعداداتك واختيار خطتك.`
+  },
   SELECT_CATEGORY_PROMPT: {
     en: `
 Please select a category for the following entries
