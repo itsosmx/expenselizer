@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import { initBaseCategoriesForUser } from "@/controllers/expenses.controller";
 import { resendClient, sendTemplateEmail } from "./email";
 import { sendTiktokConversionEvent } from "@/lib/services/payment.service";
+import { newUserSignup } from "./services/discord.service";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -61,6 +62,7 @@ export const auth = betterAuth({
                 email: user.email,
                 firstName: user.name,
               })
+              await newUserSignup({ user });
             } catch (error) {
               console.error("Error adding contact to Resend:", error);
             }
