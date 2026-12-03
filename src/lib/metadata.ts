@@ -161,7 +161,7 @@ export function constructMetadata({
       email: false,
     },
     verification: {
-      google: "G-XPJF4E5P5S",
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
     },
   };
 }

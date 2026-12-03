@@ -1,6 +1,8 @@
-import React from "react";
+interface ITiktokPixelProps {
+  pixelId: string;
+}
 
-export default function TiktokPixel() {
+export default function TiktokPixel({ pixelId }: ITiktokPixelProps) {
   return (
     <script
       dangerouslySetInnerHTML={{
@@ -11,7 +13,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 ;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
 
 
-  ttq.load('D8LBL8BC77U6G59JHK5G');
+  ttq.load(${JSON.stringify(pixelId)});
   ttq.page();
 }(window, document, 'ttq');
   `,

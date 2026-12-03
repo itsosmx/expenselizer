@@ -2,7 +2,7 @@ import { GraphQLClient } from "graphql-request";
 import type { IPost, IPostResponse, IPostsConnectionResponse } from "@/types/blog.type";
 
 const hygraph = new GraphQLClient(
-  "https://eu-west-2.cdn.hygraph.com/content/cmqwhm1o2018306w35k3lkbq1/master"
+  process.env.HYGRAPH_ENDPOINT || "https://eu-west-2.cdn.hygraph.com/content/cmqwhm1o2018306w35k3lkbq1/master"
 );
 
 export async function getPosts(): Promise<IPost[]> {

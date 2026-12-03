@@ -9,6 +9,12 @@ import { getTranslations } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { DirectionProvider } from "@/components/ui/direction";
 import TiktokPixel from "@/components/blocks/tiktok-pixel";
+import MetaPixel from "@/components/blocks/meta-pixel";
+
+const isProduction = process.env.NODE_ENV === "production";
+const gaId = isProduction ? process.env.NEXT_PUBLIC_GA_ID : undefined;
+const metaPixelId = isProduction ? process.env.NEXT_PUBLIC_META_PIXEL_ID : undefined;
+const tiktokPixelId = isProduction ? process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID : undefined;
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -52,27 +58,9 @@ export default async function RootLayout({
             <Providers>{children}</Providers>
           </DirectionProvider>
         </NextIntlClientProvider>
-        {process.env.NODE_ENV === "production" && <GoogleAnalytics gaId="G-XPJF4E5P5S" />}
-
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-    !function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1337983011587607');
-fbq('track', 'PageView');
-    `,
-          }}></script>
-        <noscript>
-          <img height="1" width="1" style={{ display: "none" }} src="https://www.facebook.com/tr?id=1337983011587607&ev=PageView&noscript=1" />
-        </noscript>
-        <TiktokPixel />
+        {gaId && <GoogleAnalytics gaId={gaId} />}
+        {metaPixelId && <MetaPixel pixelId={metaPixelId} />}
+        {tiktokPixelId && <TiktokPixel pixelId={tiktokPixelId} />}
         
       </body>
     </html>
